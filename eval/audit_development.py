@@ -586,29 +586,68 @@ def audit_capture(data):
     }
 
 
-def audit_suite(root, data, platform, dataset):
+FROZEN_PLANNER = "2ab7500267c5d3fec8a4685e9d543e18c6791485afe931162f77537260506189"
+
+
+def audit_suite(
+    root, data, platform, dataset, *, revised=False, blind=False, plans_only=False
+):
     if __package__:
         from .audit_language import audit as score
     else:
         from audit_language import audit as score
     raw = (root / "eval" / dataset).read_bytes()
-    planner = (root / "language/planner.py").read_bytes().replace(b"\r\n", b"\n")
+    planner_sha = FROZEN_PLANNER
+    if revised:
+        planner_sha = hashlib.sha256(
+            (root / "language/planner.py").read_bytes()
+        ).hexdigest()
+        require(
+            data["parser_sha256"]
+            == {
+                name: hashlib.sha256(
+                    (root / "language" / name).read_bytes()
+                ).hexdigest()
+                for name in ("chart_phrases.py", "heading_phrases.py")
+            },
+            "parser identity",
+        )
     require(
         data["platform"] == platform
-        and hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() == data["inputs_sha256"]
-        and hashlib.sha256(planner).hexdigest() == data["planner_sha256"],
+        and hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+        == data["inputs_sha256"]
+        and planner_sha == data["planner_sha256"],
         "suite identity",
     )
-    report = score(parse(raw.decode("utf-8")), data)
+    cases = parse(raw.decode("utf-8"))
+    if plans_only:
+        require(
+            len(data["cases"]) == len(cases)
+            and all(
+                row["id"] == case["id"]
+                and row["instruction"] == case["instruction"]
+                and matching(case["expected"], row["actions"])
+                and (row["clarify"] is None if row["actions"] else bool(row["clarify"]))
+                and row["results"] == []
+                and number(row["planning_ms"])
+                for case, row in zip(cases, data["cases"])
+            ),
+            "revised planner output mismatch",
+        )
+        return {"exact_plans": len(cases), "execution": False}
+    report = score(cases, data)
     summary = report["overall"]
     require(
         report["ok"]
-        and summary["cases"] == summary["exact_plans"]
-        and summary["verified_actions"] == summary["expected_actions"],
+        and (blind or summary["cases"] == summary["exact_plans"])
+        and summary["verified_actions"] == summary["checked_actions"]
+        and (blind or summary["verified_actions"] == summary["expected_actions"]),
         "plan or application result mismatch",
     )
     return {
         "cases": summary["cases"],
+        "exact_plans": summary["exact_plans"],
+        "misses": report["incorrect_plans"],
         "verified_actions": summary["verified_actions"],
         "abstentions": summary["correct_abstentions"],
     }
@@ -734,9 +773,16 @@ def audit_integration(data, platform, topic):
 
 def audit_workbench(data, browser, headed=False):
     flags = (
-        "verified", "pace_edit_invalidated", "progress_verified", "partial_english_refused",
-        "stale_workspace_denied", "unexpected_key_cancelled_drag", "held_button_released",
-        "edit_invalidated", "replay_denied", "stopped_mid_type",
+        "verified",
+        "pace_edit_invalidated",
+        "progress_verified",
+        "partial_english_refused",
+        "stale_workspace_denied",
+        "unexpected_key_cancelled_drag",
+        "held_button_released",
+        "edit_invalidated",
+        "replay_denied",
+        "stopped_mid_type",
     )
     require(
         all(data[key] is True for key in flags)
@@ -747,9 +793,19 @@ def audit_workbench(data, browser, headed=False):
     )
     order = ["Done", "Draft", "Review"]
     require(
-        data["operations"] == [
-            "move", "click", "select_all", "type", "select_all", "copy",
-            "click", "type", "paste", "drag", "scroll",
+        data["operations"]
+        == [
+            "move",
+            "click",
+            "select_all",
+            "type",
+            "select_all",
+            "copy",
+            "click",
+            "type",
+            "paste",
+            "drag",
+            "scroll",
         ]
         and data["english_result"] == {"text": "Agenda", "order": order, "scroll": 100}
         and data["result"]["text"] == "Ready for review. Ready for review."
@@ -772,16 +828,24 @@ def audit_launcher(data, platform):
         "launcher startup",
     )
     audit_integration(panels["observer"], platform, "observer")
-    return audit_workbench(panels["workbench"], "Edge" if platform == "Windows" else "Chromium")
+    return audit_workbench(
+        panels["workbench"], "Edge" if platform == "Windows" else "Chromium"
+    )
 
 
 def audit_shortcut(data):
     require(
         data["shortcut"] == "Ctrl+Alt+Shift+F10"
         and data["physical_input_tested"] is False
-        and all(data[k] is True for k in (
-            "registered", "duplicate_denied", "own_queue_callback", "released_and_reacquired"
-        )),
+        and all(
+            data[k] is True
+            for k in (
+                "registered",
+                "duplicate_denied",
+                "own_queue_callback",
+                "released_and_reacquired",
+            )
+        ),
         "shortcut message test",
     )
     return {"message_received": True, "physical_input_tested": False}
@@ -837,8 +901,33 @@ def audit(root, *, allow_pending=False):
         check(
             ALPHA / f"ocr-{suffix}.json", lambda data, p=platform: audit_reader(data, p)
         )
-        check(ALPHA / f"launcher-{suffix}.json", lambda data, p=platform: audit_launcher(data, p))
-    check(ALPHA / "workbench-headed-linux.json", lambda data: audit_workbench(data, "Chromium", True))
+        check(
+            ALPHA / f"launcher-{suffix}.json",
+            lambda data, p=platform: audit_launcher(data, p),
+        )
+        check(
+            ALPHA / f"desk-before-{suffix}.json",
+            lambda data, p=platform: audit_suite(
+                root, data, p, "desk.json", blind=True
+            ),
+        )
+        check(
+            ALPHA / f"desk-after-{suffix}.json",
+            lambda data, p=platform: audit_suite(
+                root, data, p, "desk.json", revised=True
+            ),
+        )
+        for dataset in ("qualification", "preview_requests"):
+            check(
+                ALPHA / f"replan-{dataset}-{suffix}.json",
+                lambda data, p=platform, k=dataset: audit_suite(
+                    root, data, p, k + ".json", revised=True, plans_only=True
+                ),
+            )
+    check(
+        ALPHA / "workbench-headed-linux.json",
+        lambda data: audit_workbench(data, "Chromium", True),
+    )
     check(ALPHA / "stop-key-windows.json", audit_shortcut)
     check(ALPHA / "attended-strict-windows.json", audit_capture)
     check(ALPHA / "heading-windows.json", audit_heading)

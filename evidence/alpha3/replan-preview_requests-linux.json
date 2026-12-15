@@ -1,0 +1,268 @@
+{
+  "platform": "Linux",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "planner_sha256": "1305072e5dcfffe80693002f5fec6f89190161d93016d271058e2e3b3212cdcd",
+  "parser_sha256": {
+    "chart_phrases.py": "41d0d3b30be686b95c91d01332469c5a56daadd5adcfe9b3cafd8cbda7ed4100",
+    "heading_phrases.py": "a8898cbda5fba0293fee2958ea4291afa4027d4d189a570d21bcd3e678432dfc"
+  },
+  "inputs_sha256": "acd65525035d3118f0a4063db456fd99900090becb5bb26b7c207beaded89d67",
+  "load_ms": 2213.75,
+  "cases": [
+    {
+      "id": "preview01",
+      "instruction": "Move Cedar from Files into the archive, please.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "cedar"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 7865.54,
+      "results": []
+    },
+    {
+      "id": "preview02",
+      "instruction": "Could you stick Quartz at the top of the notes list?",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "quartz"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1035.39,
+      "results": []
+    },
+    {
+      "id": "preview03",
+      "instruction": "Please fetch a local copy of the Basil report.",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "basil"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1533.73,
+      "results": []
+    },
+    {
+      "id": "preview04",
+      "instruction": "Start a fresh memo containing \u201cThe loading dock closes at 4:15.\u201d",
+      "actions": [
+        {
+          "verb": "write",
+          "text": "The loading dock closes at 4:15."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 942.29,
+      "results": []
+    },
+    {
+      "id": "preview05",
+      "instruction": "Make a workbook with Markers = 13 and Clipboards = 4.",
+      "actions": [
+        {
+          "verb": "sheet",
+          "items": [
+            [
+              "Markers",
+              13
+            ],
+            [
+              "Clipboards",
+              4
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1236.63,
+      "results": []
+    },
+    {
+      "id": "preview06",
+      "instruction": "Could you make a new PDF with the text \u201cVisitor badges are at reception.\u201d?",
+      "actions": [
+        {
+          "verb": "pdf",
+          "text": "Visitor badges are at reception."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.13,
+      "results": []
+    },
+    {
+      "id": "preview07",
+      "instruction": "Build a spreadsheet with Inbound 12, Returns -3, and Transfers 2.",
+      "actions": [
+        {
+          "verb": "sheet",
+          "items": [
+            [
+              "Inbound",
+              12
+            ],
+            [
+              "Returns",
+              -3
+            ],
+            [
+              "Transfers",
+              2
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1228.1,
+      "results": []
+    },
+    {
+      "id": "preview08",
+      "instruction": "Generate a PDF that reads \u2018Caf\u00e9 inventory & delivery notes.\u2019",
+      "actions": [
+        {
+          "verb": "pdf",
+          "text": "Caf\u00e9 inventory & delivery notes."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.11,
+      "results": []
+    },
+    {
+      "id": "preview09",
+      "instruction": "File Delta away in the archive, then pin Coral.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "delta"
+        },
+        {
+          "verb": "pin",
+          "target": "coral"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1509.32,
+      "results": []
+    },
+    {
+      "id": "preview10",
+      "instruction": "Download Mocha, then create a document containing \u201cThe next checkpoint is Friday.\u201d",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "mocha"
+        },
+        {
+          "verb": "write",
+          "text": "The next checkpoint is Friday."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1834.84,
+      "results": []
+    },
+    {
+      "id": "preview11",
+      "instruction": "Make a sheet with Copper 9 and Zinc 2, then draft a PDF containing \u201cInventory count complete.\u201d",
+      "actions": [
+        {
+          "verb": "sheet",
+          "items": [
+            [
+              "Copper",
+              9
+            ],
+            [
+              "Zinc",
+              2
+            ]
+          ]
+        },
+        {
+          "verb": "pdf",
+          "text": "Inventory count complete."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1035.73,
+      "results": []
+    },
+    {
+      "id": "preview12",
+      "instruction": "Pin Fern, then download Lemon, and then archive April.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "fern"
+        },
+        {
+          "verb": "download",
+          "target": "lemon"
+        },
+        {
+          "verb": "archive",
+          "target": "april"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 2451.2,
+      "results": []
+    },
+    {
+      "id": "preview13",
+      "instruction": "Is Quartz already pinned in Notes?",
+      "actions": [],
+      "clarify": "I cannot schedule, check status or undo changes. Ask for an explicit action now.",
+      "planning_ms": 0.05,
+      "results": []
+    },
+    {
+      "id": "preview14",
+      "instruction": "Download the report for the morning meeting.",
+      "actions": [],
+      "clarify": "Specify exactly one matching item per operation",
+      "planning_ms": 882.9,
+      "results": []
+    },
+    {
+      "id": "preview15",
+      "instruction": "Append \u201cPacking is complete.\u201d to the existing Word document.",
+      "actions": [],
+      "clarify": "Only new documents are supported",
+      "planning_ms": 1061.85,
+      "results": []
+    },
+    {
+      "id": "preview16",
+      "instruction": "Archive Atlas, then don't pin Fern.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.09,
+      "results": []
+    },
+    {
+      "id": "preview17",
+      "instruction": "Convert the existing Word document to a PDF.",
+      "actions": [],
+      "clarify": "Try Create a PDF containing \"your exact text\"",
+      "planning_ms": 0.06,
+      "results": []
+    },
+    {
+      "id": "preview18",
+      "instruction": "Make a spreadsheet with Gravel 2.5 and Sand 7.",
+      "actions": [],
+      "clarify": "Give the values as whole numbers",
+      "planning_ms": 1206.58,
+      "results": []
+    }
+  ]
+}

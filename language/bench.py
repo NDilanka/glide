@@ -31,6 +31,10 @@ def main():
         "planner_sha256": hashlib.sha256(
             (ROOT / "language/planner.py").read_bytes()
         ).hexdigest(),
+        "parser_sha256": {
+            name: hashlib.sha256((ROOT / "language" / name).read_bytes()).hexdigest()
+            for name in ("chart_phrases.py", "heading_phrases.py")
+        },
         "inputs_sha256": hashlib.sha256(source).hexdigest(),
         "load_ms": round((time.monotonic() - started) * 1000, 2),
         "cases": [],

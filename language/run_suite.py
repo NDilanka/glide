@@ -36,6 +36,11 @@ def main():
         != hashlib.sha256((ROOT / "language/planner.py").read_bytes()).hexdigest()
     ):
         parser.error("Planner changed since evaluation")
+    for name in ("chart_phrases.py", "heading_phrases.py"):
+        if plans.get("parser_sha256", {}).get(name) != hashlib.sha256(
+            (ROOT / "language" / name).read_bytes()
+        ).hexdigest():
+            parser.error("Language parser changed since evaluation")
     plans["browser"] = "Edge" if args.edge else "Chromium"
     plans["office"] = (
         "Microsoft Word + WSL LibreOffice Calc"

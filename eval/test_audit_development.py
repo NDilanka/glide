@@ -96,7 +96,9 @@ class DevelopmentAuditTests(unittest.TestCase):
         data = fixture("evidence/alpha3/preview-windows.json")
         data["planner_sha256"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "suite identity"):
-            development.audit_suite(development.ROOT, data, "Windows", "preview_requests.json")
+            development.audit_suite(
+                development.ROOT, data, "Windows", "preview_requests.json"
+            )
         answer = fixture("evidence/alpha3/answer-linux.json")
         answer["execution_enabled_from_answer"] = True
         with self.assertRaisesRegex(ValueError, "isolation"):
@@ -117,6 +119,33 @@ class DevelopmentAuditTests(unittest.TestCase):
         launcher["panels"]["workbench"]["held_button_released"] = False
         with self.assertRaisesRegex(ValueError, "workbench"):
             development.audit_launcher(launcher, "Windows")
+
+    def test_replanning_cannot_silently_reuse_effects(self):
+        data = fixture("evidence/alpha3/replan-qualification-linux.json")
+        data["cases"][0]["results"] = [{"verified": True}]
+        with self.assertRaisesRegex(ValueError, "output mismatch"):
+            development.audit_suite(
+                development.ROOT,
+                data,
+                "Linux",
+                "qualification.json",
+                revised=True,
+                plans_only=True,
+            )
+
+    def test_desk_blind_misses_and_changed_parser(self):
+        data = fixture("evidence/alpha3/desk-before-linux.json")
+        summary = development.audit_suite(
+            development.ROOT, data, "Linux", "desk.json", blind=True
+        )
+        self.assertEqual(summary["exact_plans"], 7)
+        self.assertEqual(summary["verified_actions"], 2)
+        revised = fixture("evidence/alpha3/desk-after-linux.json")
+        revised["parser_sha256"]["heading_phrases.py"] = ""
+        with self.assertRaisesRegex(ValueError, "parser identity"):
+            development.audit_suite(
+                development.ROOT, revised, "Linux", "desk.json", revised=True
+            )
 
     def test_predictive_requires_stop_without_delivery(self):
         data = fixture("sim/motion/evidence-predictive-linux.json")

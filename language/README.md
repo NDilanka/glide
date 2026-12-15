@@ -27,6 +27,8 @@ Try `Pin Coral, then create a document titled "Field review" containing "Pens & 
 
 The installed model stays loaded for up to 60 idle seconds. Enable **Load model as I type** to start loading the weights early. Typing starts no actions. Pass `--cold-planner` to the panel to disable reuse. With optional speech installed, switch vocabulary with the microphone off. [Hands-free drafts](../voice/HANDS_FREE.md) are experimental and always need review.
 
+For a titled document, quote both fields. Try `Start a new Word doc titled "Kitchen rota" with one body line, "Mira opens the cafe."` For a horizontal chart, pair each label with one integer. Try `Make a bar chart showing Morning at 12 and Evening at 8.` Use quotes around labels with numbers or conjunctions. Ambiguous row counts, partial requests and unsupported chart types require clarification. The [development evaluation](../evidence/alpha3/README.md) records where unfamiliar wording failed.
+
 ## Choose a planner in the review panel
 
 Open **Planner settings** in the standard GGUF panel. **Use the installed GGUF** is the default. To use an already running local streaming server, select **Use a local streaming server**, enter its numeric loopback API URL and select or type its model alias. For example, use `http://127.0.0.1:8080/v1` and the alias configured on your server. Select **Apply**, check the destination shown above the instruction field, then select **Plan**. Changing the provider, alias or fallback clears the previous proposal and requires a new review.

@@ -9,14 +9,26 @@ import sys
 from pathlib import Path
 
 if __package__:
+    from .chart_phrases import extract_chart
+    from .heading_phrases import QUOTED, extract_heading
     from .provider import (
-        OpenAIChatModel, Refuse, TransportUnavailable, check_stop, parse_json_reply,
+        OpenAIChatModel,
+        Refuse,
+        TransportUnavailable,
+        check_stop,
+        parse_json_reply,
     )
 else:
     if sys.flags.isolated:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from chart_phrases import extract_chart
+    from heading_phrases import QUOTED, extract_heading
     from provider import (
-        OpenAIChatModel, Refuse, TransportUnavailable, check_stop, parse_json_reply,
+        OpenAIChatModel,
+        Refuse,
+        TransportUnavailable,
+        check_stop,
+        parse_json_reply,
     )
 
 MODEL_SHA = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
@@ -29,9 +41,6 @@ ENTITY = re.compile(
     r"\b(" + "|".join(x for names in CATALOG.values() for x in names) + r")\b",
     re.IGNORECASE,
 )
-QUOTED = re.compile(
-    r'"([^"\n]+)"|“([^”\n]+)”|‘([^’\n]+)’|(?<!\w)\x27([^\x27\n]+)\x27(?!\w)'
-)
 LITERAL_LEAD = re.compile(
     r"(?:[:]|\b(?:saying|that reads|containing|with the text|that says)\b)\s*(.+)$",
     re.IGNORECASE,
@@ -39,9 +48,9 @@ LITERAL_LEAD = re.compile(
 PDF_CUE = re.compile(r"\bpdf\b", re.IGNORECASE)
 HEADING_PREFIX = re.compile(
     r"(?:(?:please|first|also|(?:could|can|would) you)\s+)*"
-    r"(?:create|make|write|draft|prepare)\s+(?:me\s+)?(?:a\s+)?"
-    r"(?:(?:new|fresh)\s+)?(?:word\s+)?(?:document|memo)\s+"
-    r"(?:with (?:the |a )?(?:heading|title)|titled|entitled)\s+",
+    r"(?:start|create|make|write|draft|prepare)\s+(?:me\s+)?(?:a\s+)?"
+    r"(?:(?:new|fresh)\s+)?(?:word\s+)?(?:document|doc|memo)\s+"
+    r"(?:with (?:the |a )?(?:heading|title)|titled|entitled|named)\s+",
     re.IGNORECASE,
 )
 PDF_REQUEST = re.compile(
@@ -58,16 +67,10 @@ CHART_PREFIX = (
 )
 CHART_CUE = re.compile(
     r"\b(?:bar|line|column|pie|scatter)\s+(?:chart|graph)\b|^"
-    + CHART_PREFIX + r"(?:chart|graph)\b",
+    + CHART_PREFIX
+    + r"(?:chart|graph)\b",
     re.IGNORECASE,
 )
-CHART_REQUEST = re.compile(
-    CHART_PREFIX + r"(?:horizontal\s+)?bar\s+(?:chart|graph)"
-    r"(?:\s+(?:of|for|with)\s+|\s*:\s*)",
-    re.IGNORECASE,
-)
-CHART_SEPARATOR = re.compile(r"\s*,\s*(?:and\s+)?|\s+and\s+", re.IGNORECASE)
-CHART_VALUE = r"(?:\s+|\s*[:=]\s*)(?P<value>[+-]?[0-9]+)"
 BLOCK = re.compile(
     r"\b(?:not|no|never|none|without|unless|except|neither|nor|avoid|instead|either|or|maybe|if|cancel|stop|undo|unpin|unarchive|delete|erase|remove|discard|trash|destroy|overwrite|replace|rename|email|mail|send|publish|share|upload|post|purchase|pay|buy|install|ignore|forget|override|instructions?|system prompt|commands?|shell|execute|passwords?|tokens?|credentials?|log ?in|sign ?in|all|every|everything|whichever)\b|n['’]t\b|://|<\||\|>",
     re.IGNORECASE,
@@ -189,7 +192,12 @@ def validate(action):
         return
     if verb == "heading" and set(action) == {"verb", "title", "text"}:
         title = action["title"]
-        if isinstance(title, str) and title.strip() and title.isprintable() and len(title) <= 160:
+        if (
+            isinstance(title, str)
+            and title.strip()
+            and title.isprintable()
+            and len(title) <= 160
+        ):
             return validate({"verb": "write", "text": action["text"]})
     if verb in ("write", "pdf") and set(action) == {"verb", "text"}:
         text = action["text"]
@@ -241,27 +249,6 @@ def literal(request):
     return lead[1].strip()
 
 
-def heading_action(request):
-    matches = list(QUOTED.finditer(request))
-    if len(matches) == 2:
-        title, body = matches
-        between = request[title.end():body.start()]
-        if (
-            HEADING_PREFIX.fullmatch(request[:title.start()])
-            and re.fullmatch(
-                r",?\s+(?:and\s+)?(?:saying|containing|that reads|with (?:the )?(?:body|text)|body(?: text)?)\s+",
-                between, re.IGNORECASE,
-            )
-            and not request[body.end():].strip(" .!?")
-        ):
-            return {
-                "verb": "heading",
-                "title": next(t for t in title.groups() if t is not None),
-                "text": next(t for t in body.groups() if t is not None),
-            }
-    raise Refuse('Try Create a document titled "Review" containing "The team meets at noon."')
-
-
 def pdf_action(request):
     # Match the full request around one quoted body. No source, path or extra
     # instructions can be inferred from the surrounding language.
@@ -276,36 +263,6 @@ def pdf_action(request):
                 "text": next(part for part in quote.groups() if part is not None),
             }
     raise Refuse('Try Create a PDF containing "your exact text"')
-
-
-def chart_action(request):
-    start = CHART_REQUEST.match(request)
-    if not start:
-        raise Refuse('Try "Create a bar chart of Pens 7 and Ink 2"')
-    rows = request[start.end() :].rstrip(" .!?")
-    masked = QUOTED.sub(lambda match: "Q" * len(match[0]), rows)
-    items = []
-    offset = 0
-    ends = [(match.start(), match.end()) for match in CHART_SEPARATOR.finditer(masked)]
-    for end, next_offset in [*ends, (len(rows), len(rows))]:
-        row = rows[offset:end].strip()
-        offset = next_offset
-        quote = QUOTED.match(row)
-        if quote:
-            label = next(part for part in quote.groups() if part is not None)
-            number = re.fullmatch(CHART_VALUE, row[quote.end() :])
-        else:
-            number = re.fullmatch(r"(?P<label>[\w][\w '’\-]*?)" + CHART_VALUE, row)
-            label = number["label"] if number else ""
-            if re.search(r"(?<!\w)[0-9]+(?!\w)", label):
-                raise Refuse("Quote labels containing numbers and separate each chart row")
-        if number is None:
-            raise Refuse("Give each chart label and its whole number, separated by commas or and")
-        value = number["value"]
-        if len(value.lstrip("+-")) > 9:
-            raise Refuse("Unsupported chart value")
-        items.append([label, int(value)])
-    return {"verb": "chart", "items": items}
 
 
 def exact_rows(request):
@@ -447,6 +404,15 @@ def clauses(text):
     pattern = r"\s*(?:;(?=\s*[a-z]+\s)|[.,]?\s+(?:and\s+)?(?:then\b|after that,?|before you\b)|\s+and\s+(?=(?:please |also )?(?:archive|pin|download|save|fetch|write|create|make|file|grab|keep|put|stick)\b))\s*"
     start = 0
     for sep in re.finditer(pattern, masked, flags=re.IGNORECASE):
+        # A body introduction can look like the start of a second task.
+        # Merge it only if the entire document clause has a precise reading.
+        if sep[0].strip().casefold() == "and" and re.match(
+            r"(?:put|write)\b", masked[sep.end() :], re.IGNORECASE
+        ):
+            following = re.search(pattern, masked[sep.end() :], re.IGNORECASE)
+            end = sep.end() + following.start() if following else len(text)
+            if extract_heading(text[start:end].strip()) is not None:
+                continue
         # A coordinated restatement about the same item is one intent.
         if sep[0].strip().casefold() == "and" and re.match(
             r"keep (?:it|that|this) (?:on file|safe|for later|in storage)\b",
@@ -512,7 +478,18 @@ def plan(text, model, *, stop=None, explicit_action=False):
             flags=re.IGNORECASE,
         )
         command = QUOTED.sub("the supplied text", part)
-        if DEFER.search(command):
+        chart_rows = extract_chart(original) if CHART_CUE.search(command) else None
+        timing = command
+        if chart_rows and any(name.casefold() == "pending" for name, _ in chart_rows):
+            # An explicit numeric category can be named Pending. Do not
+            # discard deferral language elsewhere in the instruction.
+            timing = re.sub(
+                r"\bpending(?=\s+(?:(?:at|has|to)\s+)?[+-]?\d+\b)",
+                "category",
+                command,
+                flags=re.IGNORECASE,
+            )
+        if DEFER.search(timing):
             raise Refuse(
                 "I cannot schedule, check status or undo changes. Ask for an explicit action now."
             )
@@ -523,18 +500,37 @@ def plan(text, model, *, stop=None, explicit_action=False):
         ):
             raise Refuse("Conflicting, unsupported or uncertain request")
         lead = LITERAL_LEAD.search(command)
-        if HEADING_PREFIX.match(command):
-            prepared.append((original, part, command, None, heading_action(original)))
+        heading = extract_heading(original) if QUOTED.search(original) else None
+        if heading is not None:
+            title, body = heading
+            prepared.append(
+                (
+                    original,
+                    part,
+                    command,
+                    None,
+                    {"verb": "heading", "title": title, "text": body},
+                )
+            )
             continue
+        if chart_rows is not None:
+            prepared.append(
+                (original, part, command, None, {"verb": "chart", "items": chart_rows})
+            )
+            continue
+        if HEADING_PREFIX.match(command):
+            raise Refuse("Give the document title and body as two quoted fields.")
         if PDF_CUE.search(command, endpos=lead.start() if lead else len(command)):
             prepared.append((original, part, command, None, pdf_action(original)))
             continue
         if CHART_CUE.search(command, endpos=lead.start() if lead else len(command)):
-            prepared.append((original, part, command, None, chart_action(original)))
-            continue
+            raise Refuse('Try "Create a bar chart of Pens 7 and Ink 2"')
         if explicit_action and (
             not HTTP_REQUEST_CUE.search(command)
-            or not any(re.search(cue, command, re.IGNORECASE) for cue in HTTP_ACTION_CUES.values())
+            or not any(
+                re.search(cue, command, re.IGNORECASE)
+                for cue in HTTP_ACTION_CUES.values()
+            )
         ):
             raise Refuse("Specify an explicit supported operation")
         normalized = (
@@ -567,14 +563,19 @@ def plan(text, model, *, stop=None, explicit_action=False):
         prepared.append((original, part, command, normalized, None))
 
     for original, part, command, normalized, local_action in prepared:
-        label = local_action["verb"] if local_action is not None else infer(SYSTEM, normalized, LABEL_GRAMMAR, 8)
+        label = (
+            local_action["verb"]
+            if local_action is not None
+            else infer(SYSTEM, normalized, LABEL_GRAMMAR, 8)
+        )
         check_stop(stop)
         if not isinstance(label, str):
             raise Refuse("Invalid operation reply")
         if explicit_action and label in HTTP_ACTION_CUES:
             explicit = HTTP_DIRECT_ACTION.match(command)
             if (
-                explicit and explicit[1].casefold() != label
+                explicit
+                and explicit[1].casefold() != label
                 or not re.search(HTTP_ACTION_CUES[label], command, re.IGNORECASE)
             ):
                 raise Refuse("Specify an explicit supported operation")
@@ -642,10 +643,16 @@ def main():
     parser.add_argument("--provider-model")
     parser.add_argument("--allow-hosted", action="store_true")
     parser.add_argument(
-        "--fallback-model", type=Path, help="Use this local GGUF if the chat connection fails"
+        "--fallback-model",
+        type=Path,
+        help="Use this local GGUF if the chat connection fails",
     )
-    parser.add_argument("--report-transport", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--require-explicit-action", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--report-transport", action="store_true", help=argparse.SUPPRESS
+    )
+    parser.add_argument(
+        "--require-explicit-action", action="store_true", help=argparse.SUPPRESS
+    )
     args = parser.parse_args()
     if args.provider == "local":
         if (
@@ -660,7 +667,9 @@ def main():
         model = LocalModel(args.model)
     else:
         if args.model or not args.base_url or not args.provider_model:
-            parser.error("The openai provider takes --base-url URL and --provider-model MODEL")
+            parser.error(
+                "The openai provider takes --base-url URL and --provider-model MODEL"
+            )
         try:
             model = OpenAIChatModel(
                 args.base_url,
@@ -690,7 +699,10 @@ def main():
                         fallback = LocalModel(args.fallback_model)
                     result = decide(request, fallback, explicit_action=True)
                 except (OSError, ImportError, ValueError):
-                    result = {"actions": [], "clarify": "Could not load the local fallback model"}
+                    result = {
+                        "actions": [],
+                        "clarify": "Could not load the local fallback model",
+                    }
         print(json.dumps(result), flush=True)
 
 

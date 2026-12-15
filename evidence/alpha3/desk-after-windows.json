@@ -1,0 +1,2087 @@
+{
+  "platform": "Windows",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "planner_sha256": "1305072e5dcfffe80693002f5fec6f89190161d93016d271058e2e3b3212cdcd",
+  "parser_sha256": {
+    "chart_phrases.py": "41d0d3b30be686b95c91d01332469c5a56daadd5adcfe9b3cafd8cbda7ed4100",
+    "heading_phrases.py": "a8898cbda5fba0293fee2958ea4291afa4027d4d189a570d21bcd3e678432dfc"
+  },
+  "inputs_sha256": "bda5ea9e213134ef2348834cf134dcd19b98f03f206d536c7e032b9d76ba52c6",
+  "load_ms": 3498.15,
+  "cases": [
+    {
+      "id": "desk01",
+      "instruction": "Start a fresh Word document titled \"Porch Light Rota\". Its only line of body text should be \"Leave the side light on until the last volunteer gets back.\"",
+      "actions": [
+        {
+          "verb": "heading",
+          "title": "Porch Light Rota",
+          "text": "Leave the side light on until the last volunteer gets back."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1.46,
+      "results": [
+        {
+          "app": "writer",
+          "backend": "Microsoft Word COM",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "title": "Porch Light Rota",
+            "text": "Leave the side light on until the last volunteer gets back.",
+            "level": 1
+          }
+        }
+      ],
+      "execution_ms": 6941.67
+    },
+    {
+      "id": "desk02",
+      "instruction": "Could you put this into a new Word document? Use \"Rain Plan\" for the title and \"Meet under the bandstand if the lawn is wet.\" as the single line below it.",
+      "actions": [
+        {
+          "verb": "heading",
+          "title": "Rain Plan",
+          "text": "Meet under the bandstand if the lawn is wet."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.17,
+      "results": [
+        {
+          "app": "writer",
+          "backend": "Microsoft Word COM",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "title": "Rain Plan",
+            "text": "Meet under the bandstand if the lawn is wet.",
+            "level": 1
+          }
+        }
+      ],
+      "execution_ms": 4614.8
+    },
+    {
+      "id": "desk03",
+      "instruction": "I need a new Word doc for the tool shed. Call it \"Borrowed Tools\" and put exactly \"Write your name beside anything you take home.\" in the body.",
+      "actions": [
+        {
+          "verb": "heading",
+          "title": "Borrowed Tools",
+          "text": "Write your name beside anything you take home."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.2,
+      "results": [
+        {
+          "app": "writer",
+          "backend": "Microsoft Word COM",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "title": "Borrowed Tools",
+            "text": "Write your name beside anything you take home.",
+            "level": 1
+          }
+        }
+      ],
+      "execution_ms": 3242.32
+    },
+    {
+      "id": "desk04",
+      "instruction": "Make a new horizontal bar chart of our seed packets, in this order: Basil has 14, Dill has 6, and Thyme has 9.",
+      "actions": [
+        {
+          "verb": "chart",
+          "items": [
+            [
+              "Basil",
+              14
+            ],
+            [
+              "Dill",
+              6
+            ],
+            [
+              "Thyme",
+              9
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.51,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "rows": [
+              [
+                "Item",
+                "Value"
+              ],
+              [
+                "Basil",
+                14
+              ],
+              [
+                "Dill",
+                6
+              ],
+              [
+                "Thyme",
+                9
+              ]
+            ],
+            "chart": "bar",
+            "categories": "Items!$A$2:$A$4",
+            "values": "Items!$B$2:$B$4"
+          }
+        }
+      ],
+      "execution_ms": 2487.89
+    },
+    {
+      "id": "desk05",
+      "instruction": "I'd like a new bar chart with the bars running left to right. Use these two labels and counts: Checked in (18), Still out (4).",
+      "actions": [
+        {
+          "verb": "chart",
+          "items": [
+            [
+              "Checked in",
+              18
+            ],
+            [
+              "Still out",
+              4
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.18,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "rows": [
+              [
+                "Item",
+                "Value"
+              ],
+              [
+                "Checked in",
+                18
+              ],
+              [
+                "Still out",
+                4
+              ]
+            ],
+            "chart": "bar",
+            "categories": "Items!$A$2:$A$3",
+            "values": "Items!$B$2:$B$3"
+          }
+        }
+      ],
+      "execution_ms": 678.5
+    },
+    {
+      "id": "desk06",
+      "instruction": "Show the four booth totals in a fresh horizontal bar chart. Set North to 12, East to 8, South to 15, and West to 10, in that sequence.",
+      "actions": [
+        {
+          "verb": "chart",
+          "items": [
+            [
+              "North",
+              12
+            ],
+            [
+              "East",
+              8
+            ],
+            [
+              "South",
+              15
+            ],
+            [
+              "West",
+              10
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.19,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "rows": [
+              [
+                "Item",
+                "Value"
+              ],
+              [
+                "North",
+                12
+              ],
+              [
+                "East",
+                8
+              ],
+              [
+                "South",
+                15
+              ],
+              [
+                "West",
+                10
+              ]
+            ],
+            "chart": "bar",
+            "categories": "Items!$A$2:$A$5",
+            "values": "Items!$B$2:$B$5"
+          }
+        }
+      ],
+      "execution_ms": 961.05
+    },
+    {
+      "id": "desk07",
+      "instruction": "First pin the note called Coral. After that, create a new Word document titled \"Front Desk Swap\" with one body line, \"Nadia is covering the first half of Tuesday.\"",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "coral"
+        },
+        {
+          "verb": "heading",
+          "title": "Front Desk Swap",
+          "text": "Nadia is covering the first half of Tuesday."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 3960.0,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "notes",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": true
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-notes",
+                "app": "notes",
+                "x": 78,
+                "y": 153,
+                "t": 798.3999999985099
+              },
+              {
+                "target": "note-coral",
+                "app": "notes",
+                "x": 236,
+                "y": 194,
+                "t": 1162.8999999985099
+              },
+              {
+                "target": "pin-note",
+                "app": "notes",
+                "x": 779,
+                "y": 178,
+                "t": 1680
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": true,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.426285,
+                  "frame": 1,
+                  "inference_us": 99293,
+                  "point": [
+                    78,
+                    153
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 529611,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 393796
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.946587,
+                  "frame": 1,
+                  "inference_us": 136120,
+                  "point": [
+                    236,
+                    194
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 352486,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 188923
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.937027,
+                  "frame": 1,
+                  "inference_us": 188808,
+                  "point": [
+                    779,
+                    178
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 504507,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 306805
+            }
+          ],
+          "words": [
+            "Notes",
+            "Coral",
+            "Pin"
+          ],
+          "verified": true
+        },
+        {
+          "app": "writer",
+          "backend": "Microsoft Word COM",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "title": "Front Desk Swap",
+            "text": "Nadia is covering the first half of Tuesday.",
+            "level": 1
+          }
+        }
+      ],
+      "execution_ms": 15020.91
+    },
+    {
+      "id": "desk08",
+      "instruction": "Archive the Atlas file, then make a new horizontal bar chart showing Returned at 11 and Pending at 3, in that order.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "atlas"
+        },
+        {
+          "verb": "chart",
+          "items": [
+            [
+              "Returned",
+              11
+            ],
+            [
+              "Pending",
+              3
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 642.6,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "files",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "archive"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-files",
+                "app": "files",
+                "x": 74,
+                "y": 219,
+                "t": 721.3999999985099
+              },
+              {
+                "target": "folder-reports",
+                "app": "files",
+                "x": 599,
+                "y": 300,
+                "t": 1257.6000000014901
+              },
+              {
+                "target": "file-atlas",
+                "app": "files",
+                "x": 421,
+                "y": 395,
+                "t": 1886.300000000745
+              },
+              {
+                "target": "archive-file",
+                "app": "files",
+                "x": 771,
+                "y": 430,
+                "t": 2512.699999999255
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": true,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.921707,
+                  "frame": 1,
+                  "inference_us": 96639,
+                  "point": [
+                    74,
+                    219
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 475242,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 334133
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 91.699692,
+                  "frame": 1,
+                  "inference_us": 246926,
+                  "point": [
+                    599,
+                    300
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 536585,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 251515
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.829193,
+                  "frame": 1,
+                  "inference_us": 275011,
+                  "point": [
+                    421,
+                    395
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 620069,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 320547
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.697884,
+                  "frame": 1,
+                  "inference_us": 291088,
+                  "point": [
+                    771,
+                    430
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 627340,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 307485
+            }
+          ],
+          "words": [
+            "Files",
+            "Reports",
+            "Atlas",
+            "Archive"
+          ],
+          "verified": true
+        },
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "rows": [
+              [
+                "Item",
+                "Value"
+              ],
+              [
+                "Returned",
+                11
+              ],
+              [
+                "Pending",
+                3
+              ]
+            ],
+            "chart": "bar",
+            "categories": "Items!$A$2:$A$3",
+            "values": "Items!$B$2:$B$3"
+          }
+        }
+      ],
+      "execution_ms": 10695.51
+    },
+    {
+      "id": "desk09",
+      "instruction": "Make a new Word doc titled \"Keys for Saturday\" with the single body line \"The spare set is in the blue drawer.\" Then pin the Fern note and archive the Delta file.",
+      "actions": [
+        {
+          "verb": "heading",
+          "title": "Keys for Saturday",
+          "text": "The spare set is in the blue drawer."
+        },
+        {
+          "verb": "pin",
+          "target": "fern"
+        },
+        {
+          "verb": "archive",
+          "target": "delta"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1356.96,
+      "results": [
+        {
+          "app": "writer",
+          "backend": "Microsoft Word COM",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "title": "Keys for Saturday",
+            "text": "The spare set is in the blue drawer.",
+            "level": 1
+          }
+        },
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "notes",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": true
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-notes",
+                "app": "notes",
+                "x": 78,
+                "y": 153,
+                "t": 837.8000000007451
+              },
+              {
+                "target": "note-fern",
+                "app": "notes",
+                "x": 232,
+                "y": 257,
+                "t": 1222.5
+              },
+              {
+                "target": "pin-note",
+                "app": "notes",
+                "x": 779,
+                "y": 178,
+                "t": 1636.6000000014901
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": true,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.426285,
+                  "frame": 1,
+                  "inference_us": 81930,
+                  "point": [
+                    78,
+                    153
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 522065,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 399576
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.532982,
+                  "frame": 1,
+                  "inference_us": 133320,
+                  "point": [
+                    232,
+                    257
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 364095,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 212574
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.937027,
+                  "frame": 1,
+                  "inference_us": 190940,
+                  "point": [
+                    779,
+                    178
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 409863,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 207564
+            }
+          ],
+          "words": [
+            "Notes",
+            "Fern",
+            "Pin"
+          ],
+          "verified": true
+        },
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "files",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "archive"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-files",
+                "app": "files",
+                "x": 74,
+                "y": 87,
+                "t": 516.3000000007451
+              },
+              {
+                "target": "folder-reports",
+                "app": "files",
+                "x": 728,
+                "y": 284,
+                "t": 1024.6000000014901
+              },
+              {
+                "target": "file-delta",
+                "app": "files",
+                "x": 381,
+                "y": 275,
+                "t": 1559.9000000022352
+              },
+              {
+                "target": "archive-file",
+                "app": "files",
+                "x": 730,
+                "y": 414,
+                "t": 2002.800000000745
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": true,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.921707,
+                  "frame": 1,
+                  "inference_us": 62710,
+                  "point": [
+                    74,
+                    87
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 391339,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 293570
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.775665,
+                  "frame": 1,
+                  "inference_us": 228205,
+                  "point": [
+                    728,
+                    284
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 494642,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 243141
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.431267,
+                  "frame": 1,
+                  "inference_us": 237513,
+                  "point": [
+                    381,
+                    275
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 525075,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 271940
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.697884,
+                  "frame": 1,
+                  "inference_us": 213282,
+                  "point": [
+                    730,
+                    414
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 439540,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 208805
+            }
+          ],
+          "words": [
+            "Files",
+            "Reports",
+            "Delta",
+            "Archive"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 15205.79
+    },
+    {
+      "id": "desk10",
+      "instruction": "Could you move the Atlas file into the archive for me?",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "atlas"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 517.9,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "files",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "archive"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-files",
+                "app": "files",
+                "x": 74,
+                "y": 219,
+                "t": 791.4000000022352
+              },
+              {
+                "target": "folder-reports",
+                "app": "files",
+                "x": 599,
+                "y": 300,
+                "t": 1351.199999999255
+              },
+              {
+                "target": "file-atlas",
+                "app": "files",
+                "x": 421,
+                "y": 395,
+                "t": 2039
+              },
+              {
+                "target": "archive-file",
+                "app": "files",
+                "x": 771,
+                "y": 430,
+                "t": 3101.199999999255
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": true,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.921707,
+                  "frame": 1,
+                  "inference_us": 131612,
+                  "point": [
+                    74,
+                    219
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 576464,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 409269
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 91.699692,
+                  "frame": 1,
+                  "inference_us": 241564,
+                  "point": [
+                    599,
+                    300
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 565446,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 265609
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.829193,
+                  "frame": 1,
+                  "inference_us": 280335,
+                  "point": [
+                    421,
+                    395
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 670173,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 361739
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.697884,
+                  "frame": 1,
+                  "inference_us": 362636,
+                  "point": [
+                    771,
+                    430
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 1056809,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 674962
+            }
+          ],
+          "words": [
+            "Files",
+            "Reports",
+            "Atlas",
+            "Archive"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 6517.23
+    },
+    {
+      "id": "desk11",
+      "instruction": "Please put a pin on the Quartz note so I can get to it quickly.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "quartz"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 686.76,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "notes",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": true
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-notes",
+                "app": "notes",
+                "x": 78,
+                "y": 153,
+                "t": 984.4000000022352
+              },
+              {
+                "target": "note-quartz",
+                "app": "notes",
+                "x": 243,
+                "y": 321,
+                "t": 1724.1000000014901
+              },
+              {
+                "target": "pin-note",
+                "app": "notes",
+                "x": 779,
+                "y": 178,
+                "t": 2303.5
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": true,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.426285,
+                  "frame": 1,
+                  "inference_us": 178696,
+                  "point": [
+                    78,
+                    153
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 813531,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 520414
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.97979,
+                  "frame": 1,
+                  "inference_us": 303793,
+                  "point": [
+                    243,
+                    321
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 700318,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 359875
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.937027,
+                  "frame": 1,
+                  "inference_us": 227734,
+                  "point": [
+                    779,
+                    178
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 571516,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 324071
+            }
+          ],
+          "words": [
+            "Notes",
+            "Quartz",
+            "Pin"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 6212.1
+    },
+    {
+      "id": "desk12",
+      "instruction": "Turn the snack counts into a pie chart, with Pretzels at 7 and Crackers at 5.",
+      "actions": [],
+      "clarify": "Try \"Create a bar chart of Pens 7 and Ink 2\"",
+      "planning_ms": 0.14,
+      "results": []
+    },
+    {
+      "id": "desk13",
+      "instruction": "Email the Fern note to Jamie before the meeting.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.04,
+      "results": []
+    },
+    {
+      "id": "desk14",
+      "instruction": "Please leave Coral exactly as it is. Don't pin it.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.04,
+      "results": []
+    },
+    {
+      "id": "desk15",
+      "instruction": "Make a new horizontal bar chart for Tea and Coffee. I have the Tea count, 6, but I'm still waiting on the Coffee count.",
+      "actions": [],
+      "clarify": "Try \"Create a bar chart of Pens 7 and Ink 2\"",
+      "planning_ms": 0.17,
+      "results": []
+    },
+    {
+      "id": "desk16",
+      "instruction": "Rename the Delta file to Winter Receipts.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.03,
+      "results": []
+    }
+  ],
+  "browser": "Edge",
+  "office": "Microsoft Word + WSL LibreOffice Calc"
+}
