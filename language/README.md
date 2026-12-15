@@ -1,0 +1,35 @@
+# Local language panel
+
+Glide takes a short English request and displays a proposed action list for review. The model receives text only. The separate OCR process gets a word and RGB pixels from the bundled simulator. The host accepts a small, typed action vocabulary. No generated code, shell instruction, file path, URL or provider response is executed as a command.
+
+## Supported inputs
+
+| Verb | Allowed arguments |
+| --- | --- |
+| `archive` | Atlas, Cedar, Delta or April |
+| `pin` | Coral, Fern or Quartz |
+| `download` | Lemon, Mocha or Basil |
+| `write` | One line of supplied text, up to 480 printable characters. Use quotes to mark exact content. |
+| `sheet` | Up to twelve distinct labels and plain signed integers. Quote labels containing conjunctions. The fixed columns are Item and Value. The last row contains a SUM. |
+
+Use up to four distinct operations in 640 printable characters. Start with requests such as “Archive Atlas, then pin Fern” or “Make a spreadsheet with Pens 7 and Ink 2”. Each simulated action runs in a new offline context. There is no shared filesystem or state between different simulated actions. The office outputs are independent real files. These tasks do not support implicit dependencies like “put that download into the spreadsheet.”
+
+## Review, cancellation and privacy
+
+The model can misunderstand wording and the parser can misidentify a label. Inspect **all** proposed actions and scroll if necessary. If a request is ambiguous, edit it and choose Plan again. There is no automatic fallback from a simulated task to physical desktop input. The local dispatcher validates the approved action list again, including argument types and size, before any action. The model has no approval channel.
+
+On Windows the Word bridge refuses an existing Word session. It creates a hidden document using Word automation, disables macros for automation in that instance, saves a fresh DOCX without adding a recent-file entry, and checks that the instance exits. Word can add author metadata to a saved document. Review metadata before sharing. The spreadsheet adapter invokes installed Calc in the default WSL distribution using a temporary profile. Linux uses a temporary LibreOffice profile for both tasks. An independent reader checks the Office ZIP/XML output, including the spreadsheet formula and calculated values, before publication. The panel shows each resulting file path.
+
+Stop is local to this panel. In-flight model calls are discarded, pending actions are vetoed, and subsequent actions do not start once the stop is observed. Files already published remain. Office calls can take time to finish. If a call times out, check the application and output directory before retrying. Never assume a timeout proves there was no effect.
+
+Inference uses the local CPU. Setup downloads software and model data. No provider key, microphone, background service, or global input monitor is needed. This is an experimental application with trusted local code. Run only reviewed copies and use test data.
+
+## Components
+
+- [planner.py](planner.py) implements the CPU model adapter, clause ordering, validation and clarification output.
+- [panel.py](panel.py) owns the one-time review, edit invalidation and Stop controls.
+- [runtime_host.py](runtime_host.py) starts the planner in a separate interpreter and routes approved operations.
+- [goals.py](../sim/goals.py) runs fixed routes through the pixel controller. [lo.py](../office/lo.py) and [word.ps1](../office/word.ps1) create new Office files.
+- [Evaluation](../eval/README.md) separates independent prompt testing from regression checks on known cases.
+
+The runtime’s visual API is model-independent. The panel currently pins a single GGUF model, grammar and chat template. To try another planner, implement the same structured response contract and run the application checks again. Model weights are downloaded separately and retain their own licenses.

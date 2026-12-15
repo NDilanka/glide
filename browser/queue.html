@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download queue</title>
+<style>
+  :root {
+    color: #17233b;
+    background: #edf2f9;
+    font: 16px system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: radial-gradient(ellipse at top left, #f8fbff, #e9eff8);
+  }
+
+  main {
+    width: min(668px, calc(100% - 40px));
+    margin-inline: auto;
+    padding-block: 37px 24px;
+  }
+
+  .heading { display: flex; align-items: center; gap: 17px; }
+
+  .mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    color: white;
+    background: #214b9a;
+    border-radius: 15px;
+    font-size: 34px;
+    line-height: 1;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 39px;
+    line-height: 1.1;
+    letter-spacing: -.04em;
+  }
+
+  .instruction { margin: 8px 0 0; color: #41526d; }
+
+  .queue {
+    position: relative;
+    min-height: 350px;
+    margin: 27px 0 13px;
+    padding: 12px 22px;
+    border: 1px solid #c9d5e6;
+    border-radius: 19px;
+    background: #fff;
+    box-shadow: 0 12px 32px #23335413, 0 2px 6px #2333540c;
+  }
+
+  .items { list-style: none; margin: 0; padding: 0; }
+
+  .item {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 20px;
+    min-height: 81px;
+    padding-inline: 8px 11px;
+  }
+
+  .item + .item { border-top: 1px solid #dce3ed; }
+
+  .file-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: #eaf1fd;
+  }
+
+  .file-icon::before {
+    content: "";
+    width: 15px;
+    height: 20px;
+    border: 1.5px solid #315da5;
+    border-radius: 3px;
+  }
+
+  .file-icon::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 3px;
+    border-block: 1px solid #315da5;
+  }
+
+  button { font: inherit; cursor: pointer; }
+
+  button:focus-visible { outline: 3px solid #3566c5; outline-offset: 3px; }
+
+  .download {
+    width: min(100%, 206px);
+    min-height: 53px;
+    padding: 4px 12px 6px;
+    border: 1px solid #9fb3d2;
+    border-radius: 10px;
+    color: #162440;
+    background: #fff;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .download:hover { border-color: #214b9a; box-shadow: inset 0 0 0 1px #214b9a; }
+
+  .format { color: #52627d; font-size: 14px; }
+
+  .loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background: #f3f6fc;
+  }
+
+  .loading p {
+    margin: 0;
+    padding: 22px 28px;
+    border: 1px solid #c9d5e6;
+    border-radius: 13px;
+    color: #263d65;
+    background: #fff;
+    box-shadow: 0 6px 24px #23335410;
+    font-weight: 700;
+  }
+
+  .footer { display: flex; min-height: 39px; align-items: center; justify-content: space-between; gap: 12px; }
+  .status { margin: 0; color: #41526d; font-size: 14px; }
+  .status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: #24755b; }
+
+  .export {
+    min-height: 38px;
+    padding: 5px 12px;
+    border: 1px solid #aabbd3;
+    border-radius: 8px;
+    color: #214b9a;
+    background: #f9fbfe;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .export:hover { border-color: #214b9a; }
+
+  @media (max-width: 475px) {
+    .heading { gap: 12px; }
+    h1 { font-size: 30px; }
+    .queue { padding-inline: 10px; }
+    .item { gap: 10px; padding-inline: 3px; }
+    .format { font-size: 12px; }
+  }
+</style>
+
+<main>
+  <header class="heading">
+    <span class="mark" aria-hidden="true">↓</span>
+    <div>
+      <h1>Download queue</h1>
+      <p class="instruction">Choose a title to save its text file.</p>
+    </div>
+  </header>
+
+  <section class="queue" aria-label="Available downloads" aria-busy="true">
+    <ul class="items" hidden></ul>
+    <div class="loading" role="dialog" aria-label="Preparing downloads">
+      <p>Preparing your downloads…</p>
+    </div>
+  </section>
+
+  <footer class="footer" hidden>
+    <p class="status" role="status">Ready to download</p>
+    <button class="export" type="button">Export receipt</button>
+  </footer>
+</main>
+
+<template class="row-template">
+  <li class="item">
+    <span class="file-icon" aria-hidden="true"></span>
+    <button class="download" type="button"></button>
+    <span class="format">Text file</span>
+  </li>
+</template>
+
+<script type="module">
+  const requestedSeed = Number(new URLSearchParams(location.search).get("seed"));
+  const seed = Number.isInteger(requestedSeed) && requestedSeed >= 0 && requestedSeed < 24
+    ? requestedSeed : 0;
+  const titles = ["Atlas", "Coral", "Lemon", "River"];
+  const queue = document.querySelector(".queue");
+  const items = document.querySelector(".items");
+  const loading = document.querySelector(".loading");
+  const footer = document.querySelector(".footer");
+  const status = document.querySelector(".status");
+  const exportButton = document.querySelector(".export");
+  const rowTemplate = document.querySelector(".row-template");
+  const clicks = [];
+  let readyMs = null;
+
+  window.receipt = () => ({
+    seed,
+    ready_ms: readyMs,
+    clicks: clicks.map(click => ({ ...click })),
+  });
+
+  function saveFile(name, contents, mimeType) {
+    const url = URL.createObjectURL(new Blob([contents], { type: mimeType }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  document.addEventListener("click", event => {
+    if (event.target === exportButton) return;
+    const button = event.target instanceof Element ? event.target.closest("button.download") : null;
+    clicks.push({
+      slug: button?.dataset.slug ?? null,
+      x: event.clientX,
+      y: event.clientY,
+      at_ms: performance.now(),
+    });
+  }, { capture: true });
+
+  items.addEventListener("click", event => {
+    const button = event.target.closest("button.download");
+    if (!button) return;
+    const slug = button.dataset.slug;
+    saveFile(`${slug}-${seed}.txt`, `Glide receipt ${seed} ${slug}\n`, "text/plain;charset=utf-8");
+    status.textContent = "Download started";
+  });
+
+  exportButton.addEventListener("click", () => {
+    saveFile(`glide-receipt-${seed}.json`, `${JSON.stringify(window.receipt(), null, 2)}\n`, "application/json");
+  });
+
+  setTimeout(() => {
+    // A factorial index assigns each seed a different row order.
+    let remainder = seed;
+    for (const groupSize of [6, 2, 1, 1]) {
+      const index = Math.floor(remainder / groupSize);
+      remainder %= groupSize;
+      const [title] = titles.splice(index, 1);
+      const row = rowTemplate.content.cloneNode(true);
+      const button = row.querySelector(".download");
+      button.textContent = title;
+      button.dataset.slug = title.toLowerCase();
+      items.append(row);
+    }
+    loading.hidden = true;
+    items.hidden = false;
+    footer.hidden = false;
+    queue.setAttribute("aria-busy", "false");
+    readyMs = performance.now();
+  }, 350);
+</script>
+</html>

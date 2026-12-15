@@ -1,0 +1,3400 @@
+{
+  "model": "Tesseract LSTM",
+  "os": "Linux",
+  "arch": "x86_64",
+  "browser": "160.0.8195.19",
+  "task_sha256": "b4a659f846a4371e60a27ce6f53ff572df18503f090b03163a0a06e8e29eaf9b",
+  "viewport": {
+    "width": 900,
+    "height": 600
+  },
+  "headed": true,
+  "execute": true,
+  "x11": true,
+  "vlm_weights_sha256": null,
+  "tesseract": "tesseract 5.3.4",
+  "skydive_build": null,
+  "timeout_ms": 4000,
+  "trials": [
+    {
+      "seed": 0,
+      "arm": "serial",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 190829,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 227658,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 257652,
+            "point": [
+              313,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 718474,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 0,
+        "ready_ms": 364.89999997615814,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 189,
+            "at_ms": 736.3999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-0.txt",
+          "payload": "Glide receipt 0 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 780.077,
+      "scored_ms": 780.077
+    },
+    {
+      "seed": 0,
+      "arm": "continuous",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 181561,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 223575,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 285590,
+            "point": [
+              313,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 20,
+        "concurrent_samples": 22,
+        "dispatched": 3,
+        "elapsed_us": 757302,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 23,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 0,
+        "ready_ms": 364.19999998807907,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 189,
+            "at_ms": 778.4000000357628
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-0.txt",
+          "payload": "Glide receipt 0 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 803.857,
+      "scored_ms": 803.857
+    },
+    {
+      "seed": 1,
+      "arm": "continuous",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 192351,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 247077,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 268457,
+            "point": [
+              313,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 21,
+        "concurrent_samples": 23,
+        "dispatched": 3,
+        "elapsed_us": 791364,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 24,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 1,
+        "ready_ms": 367.0999999642372,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 270,
+            "at_ms": 812.7999999523163
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-1.txt",
+          "payload": "Glide receipt 1 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 840.789,
+      "scored_ms": 840.789
+    },
+    {
+      "seed": 1,
+      "arm": "serial",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 188915,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 211409,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 242138,
+            "point": [
+              313,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 679911,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 1,
+        "ready_ms": 364.10000002384186,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 270,
+            "at_ms": 698
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-1.txt",
+          "payload": "Glide receipt 1 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 720.568,
+      "scored_ms": 720.568
+    },
+    {
+      "seed": 2,
+      "arm": "serial",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 184565,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 230529,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 284226,
+            "point": [
+              314,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 738000,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 2,
+        "ready_ms": 365.69999998807907,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 270,
+            "at_ms": 757.1000000238419
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-2.txt",
+          "payload": "Glide receipt 2 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 788.876,
+      "scored_ms": 788.876
+    },
+    {
+      "seed": 2,
+      "arm": "continuous",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 202158,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 222615,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 249306,
+            "point": [
+              314,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 20,
+        "concurrent_samples": 22,
+        "dispatched": 3,
+        "elapsed_us": 759585,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 23,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 2,
+        "ready_ms": 362.30000001192093,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 270,
+            "at_ms": 775.6000000238419
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-2.txt",
+          "payload": "Glide receipt 2 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 803.407,
+      "scored_ms": 803.407
+    },
+    {
+      "seed": 3,
+      "arm": "continuous",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 188127,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 244833,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 274490,
+            "point": [
+              315,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 21,
+        "concurrent_samples": 23,
+        "dispatched": 3,
+        "elapsed_us": 787547,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 24,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 3,
+        "ready_ms": 365.30000001192093,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 351,
+            "at_ms": 805.8999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-3.txt",
+          "payload": "Glide receipt 3 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 834.347,
+      "scored_ms": 834.347
+    },
+    {
+      "seed": 3,
+      "arm": "serial",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 198233,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 228375,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 309148,
+            "point": [
+              315,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 774164,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 3,
+        "ready_ms": 369,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 351,
+            "at_ms": 800
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-3.txt",
+          "payload": "Glide receipt 3 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 826.856,
+      "scored_ms": 826.856
+    },
+    {
+      "seed": 4,
+      "arm": "serial",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 214502,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 276587,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 268336,
+            "point": [
+              313,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 803302,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 4,
+        "ready_ms": 366.19999998807907,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 189,
+            "at_ms": 823.5999999642372
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-4.txt",
+          "payload": "Glide receipt 4 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 859.147,
+      "scored_ms": 859.147
+    },
+    {
+      "seed": 4,
+      "arm": "continuous",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 279524,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 259441,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 287616,
+            "point": [
+              313,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 24,
+        "concurrent_samples": 26,
+        "dispatched": 3,
+        "elapsed_us": 897728,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 27,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 4,
+        "ready_ms": 367.5,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 189,
+            "at_ms": 919.3000000119209
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-4.txt",
+          "payload": "Glide receipt 4 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 954.048,
+      "scored_ms": 954.048
+    },
+    {
+      "seed": 5,
+      "arm": "continuous",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 250108,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 235428,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 450173,
+            "point": [
+              313,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 24,
+        "concurrent_samples": 26,
+        "dispatched": 3,
+        "elapsed_us": 1004907,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 27,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 5,
+        "ready_ms": 367.60000002384186,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 432,
+            "at_ms": 1025.699999988079
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-5.txt",
+          "payload": "Glide receipt 5 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 1053.147,
+      "scored_ms": 1053.147
+    },
+    {
+      "seed": 5,
+      "arm": "serial",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 196407,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 217851,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 394688,
+            "point": [
+              313,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 854694,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 5,
+        "ready_ms": 365.89999997615814,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 432,
+            "at_ms": 874
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-5.txt",
+          "payload": "Glide receipt 5 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 905.847,
+      "scored_ms": 905.847
+    },
+    {
+      "seed": 6,
+      "arm": "serial",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 198726,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 235183,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 341101,
+            "point": [
+              314,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 816633,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 6,
+        "ready_ms": 364.89999997615814,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 351,
+            "at_ms": 835.5
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-6.txt",
+          "payload": "Glide receipt 6 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 874.618,
+      "scored_ms": 874.618
+    },
+    {
+      "seed": 6,
+      "arm": "continuous",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 282618,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 302068,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 322297,
+            "point": [
+              314,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 27,
+        "concurrent_samples": 29,
+        "dispatched": 3,
+        "elapsed_us": 999433,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 30,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 6,
+        "ready_ms": 369.10000002384186,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 351,
+            "at_ms": 1021.5
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-6.txt",
+          "payload": "Glide receipt 6 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 1047.399,
+      "scored_ms": 1047.399
+    },
+    {
+      "seed": 7,
+      "arm": "continuous",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 184417,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 273569,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 288331,
+            "point": [
+              315,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 22,
+        "concurrent_samples": 24,
+        "dispatched": 3,
+        "elapsed_us": 825164,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 25,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 7,
+        "ready_ms": 367.5999999642372,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 351,
+            "at_ms": 846.1999999880791
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-7.txt",
+          "payload": "Glide receipt 7 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 870.291,
+      "scored_ms": 870.291
+    },
+    {
+      "seed": 7,
+      "arm": "serial",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 230337,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 220802,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 273007,
+            "point": [
+              315,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 762216,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 7,
+        "ready_ms": 362.69999998807907,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 351,
+            "at_ms": 777.8000000119209
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-7.txt",
+          "payload": "Glide receipt 7 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 798.673,
+      "scored_ms": 798.673
+    },
+    {
+      "seed": 8,
+      "arm": "serial",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 174657,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 228054,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 262127,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 731128,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 8,
+        "ready_ms": 362.69999998807907,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 351,
+            "at_ms": 747.8999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-8.txt",
+          "payload": "Glide receipt 8 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 795.714,
+      "scored_ms": 795.714
+    },
+    {
+      "seed": 8,
+      "arm": "continuous",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 198100,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 220178,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 252215,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 19,
+        "concurrent_samples": 21,
+        "dispatched": 3,
+        "elapsed_us": 721789,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 22,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 8,
+        "ready_ms": 362.7999999523163,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 351,
+            "at_ms": 737.5
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-8.txt",
+          "payload": "Glide receipt 8 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 759.356,
+      "scored_ms": 759.356
+    },
+    {
+      "seed": 9,
+      "arm": "continuous",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 193737,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 238381,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 276062,
+            "point": [
+              313,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 20,
+        "concurrent_samples": 22,
+        "dispatched": 3,
+        "elapsed_us": 755489,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 23,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 9,
+        "ready_ms": 367.19999998807907,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 189,
+            "at_ms": 778.5
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-9.txt",
+          "payload": "Glide receipt 9 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 802.125,
+      "scored_ms": 802.125
+    },
+    {
+      "seed": 9,
+      "arm": "serial",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 215987,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 270636,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 256593,
+            "point": [
+              313,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 783652,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 9,
+        "ready_ms": 364.89999997615814,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 189,
+            "at_ms": 800.8000000119209
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-9.txt",
+          "payload": "Glide receipt 9 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 822.685,
+      "scored_ms": 822.685
+    },
+    {
+      "seed": 10,
+      "arm": "serial",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 179054,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 283650,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 291754,
+            "point": [
+              314,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 793823,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 10,
+        "ready_ms": 364.80000001192093,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 432,
+            "at_ms": 811.6000000238419
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-10.txt",
+          "payload": "Glide receipt 10 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 843.972,
+      "scored_ms": 843.972
+    },
+    {
+      "seed": 10,
+      "arm": "continuous",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 197641,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 238575,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 310369,
+            "point": [
+              314,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 22,
+        "concurrent_samples": 24,
+        "dispatched": 3,
+        "elapsed_us": 835176,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 25,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 10,
+        "ready_ms": 376.0999999642372,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 432,
+            "at_ms": 874.5999999642372
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-10.txt",
+          "payload": "Glide receipt 10 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 909.649,
+      "scored_ms": 909.649
+    },
+    {
+      "seed": 11,
+      "arm": "continuous",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 233797,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 251993,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 413276,
+            "point": [
+              315,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 26,
+        "concurrent_samples": 28,
+        "dispatched": 3,
+        "elapsed_us": 957259,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 29,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 11,
+        "ready_ms": 368.10000002384186,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 270,
+            "at_ms": 980.6000000238419
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-11.txt",
+          "payload": "Glide receipt 11 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 1008.536,
+      "scored_ms": 1008.536
+    },
+    {
+      "seed": 11,
+      "arm": "serial",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 288430,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 338323,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 306711,
+            "point": [
+              315,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 994086,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 11,
+        "ready_ms": 383.60000002384186,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 270,
+            "at_ms": 1034.2000000476837
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-11.txt",
+          "payload": "Glide receipt 11 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 1068.398,
+      "scored_ms": 1068.398
+    },
+    {
+      "seed": 12,
+      "arm": "serial",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 218113,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 285407,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 388094,
+            "point": [
+              313,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 944133,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 12,
+        "ready_ms": 372.19999998807907,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 270,
+            "at_ms": 970.5
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-12.txt",
+          "payload": "Glide receipt 12 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 1005.686,
+      "scored_ms": 1005.686
+    },
+    {
+      "seed": 12,
+      "arm": "continuous",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 225515,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 261378,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 313972,
+            "point": [
+              313,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 23,
+        "concurrent_samples": 25,
+        "dispatched": 3,
+        "elapsed_us": 862070,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 26,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 12,
+        "ready_ms": 368.7000000476837,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 270,
+            "at_ms": 884
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-12.txt",
+          "payload": "Glide receipt 12 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 915.772,
+      "scored_ms": 915.772
+    },
+    {
+      "seed": 13,
+      "arm": "continuous",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 226684,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 234888,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 307104,
+            "point": [
+              313,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 22,
+        "concurrent_samples": 24,
+        "dispatched": 3,
+        "elapsed_us": 830870,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 25,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 13,
+        "ready_ms": 369.5,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 432,
+            "at_ms": 856
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-13.txt",
+          "payload": "Glide receipt 13 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 883.62,
+      "scored_ms": 883.62
+    },
+    {
+      "seed": 13,
+      "arm": "serial",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 193173,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 310694,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 265941,
+            "point": [
+              313,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 832009,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 13,
+        "ready_ms": 370,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 432,
+            "at_ms": 856.8000000119209
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-13.txt",
+          "payload": "Glide receipt 13 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 889.851,
+      "scored_ms": 889.851
+    },
+    {
+      "seed": 14,
+      "arm": "serial",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 238280,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 266571,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 269763,
+            "point": [
+              314,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 817090,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 14,
+        "ready_ms": 367.19999998807907,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 189,
+            "at_ms": 837.8999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-14.txt",
+          "payload": "Glide receipt 14 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 868.968,
+      "scored_ms": 868.968
+    },
+    {
+      "seed": 14,
+      "arm": "continuous",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 180204,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 239972,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 275405,
+            "point": [
+              314,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 21,
+        "concurrent_samples": 23,
+        "dispatched": 3,
+        "elapsed_us": 785960,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 24,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 14,
+        "ready_ms": 372.80000001192093,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 189,
+            "at_ms": 811.3999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-14.txt",
+          "payload": "Glide receipt 14 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 841.086,
+      "scored_ms": 841.086
+    },
+    {
+      "seed": 15,
+      "arm": "continuous",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 195263,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 271689,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 300104,
+            "point": [
+              315,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 22,
+        "concurrent_samples": 24,
+        "dispatched": 3,
+        "elapsed_us": 826581,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 25,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 15,
+        "ready_ms": 363.5,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 351,
+            "at_ms": 843
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-15.txt",
+          "payload": "Glide receipt 15 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 872.757,
+      "scored_ms": 872.757
+    },
+    {
+      "seed": 15,
+      "arm": "serial",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 290055,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 271627,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 335800,
+            "point": [
+              315,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 939436,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 15,
+        "ready_ms": 364.5,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 351,
+            "at_ms": 958.3000000119209
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-15.txt",
+          "payload": "Glide receipt 15 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 987.853,
+      "scored_ms": 987.853
+    },
+    {
+      "seed": 16,
+      "arm": "serial",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 194186,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 230869,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 262777,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 732550,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 16,
+        "ready_ms": 375.39999997615814,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 351,
+            "at_ms": 763.8999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-16.txt",
+          "payload": "Glide receipt 16 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 785.443,
+      "scored_ms": 785.443
+    },
+    {
+      "seed": 16,
+      "arm": "continuous",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 199779,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 250770,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 258594,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 20,
+        "concurrent_samples": 22,
+        "dispatched": 3,
+        "elapsed_us": 756146,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 23,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 16,
+        "ready_ms": 367.5,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 351,
+            "at_ms": 780.1999999880791
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-16.txt",
+          "payload": "Glide receipt 16 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 811.378,
+      "scored_ms": 811.378
+    },
+    {
+      "seed": 17,
+      "arm": "continuous",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 230419,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 252134,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 300413,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 22,
+        "concurrent_samples": 24,
+        "dispatched": 3,
+        "elapsed_us": 831975,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 25,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 17,
+        "ready_ms": 372,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 351,
+            "at_ms": 860.6999999880791
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-17.txt",
+          "payload": "Glide receipt 17 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 896.294,
+      "scored_ms": 896.294
+    },
+    {
+      "seed": 17,
+      "arm": "serial",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 182017,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 224792,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 289416,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 740980,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 17,
+        "ready_ms": 371.5999999642372,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 351,
+            "at_ms": 766
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-17.txt",
+          "payload": "Glide receipt 17 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 791.752,
+      "scored_ms": 791.752
+    },
+    {
+      "seed": 18,
+      "arm": "serial",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 234371,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 223331,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 297180,
+            "point": [
+              314,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 793842,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 18,
+        "ready_ms": 369.2999999523163,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 432,
+            "at_ms": 817.3999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-18.txt",
+          "payload": "Glide receipt 18 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 840.821,
+      "scored_ms": 840.821
+    },
+    {
+      "seed": 18,
+      "arm": "continuous",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 186253,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 250250,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 256160,
+            "point": [
+              314,
+              432
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 20,
+        "concurrent_samples": 22,
+        "dispatched": 3,
+        "elapsed_us": 754164,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 23,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 18,
+        "ready_ms": 362.80000001192093,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 432,
+            "at_ms": 769.8000000119209
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-18.txt",
+          "payload": "Glide receipt 18 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 797.237,
+      "scored_ms": 797.237
+    },
+    {
+      "seed": 19,
+      "arm": "continuous",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 172594,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 214282,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 257182,
+            "point": [
+              315,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 19,
+        "concurrent_samples": 21,
+        "dispatched": 3,
+        "elapsed_us": 724922,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 22,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 19,
+        "ready_ms": 389.7000000476837,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 189,
+            "at_ms": 774.5
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-19.txt",
+          "payload": "Glide receipt 19 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 798.637,
+      "scored_ms": 798.637
+    },
+    {
+      "seed": 19,
+      "arm": "serial",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 184595,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 214944,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 272122,
+            "point": [
+              315,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 712034,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 19,
+        "ready_ms": 366.5,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 189,
+            "at_ms": 732.8999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-19.txt",
+          "payload": "Glide receipt 19 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 754.268,
+      "scored_ms": 754.268
+    },
+    {
+      "seed": 20,
+      "arm": "serial",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 173299,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 219429,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 247987,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 674755,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 20,
+        "ready_ms": 363.19999998807907,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 351,
+            "at_ms": 692.6000000238419
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-20.txt",
+          "payload": "Glide receipt 20 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 719.008,
+      "scored_ms": 719.008
+    },
+    {
+      "seed": 20,
+      "arm": "continuous",
+      "label": "Atlas",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 178444,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 253014,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.666435,
+            "frame": 3,
+            "inference_us": 264997,
+            "point": [
+              313,
+              351
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 20,
+        "concurrent_samples": 22,
+        "dispatched": 3,
+        "elapsed_us": 759207,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 23,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 20,
+        "ready_ms": 362.80000001192093,
+        "clicks": [
+          {
+            "slug": "atlas",
+            "x": 313,
+            "y": 351,
+            "at_ms": 774.1999999880791
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "atlas-20.txt",
+          "payload": "Glide receipt 20 atlas\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 802.405,
+      "scored_ms": 802.405
+    },
+    {
+      "seed": 21,
+      "arm": "continuous",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 204242,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 229772,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 285543,
+            "point": [
+              313,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 21,
+        "concurrent_samples": 23,
+        "dispatched": 3,
+        "elapsed_us": 791528,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 24,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 21,
+        "ready_ms": 367.5,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 270,
+            "at_ms": 813.9000000357628
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-21.txt",
+          "payload": "Glide receipt 21 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 835.287,
+      "scored_ms": 835.287
+    },
+    {
+      "seed": 21,
+      "arm": "serial",
+      "label": "Coral",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 208247,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 218058,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.552437,
+            "frame": 3,
+            "inference_us": 287029,
+            "point": [
+              313,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 752987,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 21,
+        "ready_ms": 364.7999999523163,
+        "clicks": [
+          {
+            "slug": "coral",
+            "x": 313,
+            "y": 270,
+            "at_ms": 771.3999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "coral-21.txt",
+          "payload": "Glide receipt 21 coral\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 799.684,
+      "scored_ms": 799.684
+    },
+    {
+      "seed": 22,
+      "arm": "serial",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 177861,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 256056,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 265708,
+            "point": [
+              314,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 745567,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 22,
+        "ready_ms": 370.19999998807907,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 270,
+            "at_ms": 769
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-22.txt",
+          "payload": "Glide receipt 22 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 798.728,
+      "scored_ms": 798.728
+    },
+    {
+      "seed": 22,
+      "arm": "continuous",
+      "label": "Lemon",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 235345,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 266829,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 96.51973,
+            "frame": 3,
+            "inference_us": 271263,
+            "point": [
+              314,
+              270
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 23,
+        "concurrent_samples": 25,
+        "dispatched": 3,
+        "elapsed_us": 862140,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 26,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 22,
+        "ready_ms": 371.80000001192093,
+        "clicks": [
+          {
+            "slug": "lemon",
+            "x": 314,
+            "y": 270,
+            "at_ms": 888.8999999761581
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "lemon-22.txt",
+          "payload": "Glide receipt 22 lemon\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 917.254,
+      "scored_ms": 917.254
+    },
+    {
+      "seed": 23,
+      "arm": "continuous",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 185593,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": true,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 219409,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 341101,
+            "point": [
+              315,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 2,
+        "coalesced": 22,
+        "concurrent_samples": 24,
+        "dispatched": 3,
+        "elapsed_us": 821713,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 25,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 23,
+        "ready_ms": 369.89999997615814,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 189,
+            "at_ms": 848.1999999880791
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-23.txt",
+          "payload": "Glide receipt 23 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 869.411,
+      "scored_ms": 869.411
+    },
+    {
+      "seed": 23,
+      "arm": "serial",
+      "label": "River",
+      "controller": {
+        "calls": [
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 1,
+            "inference_us": 192127,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": null,
+            "frame": 2,
+            "inference_us": 222848,
+            "point": null,
+            "status": "abstain",
+            "transcription": null
+          },
+          {
+            "cancelled": false,
+            "confidence": 95.850594,
+            "frame": 3,
+            "inference_us": 259222,
+            "point": [
+              315,
+              189
+            ],
+            "status": "match",
+            "transcription": null
+          }
+        ],
+        "cancelled": 0,
+        "coalesced": 0,
+        "concurrent_samples": 0,
+        "dispatched": 3,
+        "elapsed_us": 713910,
+        "op": "result",
+        "outcome": "delivered",
+        "replaced": 0,
+        "samples": 3,
+        "recaptures": 1
+      },
+      "receipt": {
+        "seed": 23,
+        "ready_ms": 365.10000002384186,
+        "clicks": [
+          {
+            "slug": "river",
+            "x": 315,
+            "y": 189,
+            "at_ms": 732.6000000238419
+          }
+        ]
+      },
+      "files": [
+        {
+          "name": "river-23.txt",
+          "payload": "Glide receipt 23 river\n"
+        }
+      ],
+      "verified": true,
+      "elapsed_ms": 757.894,
+      "scored_ms": 757.894
+    }
+  ],
+  "summary": {
+    "continuous": {
+      "trials": 24,
+      "verified": 24,
+      "unintended_clicks": 0,
+      "p50_ms": 841.086,
+      "p95_ms": 1047.399,
+      "model_calls": 72,
+      "overlapping_samples": 569
+    },
+    "serial": {
+      "trials": 24,
+      "verified": 24,
+      "unintended_clicks": 0,
+      "p50_ms": 799.684,
+      "p95_ms": 1005.686,
+      "model_calls": 72,
+      "overlapping_samples": 0
+    }
+  }
+}

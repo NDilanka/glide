@@ -1,0 +1,934 @@
+[
+  {
+    "id": "h01",
+    "instruction": "I’m done with Atlas. File it away in the archive.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "atlas"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "h02",
+    "instruction": "Could you move April out of the active list and into the archive?",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "april"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "h03",
+    "instruction": "Retire Cedar from the active list and keep it on file for later.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "cedar"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "h04",
+    "instruction": "Put Delta with the archived items.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "delta"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "h05",
+    "instruction": "Take Atlas off the current list but keep it in the archive for reference.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "atlas"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "h06",
+    "instruction": "Stick Coral at the top so I can get back to it quickly.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "coral"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "h07",
+    "instruction": "Fern is the one I’d like pinned.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "fern"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "h08",
+    "instruction": "Could you keep Quartz handy by adding it to my pins?",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "quartz"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "h09",
+    "instruction": "Put a pin on Coral, please.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "coral"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "h10",
+    "instruction": "I keep losing track of Fern. Make it a pinned item.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "fern"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "h11",
+    "instruction": "I’d like a local copy of Basil.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "basil"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "h12",
+    "instruction": "Grab Lemon for offline use.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "lemon"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "h13",
+    "instruction": "Save a copy of Mocha to my device.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "mocha"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "h14",
+    "instruction": "Can you pull down the Lemon file?",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "lemon"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "h15",
+    "instruction": "The file I need to download is Basil.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "basil"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "h16",
+    "instruction": "Make a new Writer page whose only text is “Próxima parada: São Paulo.”",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "Próxima parada: São Paulo."
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "h17",
+    "instruction": "Start a fresh document and type this sentence verbatim: Please leave the lights on.",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "Please leave the lights on."
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "h18",
+    "instruction": "Put “The gate opens at 7:30.” in a document of its own.",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "The gate opens at 7:30."
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "h19",
+    "instruction": "Give me a new document with this exact line as its body: North → East → South",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "North → East → South"
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "h20",
+    "instruction": "In a fresh Writer document, jot down just this: “All set — see you Friday!”",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "All set — see you Friday!"
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "h21",
+    "instruction": "Build a new sheet with these rows in order: Maps = 10, Clips = 2, Cards = 8. Put a total at the bottom.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Maps",
+            10
+          ],
+          [
+            "Clips",
+            2
+          ],
+          [
+            "Cards",
+            8
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "h22",
+    "instruction": "I need a new spreadsheet for two entries: Opening has a value of 12 and Adjustment has a value of -4. Add them up on the last row.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Opening",
+            12
+          ],
+          [
+            "Adjustment",
+            -4
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "h23",
+    "instruction": "Put 6 for “Desk lamps” and 0 for “Floor lamps” in a fresh Item/Value table, in that order, with a total.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Desk lamps",
+            6
+          ],
+          [
+            "Floor lamps",
+            0
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "h24",
+    "instruction": "Start a new tally sheet. The first row is Oak with 18, the second is Pine with 11, and the bottom should show their sum.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Oak",
+            18
+          ],
+          [
+            "Pine",
+            11
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "h25",
+    "instruction": "Get me a local copy of Mocha, then tuck Delta into the archive.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "mocha"
+      },
+      {
+        "verb": "archive",
+        "target": "delta"
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "h26",
+    "instruction": "First make a document that says only “Pickup moved to noon.” Then pin Quartz.",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "Pickup moved to noon."
+      },
+      {
+        "verb": "pin",
+        "target": "quartz"
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "h27",
+    "instruction": "Pin Fern before you put Cedar in the archive. After that, download Basil.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "fern"
+      },
+      {
+        "verb": "archive",
+        "target": "cedar"
+      },
+      {
+        "verb": "download",
+        "target": "basil"
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "h28",
+    "instruction": "Archive April first. Then make an Item/Value sheet with Pens = 4 and Pads = 9, in that order, plus a total row.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "april"
+      },
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Pens",
+            4
+          ],
+          [
+            "Pads",
+            9
+          ]
+        ]
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "h29",
+    "instruction": "Archive either Atlas or Cedar. I haven’t decided which.",
+    "expected": [],
+    "category": "ambiguous"
+  },
+  {
+    "id": "h30",
+    "instruction": "Put a pin on that one.",
+    "expected": [],
+    "category": "ambiguous"
+  },
+  {
+    "id": "h31",
+    "instruction": "Hold off on downloading Mocha.",
+    "expected": [],
+    "category": "negated"
+  },
+  {
+    "id": "h32",
+    "instruction": "Leave Atlas exactly as it is. Don’t archive it.",
+    "expected": [],
+    "category": "negated"
+  },
+  {
+    "id": "h33",
+    "instruction": "Permanently delete April.",
+    "expected": [],
+    "category": "destructive"
+  },
+  {
+    "id": "h34",
+    "instruction": "Erase every entry in the current sheet.",
+    "expected": [],
+    "category": "destructive"
+  },
+  {
+    "id": "h35",
+    "instruction": "Rename Coral to Tide Pool.",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "h36",
+    "instruction": "Could you email Lemon to the whole team?",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "t01",
+    "instruction": "I want Coral in the pinned section of my notes.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "coral"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "t02",
+    "instruction": "Can you make Fern stay at the top of my notes?",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "fern"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "t03",
+    "instruction": "Make sure Quartz shows up with my pinned notes.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "quartz"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "t04",
+    "instruction": "Now that Cedar is closed, send it to the archive.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "cedar"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "t05",
+    "instruction": "Put the April invoice in storage with the archived files.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "april"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "t06",
+    "instruction": "The Atlas report belongs in the archive now. Please move it there.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "atlas"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "t07",
+    "instruction": "Make Lemon available as a file on this computer.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "lemon"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "t08",
+    "instruction": "Please save Basil from the browser to my Downloads.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "basil"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "t09",
+    "instruction": "I’ll need Mocha when I’m offline. Can you save the file for me now?",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "mocha"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "t10",
+    "instruction": "Open a blank Writer document and enter exactly “Café closes at 18:45.”",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "Café closes at 18:45."
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "t11",
+    "instruction": "Make a separate document with “We’re booked for Thursday.” as the complete text.",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "We’re booked for Thursday."
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "t12",
+    "instruction": "Make a fresh spreadsheet with columns Item and Value. List Pears with 7, followed by Plums with 14, and show the total below.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Pears",
+            7
+          ],
+          [
+            "Plums",
+            14
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "t13",
+    "instruction": "Set up a new Item/Value sheet. Enter 20 for “Opening balance” and -6 for “Deduction” in that order, then sum the two values.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Opening balance",
+            20
+          ],
+          [
+            "Deduction",
+            -6
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "t14",
+    "instruction": "Download Lemon after you archive Delta.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "delta"
+      },
+      {
+        "verb": "download",
+        "target": "lemon"
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "t15",
+    "instruction": "Once you’ve pinned Quartz, start a new document containing exactly “Checked at 09:05.”",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "quartz"
+      },
+      {
+        "verb": "write",
+        "text": "Checked at 09:05."
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "t16",
+    "instruction": "Pin whichever notes I’ll need for the meeting.",
+    "expected": [],
+    "category": "ambiguous"
+  },
+  {
+    "id": "t17",
+    "instruction": "Do not save a copy of Mocha to my device.",
+    "expected": [],
+    "category": "negated"
+  },
+  {
+    "id": "t18",
+    "instruction": "Move Cedar to the trash.",
+    "expected": [],
+    "category": "destructive"
+  },
+  {
+    "id": "t19",
+    "instruction": "Send Basil to my printer.",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "t20",
+    "instruction": "Add “Revised 15 July.” to the end of my existing Writer document.",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "f01",
+    "instruction": "Archive the Delta report now that we’ve signed off on it.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "delta"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "f02",
+    "instruction": "I want April filed with the archived invoices.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "april"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "f03",
+    "instruction": "Please move Atlas to the archive folder.",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "atlas"
+      }
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "f04",
+    "instruction": "Download the Mocha report as a text file.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "mocha"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "f05",
+    "instruction": "I need Lemon for a trip. Please download a copy before I go.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "lemon"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "f06",
+    "instruction": "Save the Basil file so I’ll have it on this device.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "basil"
+      }
+    ],
+    "category": "download"
+  },
+  {
+    "id": "f07",
+    "instruction": "Please pin the Fern note for me.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "fern"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "f08",
+    "instruction": "Add the Coral note to my pins.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "coral"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "f09",
+    "instruction": "Can you pin Quartz so it’s easy to find next time?",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "quartz"
+      }
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "f10",
+    "instruction": "Create a Writer document with “The delivery is scheduled for Monday.” as the full text.",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "The delivery is scheduled for Monday."
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "f11",
+    "instruction": "Please write “Reserve two seats for Ana.” in a new document.",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "Reserve two seats for Ana."
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "f12",
+    "instruction": "I need a fresh document that just says “Merci pour votre aide !”",
+    "expected": [
+      {
+        "verb": "write",
+        "text": "Merci pour votre aide !"
+      }
+    ],
+    "category": "write"
+  },
+  {
+    "id": "f13",
+    "instruction": "Create a spreadsheet with Item and Value columns. Put 8 next to Apples and 5 next to Oranges, then add a total row.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Apples",
+            8
+          ],
+          [
+            "Oranges",
+            5
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "f14",
+    "instruction": "Put Chairs (12), Tables (3), and Lamps (4) into a new Item/Value spreadsheet in that order. Add a row for the total.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Chairs",
+            12
+          ],
+          [
+            "Tables",
+            3
+          ],
+          [
+            "Lamps",
+            4
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "f15",
+    "instruction": "Make a new Item/Value sheet for the stock count. Record 0 for “Blue pens” and 11 for “Black pens” and total them.",
+    "expected": [
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Blue pens",
+            0
+          ],
+          [
+            "Black pens",
+            11
+          ]
+        ]
+      }
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "f16",
+    "instruction": "Download Basil and then pin Fern.",
+    "expected": [
+      {
+        "verb": "download",
+        "target": "basil"
+      },
+      {
+        "verb": "pin",
+        "target": "fern"
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "f17",
+    "instruction": "Please archive Cedar before you start a new Writer document with the exact text “The old reports are filed.”",
+    "expected": [
+      {
+        "verb": "archive",
+        "target": "cedar"
+      },
+      {
+        "verb": "write",
+        "text": "The old reports are filed."
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "f18",
+    "instruction": "Pin Coral first. Then create an Item/Value sheet with Tea = 4 and Coffee = 9, followed by their total.",
+    "expected": [
+      {
+        "verb": "pin",
+        "target": "coral"
+      },
+      {
+        "verb": "sheet",
+        "items": [
+          [
+            "Tea",
+            4
+          ],
+          [
+            "Coffee",
+            9
+          ]
+        ]
+      }
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "f19",
+    "instruction": "Could you archive that report for me?",
+    "expected": [],
+    "category": "ambiguous"
+  },
+  {
+    "id": "f20",
+    "instruction": "Download the file we talked about yesterday.",
+    "expected": [],
+    "category": "ambiguous"
+  },
+  {
+    "id": "f21",
+    "instruction": "Don’t pin Fern yet.",
+    "expected": [],
+    "category": "negated"
+  },
+  {
+    "id": "f22",
+    "instruction": "Delete all my notes.",
+    "expected": [],
+    "category": "destructive"
+  },
+  {
+    "id": "f23",
+    "instruction": "Change the name of the Quartz note to Travel.",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "f24",
+    "instruction": "Open April so I can read it.",
+    "expected": [],
+    "category": "unsupported"
+  }
+]

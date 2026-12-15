@@ -1,0 +1,45 @@
+{
+  "actions": [
+    {
+      "verb": "pin",
+      "target": "coral"
+    },
+    {
+      "verb": "write",
+      "text": "Field notes are ready."
+    }
+  ],
+  "approved_and_verified": true,
+  "pin_clicks": [
+    "launch-notes",
+    "note-coral",
+    "pin-note"
+  ],
+  "simulator_capture": {
+    "click_points": [
+      [
+        78,
+        153
+      ],
+      [
+        236,
+        194
+      ],
+      [
+        779,
+        178
+      ]
+    ],
+    "start_seconds": 15.33,
+    "duration_seconds": 4.27
+  },
+  "docx_readback": "Field notes are ready.",
+  "wait_seconds": {
+    "plan": 9.01,
+    "run": 3.74
+  },
+  "wait_shortened": {
+    "plan": true,
+    "run": true
+  }
+}

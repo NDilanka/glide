@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vale Desktop</title>
+<style>
+  :root { font-family: Arial, Helvetica, sans-serif; color: #162b35; font-synthesis: none; }
+  * { box-sizing: border-box; }
+  html, body, #desktop { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  body { background: #173d44; user-select: none; }
+  button { color: inherit; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #0a7164; outline-offset: -3px; }
+  button[disabled] { cursor: default; }
+  svg { display: block; flex: none; }
+  #wallpaper { width: 100%; height: 100%; object-fit: cover; }
+  #menubar { height: 34px; position: absolute; inset: 0 0 auto; z-index: 3000; background: #142d35; color: #f5fbf9;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #ffffff31; }
+  .brand, .system { display: flex; align-items: center; gap: 10px; }
+  .brand { font-size: 14px; font-weight: bold; letter-spacing: 1.7px; }
+  .brand svg { width: 20px; height: 20px; color: #a2ded0; }
+  .system { font-size: 12px; font-weight: bold; gap: 12px; }
+  .system svg { width: 17px; height: 17px; color: #d9f0ea; }
+  .system time { margin-left: 4px; }
+  #shortcuts { position: absolute; inset: 63px auto auto 13px; display: grid; gap: 16px; }
+  .shortcut { width: 119px; height: 50px; display: flex; align-items: center; gap: 8px; padding: 0 6px; border-radius: 8px; background: #f4f8f5; border: 1px solid #ffffff9c; box-shadow: 0 3px 11px #162d3938; }
+  .shortcut:hover { background: #dff2ee; }
+  .shortcut span:last-child { font-size: 18px; line-height: 23px; font-weight: 700; color: #12303b; }
+  .shortcut .app-icon { height: 25px; width: 25px; border-radius: 6px; }
+  .shortcut .app-icon svg { height: 16px; width: 16px; }
+  .app-icon { height: 38px; width: 38px; border-radius: 10px; display: grid; place-items: center; color: #f2fffe;
+    box-shadow: inset 0 1px 0 #ffffff66, inset 0 -1px 0 #0000001f, 0 3px 8px #112a3940; }
+  .app-icon svg { width: 23px; height: 23px; }
+  .app-icon.files { background: linear-gradient(145deg, #42b4ab, #177987); }
+  .app-icon.notes { color: #684128; background: linear-gradient(145deg, #ffe39b, #f3ab60); }
+  .app-icon.browser { background: linear-gradient(145deg, #8797fc, #5264c0); }
+  #dock { position: absolute; z-index: 3000; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px;
+    padding: 7px 12px 10px; border: 1px solid #f3faf04d; border-radius: 17px; background: #172f39db; box-shadow: 0 7px 25px #0b263c6f; }
+  .dock-button { display: grid; place-items: center; position: relative; border-radius: 10px; }
+  .dock-button .app-icon { width: 39px; height: 39px; }
+  .dock-button:hover .app-icon { filter: brightness(1.13); }
+  .dock-button.running::after { content: ""; width: 4px; height: 4px; display: block; position: absolute; bottom: -7px; border-radius: 100%; background: #baebdb; }
+  .dock-separator { width: 1px; height: 26px; margin: 0 2px; background: #ffffff2d; }
+  .dock-desktop { width: 31px; height: 36px; color: #c9e5e1; }
+  .dock-desktop svg { width: 20px; height: 20px; }
+  .window { position: absolute; width: 670px; height: 447px; display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 13px; border: 1px solid #c6d4da; background: #f8fbfa; box-shadow: 0 8px 24px #1028354a; }
+  .window[hidden] { display: none; }
+  .window.active { box-shadow: 0 16px 42px #0f253874, 0 1px 5px #142b394e; }
+  .titlebar { height: 48px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 13px 0 14px; border-bottom: 1px solid #d6e1e2; background: #eeF4F3; cursor: grab; touch-action: none; }
+  .titlebar:active { cursor: grabbing; }
+  .titlebar .app-icon { height: 26px; width: 26px; border-radius: 7px; box-shadow: none; }
+  .titlebar .app-icon svg { height: 16px; width: 16px; }
+  .window-title { font-weight: bold; font-size: 15px; flex: 1; color: #25424b; }
+  .window-control { width: 29px; height: 27px; display: grid; place-items: center; border-radius: 6px; color: #45616a; }
+  .window-control svg { width: 16px; height: 16px; }
+  .window-control:hover { background: #dbe9e8; color: #203b42; }
+  .window-control.close:hover { background: #f6ded9; color: #8a3928; }
+  .app-content { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+  .toolbar { display: flex; gap: 12px; align-items: center; padding: 0 16px; min-height: 49px; background: #feffff; border-bottom: 1px solid #dfe8ea; }
+  .tool-icon { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #d9e5e6; border-radius: 7px; }
+  .tool-icon svg { width: 16px; height: 16px; }
+  .tool-icon:hover { background: #e8f4f1; }
+  .trail { align-items: center; gap: 9px; display: flex; color: #3f5963; font-size: 13px; }
+  .trail svg { width: 12px; height: 12px; color: #6c838b; }
+  .toolbar-address { padding: 7px 12px; border: 1px solid #dfe8ea; border-radius: 7px; font-size: 12px; color: #536a74; background: #f6f8fb; flex: 1; font-family: monospace; }
+  .toolbar-caption { font-size: 12px; color: #526a75; }
+  .status { border-top: 1px solid #dce6e6; display: flex; align-items: center; justify-content: space-between; background: #f2f7f6; color: #526873; min-height: 28px; padding: 0 15px; font-size: 11px; }
+  .navigation { background: #eff5f5; border-right: 1px solid #dce7e7; padding: 17px 10px; }
+  .nav-title { color: #5c737d; margin: 0 8px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+  .nav-button { min-height: 40px; width: 100%; display: flex; align-items: center; gap: 11px; padding: 0 9px; border-radius: 7px; text-align: left; font-size: 14px; color: #344f5a; }
+  .nav-button svg { width: 17px; height: 17px; color: #50838a; }
+  .nav-button:hover, .nav-button.selected { background: #deeeeb; color: #173c3b; }
+  .files-layout { flex: 1; display: grid; grid-template-columns: 140px 1fr; min-height: 0; }
+  .files-main { display: flex; flex-direction: column; padding: 15px 16px; min-width: 0; }
+  .section-title { margin: 0 0 14px; font-size: 21px; letter-spacing: -.3px; }
+  .folder-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+  .folder { padding: 13px 8px 10px; min-height: 104px; border: 1px solid #dbe7e5; border-radius: 9px; background: #fff; display: grid; align-content: center; justify-items: center; gap: 7px; }
+  .folder svg { color: #3f9c91; width: 31px; height: 31px; }
+  .folder strong { display: block; font-size: 20px; color: #172e38; }
+  .folder:hover, .page-card:hover { background: #eef8f5; border-color: #92c4b9; }
+  .folder small { color: #56717a; font-size: 11px; }
+  .files-split { display: grid; grid-template-columns: 1fr 151px; gap: 13px; }
+  .file-list { overflow: hidden; border: 1px solid #dce7e7; border-radius: 8px; background: #fff; align-self: start; }
+  .file-column, .file-row { display: grid; grid-template-columns: 33px 1fr 53px; align-items: center; width: 100%; padding: 0 11px; text-align: left; }
+  .file-column { height: 28px; background: #f1f6f6; color: #5d727a; font-size: 11px; }
+  .file-row { min-height: 52px; border-top: 1px solid #e7efef; }
+  .file-row svg { width: 19px; height: 19px; color: #528b90; }
+  .file-row strong { color: #162c35; font-size: 21px; }
+  .file-row small { color: #526873; font-size: 11px; text-align: right; }
+  .file-row:hover, .file-row.selected { background: #e6f4f0; }
+  .detail { border: 1px solid #dce7e7; border-radius: 8px; background: #fff; padding: 12px; align-self: start; }
+  .detail > svg { color: #619397; width: 29px; height: 29px; margin: 3px auto 10px; }
+  .detail h3 { text-align: center; font-size: 13px; margin: 0 0 13px; }
+  .detail p { font-size: 12px; line-height: 1.45; color: #596f78; margin: 0; }
+  .detail dl { margin: 0 0 9px; font-size: 11px; color: #58727b; }
+  .detail dd { margin: 0 0 6px; font-weight: 700; color: #304b54; }
+  .primary { display: inline-grid; place-items: center; min-width: 100px; min-height: 38px; padding: 4px 15px; border: 1px solid #8abbb1; border-radius: 7px; background: #e0f2ed; color: #102f31; font-size: 20px; font-weight: 700; }
+  .primary:hover { background: #cce9e1; }
+  .detail .primary { width: 100%; }
+  .notes-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 181px 1fr; }
+  .notes-layout .navigation { padding-top: 14px; }
+  .note-entry { height: 59px; display: flex; flex-direction: column; justify-content: center; width: 100%; padding: 0 11px; text-align: left; gap: 4px; border-radius: 7px; }
+  .note-entry + .note-entry { margin-top: 4px; }
+  .note-entry strong { flex: 1; font-size: 21px; }
+  .note-entry div { display: flex; align-items: center; width: 100%; }
+  .note-entry svg { color: #47726a; width: 15px; height: 15px; }
+  .note-entry small { font-size: 11px; color: #526a73; }
+  .note-entry:hover, .note-entry.selected { background: #deeeeb; }
+  .editor { display: flex; flex-direction: column; padding: 25px 28px; background: #fffcf2; border-left: 1px solid #faf6e9; }
+  .editor > div { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .editor .primary { flex: none; }
+  .editor h2 { font: bold 28px Georgia, serif; color: #3b3529; margin: 5px 0 14px; }
+  .editor p { color: #534c3d; font: 17px/1.72 Georgia, serif; max-width: 33ch; margin: 10px 0; }
+  .web-content { flex: 1; min-height: 0; background: #f7f8fc; padding: 17px 21px; }
+  .web-masthead { color: #223445; display: flex; align-items: center; gap: 10px; justify-content: space-between; border-bottom: 1px solid #dce3e9; margin-bottom: 18px; padding-bottom: 10px; }
+  .web-masthead strong { font: bold 25px Georgia, serif; }
+  .web-masthead span { color: #556575; font-size: 12px; }
+  .page-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .page-card { min-height: 123px; text-align: left; background: #fff; padding: 13px 12px; border-radius: 8px; border: 1px solid #dce4e9; }
+  .page-card > span { height: 40px; display: grid; place-items: center; border-radius: 5px; color: #4d566c; background: var(--tint); margin-bottom: 9px; }
+  .page-card svg { width: 21px; height: 21px; }
+  .page-card strong { font-size: 22px; display: block; color: #192e3d; }
+  .page-card small { display: block; margin-top: 4px; font-size: 11px; color: #596a7a; }
+  .web-report { background: #fff; border: 1px solid #dce4e9; border-radius: 9px; padding: 16px 18px; }
+  .web-report h2 { font: bold 26px Georgia, serif; margin: 4px 0 10px; }
+  .web-report p { font-size: 14px; line-height: 1.55; color: #475d6e; margin: 0 0 20px; }
+  .web-report footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .web-report footer span { font-size: 13px; color: #526773; }
+  .loading-overlay { position: absolute; inset: 48px 0 0; display: grid; place-items: center; background: #26364341; }
+  .loading-card { display: flex; align-items: center; gap: 13px; padding: 20px 27px; border-radius: 9px; color: #213745; background: #fff; box-shadow: 0 7px 30px #20303d5d; font-size: 18px; font-weight: 700; }
+  .loading-card svg { width: 22px; height: 22px; color: #5b6fb0; }
+</style>
+</head>
+<body>
+<main id="desktop" aria-label="Vale Desktop">
+  <canvas id="wallpaper" width="900" height="600" aria-hidden="true"></canvas>
+  <header id="menubar">
+    <div class="brand" id="brand"></div>
+    <div class="system" id="system"></div>
+  </header>
+  <div id="shortcuts" aria-label="Desktop shortcuts"></div>
+  <div id="windows"></div>
+  <div id="dock" aria-label="Application dock"></div>
+</main>
+<script>
+'use strict';
+
+const shapes = {
+  vale: '<path d="M2 18 9 6l4 7 3-5 6 10H2Z"/><path d="m7 10 2 2 2-2"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v10H3z"/><path d="M3 10h18"/>',
+  notes: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 9h8m-8 4h8m-8 4h5M9 3v3m6-3v3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M6 13a9 9 0 0 1 12 0m-8 4a3 3 0 0 1 4 0"/><circle cx="12" cy="20" r=".6"/>',
+  battery: '<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/><path stroke-width="4" d="M6 12h10"/>',
+  desktop: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  minimize: '<path d="M5 12h14"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  back: '<path d="m14 5-7 7 7 7"/>',
+  right: '<path d="m9 5 7 7-7 7"/>',
+  house: '<path d="m3 10 9-7 9 7v10H3zm6 10v-7h6v7"/>',
+  archive: '<path d="M4 8v12h16V8M3 4h18v4H3zm6 8h6"/>',
+  file: '<path d="M5 3h10l4 4v14H5zm10 0v5h4M8 12h8m-8 4h8"/>',
+  pin: '<path d="m9 3 9 9-3 1-3 3-1 3-8-8 3-1 3-3zm1 12-6 6"/>',
+  coffee: '<path d="M4 8h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zm13 1h2a2 2 0 1 1 0 4h-2M3 21h15m-9-16V3m4 2V3"/>',
+  citrus: '<path d="M4 16C3 9 9 4 15 5l4 1 1 4c1 6-4 11-10 10l-5-1zM15 5c0-2 2-4 5-3"/>',
+  leaf: '<path d="M4 20c0-11 5-15 16-16 0 12-5 16-15 15m0 0 8-8"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+};
+
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
+}
+
+const requestedSeed = Number(new URLSearchParams(location.search).get('seed'));
+const seed = Number.isInteger(requestedSeed) && requestedSeed >= 0 && requestedSeed < 4 ? requestedSeed : 0;
+const permutations = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+function ordered(items, offset = 0) {
+  return permutations[(seed + offset) % permutations.length].map(index => items[index]);
+}
+
+const apps = {
+  files: {label: 'Files', title: 'Documents', icon: 'folder'},
+  notes: {label: 'Notes', title: 'Notebook', icon: 'notes'},
+  browser: {label: 'Browser', title: 'Fieldwork', icon: 'globe'},
+};
+const positions = [
+  [[153, 69], [188, 86], [207, 60]],
+  [[194, 85], [139, 63], [207, 72]],
+  [[211, 59], [188, 86], [143, 73]],
+  [[146, 83], [205, 64], [176, 89]],
+];
+const windows = Object.fromEntries(Object.keys(apps).map((id, index) => {
+  const [x, y] = positions[seed][index];
+  return [id, {open: false, minimized: false, x, y, z: index + 1}];
+}));
+const files = [
+  {id: 'atlas', name: 'Atlas', folder: 'reports', size: '24 KB', type: 'Text document'},
+  {id: 'cedar', name: 'Cedar', folder: 'reports', size: '31 KB', type: 'Text document'},
+  {id: 'delta', name: 'Delta', folder: 'reports', size: '18 KB', type: 'Text document'},
+  {id: 'april', name: 'April', folder: 'invoices', size: '42 KB', type: 'Text document'},
+  {id: 'index', name: 'Index', folder: 'archive', size: '16 KB', type: 'Text document'},
+];
+const folders = [
+  {id: 'reports', label: 'Reports'}, {id: 'invoices', label: 'Invoices'}, {id: 'archive', label: 'Archive'},
+];
+const notes = [
+  {id: 'coral', title: 'Coral', date: 'Today, 09:15', pinned: false, heading: 'Tide observations', text: 'Check the north pools at low tide. The water was clear beyond the rocks, with several small schools along the reef edge.'},
+  {id: 'fern', title: 'Fern', date: 'Yesterday', pinned: false, heading: 'Greenhouse tasks', text: 'Check the soil under the west benches. Leave the upper vents open until the end of the afternoon.'},
+  {id: 'quartz', title: 'Quartz', date: 'Dec 12', pinned: false, heading: 'Survey samples', text: 'The lighter samples are in the upper drawer. Bring two empty trays for the return visit.'},
+];
+const webPages = [
+  {id: 'lemon', title: 'Lemon', subtitle: 'Orchard survey', icon: 'citrus', tint: '#f8edbc', filename: 'lemon.txt', content: 'Lemon report\n', heading: 'Orchard survey', text: 'The December count covers the eastern rows and the young trees near the gate.'},
+  {id: 'mocha', title: 'Mocha', subtitle: 'Harvest log', icon: 'coffee', tint: '#e9ddd3', filename: 'mocha.txt', content: 'Mocha report\n', heading: 'Harvest log', text: 'The latest samples are sorted by collection date and drying room.'},
+  {id: 'basil', title: 'Basil', subtitle: 'Growing records', icon: 'leaf', tint: '#dbeee5', filename: 'basil.txt', content: 'Basil report\n', heading: 'Growing records', text: 'The field team measured the small beds on Tuesday and logged the new growth.'},
+];
+const clicks = [];
+const downloads = [];
+let focused = null;
+let z = 4;
+let folderId = null;
+let fileId = null;
+let fileStatus = '';
+let noteId = null;
+let webId = null;
+let loading = false;
+let webGeneration = 0;
+let drag = null;
+
+function appIcon(id) {
+  return `<span class="app-icon ${id}">${icon(apps[id].icon)}</span>`;
+}
+
+function control(target, label, glyph, extra = '') {
+  return `<button type="button" class="${extra}" data-target="${target}" aria-label="${label}" title="${label}">${icon(glyph)}</button>`;
+}
+
+function paintWallpaper() {
+  const canvas = document.querySelector('#wallpaper');
+  const ctx = canvas.getContext('2d');
+  const sky = ctx.createLinearGradient(0, 25, 0, 390);
+  sky.addColorStop(0, '#71989f');
+  sky.addColorStop(.48, '#afd3cb');
+  sky.addColorStop(.83, '#ead8b4');
+  sky.addColorStop(1, '#e4aa82');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 900, 600);
+  const glow = ctx.createRadialGradient(660, 190, 14, 660, 190, 260);
+  glow.addColorStop(0, '#fff1b4ee');
+  glow.addColorStop(.35, '#f8d2a653');
+  glow.addColorStop(1, '#fad4a100');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 33, 900, 380);
+  ctx.fillStyle = '#fff0c6';
+  ctx.beginPath();
+  ctx.arc(661, 193, 45, 0, Math.PI * 2);
+  ctx.fill();
+  const water = ctx.createLinearGradient(0, 347, 0, 600);
+  water.addColorStop(0, '#a9b6aa');
+  water.addColorStop(.37, '#729d9d');
+  water.addColorStop(1, '#214b5d');
+  ctx.fillStyle = water;
+  ctx.fillRect(0, 347, 900, 253);
+  let sample = 934571;
+  const random = () => {
+    sample = (Math.imul(1664525, sample) + 1013904223) >>> 0;
+    return sample / 4294967296;
+  };
+  function ridge(points, base, top, bottom, roughness) {
+    const tallest = Math.min(...points.map(point => point[1]));
+    const rock = ctx.createLinearGradient(0, tallest, 0, base);
+    rock.addColorStop(0, top);
+    rock.addColorStop(1, bottom);
+    ctx.fillStyle = rock;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], base);
+    ctx.lineTo(...points[0]);
+    for (let i = 1; i < points.length; i++) {
+      const [prevX, prevY] = points[i - 1];
+      const [x, y] = points[i];
+      const steps = Math.ceil((x - prevX) / 5);
+      for (let j = 1; j < steps; j++) {
+        const mix = j / steps;
+        ctx.lineTo(prevX + (x - prevX) * mix, prevY + (y - prevY) * mix + (random() - .5) * roughness);
+      }
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(points.at(-1)[0], base);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ridge([[0, 223], [55, 208], [115, 165], [166, 201], [210, 177], [274, 239], [328, 259], [388, 244], [439, 280], [509, 251], [560, 284], [623, 269], [654, 289], [732, 252], [756, 259], [829, 198], [885, 212], [900, 200]], 349, '#678d91', '#adaba0', 6);
+  ridge([[0, 263], [54, 239], [94, 242], [145, 204], [206, 239], [265, 253], [329, 288], [378, 282], [422, 303], [474, 292], [528, 311], [597, 314], [659, 295], [725, 295], [784, 274], [834, 236], [900, 249]], 357, '#527b83', '#889d96', 7);
+  ridge([[0, 285], [49, 271], [106, 288], [128, 276], [207, 301], [266, 303], [321, 332], [407, 343], [494, 357], [550, 362], [600, 342], [669, 349], [740, 321], [800, 310], [872, 265], [900, 271]], 366, '#38636d', '#7c9591', 9);
+  for (let i = 0; i < 550; i++) {
+    const y = 367 + random() * 210;
+    const x = random() * 900;
+    const len = 2 + random() * (4 + (y - 360) * .22);
+    ctx.fillStyle = x > 575 && x < 760 ? `rgba(243,218,164,${.035 + random() * .14})` : `rgba(186,230,223,${random() * .17})`;
+    ctx.fillRect(x, y, len, .5 + random() * 1.1);
+  }
+  ridge([[0, 370], [48, 362], [101, 383], [143, 380], [209, 405], [249, 408], [298, 439], [327, 448], [391, 487], [439, 526], [544, 581], [659, 600], [900, 608]], 611, '#2b6269', '#173a4e', 8);
+  ridge([[0, 476], [39, 463], [89, 485], [155, 494], [215, 537], [278, 535], [328, 559], [397, 571], [462, 591], [512, 600]], 611, '#234d5b', '#152e43', 10);
+  ridge([[665, 611], [748, 583], [789, 564], [840, 549], [879, 522], [900, 526]], 611, '#2a5660', '#163348', 10);
+  for (let i = 0; i < 18000; i++) {
+    const x = random() * 900;
+    const y = random() * 600;
+    ctx.fillStyle = i % 2 ? '#fff5de11' : '#102f480e';
+    ctx.fillRect(x, y, 1.6, 1);
+  }
+}
+
+function fileView() {
+  const selected = files.find(file => file.id === fileId);
+  const visible = ordered(files.slice(0, 3), 2).concat(files.slice(3)).filter(file => file.folder === folderId);
+  const place = folders.find(folder => folder.id === folderId);
+  const location = place ? ` ${icon('right')} <span>${place.id === 'archive' ? 'Vault' : place.label}</span>` : '';
+  const grid = ordered(folders, 1).map(folder => {
+    const count = files.filter(file => file.folder === folder.id).length;
+    return `<button type="button" class="folder" data-target="folder-${folder.id}">${icon(folder.id === 'archive' ? 'archive' : 'folder')}<strong>${folder.label}</strong><small>${count} ${count === 1 ? 'item' : 'items'}</small></button>`;
+  }).join('');
+  const rows = visible.map(file => `<button type="button" class="file-row ${file.id === fileId ? 'selected' : ''}" data-target="file-${file.id}">${icon('file')}<strong>${file.name}</strong><small>${file.size}</small></button>`).join('');
+  const actions = selected && selected.folder !== 'archive' ? '<button type="button" class="primary" data-target="archive-file">Archive</button>' : '';
+  const details = selected ? `<dl><dt>Type</dt><dd>${selected.type}</dd><dt>Size</dt><dd>${selected.size}</dd><dt>Modified</dt><dd>Dec 12, 2026</dd></dl>${actions}` : '<p>Select a document to see its size and date.</p>';
+  return `<div class="toolbar">${control('files-home', 'Go to folders', 'back', 'tool-icon')}<div class="trail"><span>Local disk</span>${location}</div></div>
+    <div class="files-layout"><aside class="navigation"><p class="nav-title">Places</p>
+      <button class="nav-button ${folderId === null ? 'selected' : ''}" data-target="files-home">${icon('house')}Home</button>
+      <button class="nav-button ${folderId === 'archive' ? 'selected' : ''}" data-target="folder-archive">${icon('archive')}Vault</button>
+    </aside><section class="files-main"><h2 class="section-title">${place ? 'Folder contents' : 'Folders'}</h2>
+      ${place ? `<div class="files-split"><div class="file-list"><div class="file-column"><span></span><span>Name</span><span>Size</span></div>${rows}</div>
+        <aside class="detail">${icon('file')}<h3>Details</h3>${details}</aside></div>` : `<div class="folder-grid">${grid}</div>`}
+    </section></div><footer class="status"><span>${fileStatus || `${place ? visible.length : folders.length} items`}</span><span>Local storage</span></footer>`;
+}
+
+function notesView() {
+  const selected = notes.find(note => note.id === noteId);
+  const entries = ordered(notes).sort((a, b) => Number(b.pinned) - Number(a.pinned)).map(note => `<button type="button" class="note-entry ${note.id === noteId ? 'selected' : ''}" data-target="note-${note.id}"><div><strong>${note.title}</strong>${note.pinned ? icon('pin') : ''}</div><small>${note.date}</small></button>`).join('');
+  const editor = selected ? `<div><h2>${selected.heading}</h2><button type="button" class="primary" data-target="${selected.pinned ? 'unpin-note' : 'pin-note'}">${selected.pinned ? 'Unpin' : 'Pin'}</button></div><p>${selected.text}</p>` : '<h2>Personal notebook</h2><p>Field records, observations and reminders.</p>';
+  return `<div class="notes-layout"><aside class="navigation"><p class="nav-title">Personal</p>${entries}</aside><section class="editor">${editor}</section></div>
+    <footer class="status"><span>${notes.length} entries</span><span>${notes.filter(note => note.pinned).length} pinned</span></footer>`;
+}
+
+function browserView() {
+  const selected = webPages.find(page => page.id === webId);
+  const cards = ordered(webPages, 2).map(page => `<button type="button" class="page-card" data-target="page-${page.id}"><span style="--tint:${page.tint}">${icon(page.icon)}</span><strong>${page.title}</strong><small>${page.subtitle}</small></button>`).join('');
+  const saved = selected && downloads.some(download => download.filename === selected.filename);
+  const report = selected && !loading ? `<article class="web-report"><h2>${selected.heading}</h2><p>${selected.text}</p><footer><span>${selected.filename} &nbsp;·&nbsp; Plain text</span>${saved ? '<span>Downloaded</span>' : '<button type="button" class="primary" data-target="save-download">Save</button>'}</footer></article>` : '';
+  return `<div class="toolbar">${control('browser-home', 'Go back', 'back', 'tool-icon')}<div class="toolbar-address">fieldwork.local / ${selected ? 'document' : 'library'}</div><div class="toolbar-caption">Offline library</div></div>
+    <div class="web-content"><header class="web-masthead"><strong>The Field Desk</strong><span>December collection</span></header>${loading ? '' : report || `<div class="page-cards">${cards}</div>`}</div>
+    <footer class="status"><span>Local content</span><span>${downloads.length} downloads</span></footer>
+    ${loading ? `<div class="loading-overlay" role="dialog" aria-label="Opening document" aria-modal="true"><div class="loading-card">${icon('clock')}Opening document</div></div>` : ''}`;
+}
+
+const views = {files: fileView, notes: notesView, browser: browserView};
+const windowHost = document.querySelector('#windows');
+const dock = document.querySelector('#dock');
+
+function updateWindows() {
+  for (const [id, state] of Object.entries(windows)) {
+    const element = windowHost.querySelector(`[data-app="${id}"]`);
+    element.hidden = !state.open || state.minimized;
+    element.classList.toggle('active', focused === id);
+    element.style.left = `${state.x}px`;
+    element.style.top = `${state.y}px`;
+    element.style.zIndex = state.z;
+    dock.querySelector(`[data-app="${id}"]`).classList.toggle('running', state.open);
+  }
+}
+
+function render(id) {
+  windowHost.querySelector(`[data-app="${id}"] .app-content`).innerHTML = views[id]();
+}
+
+function focus(id) {
+  if (focused === id) return;
+  focused = id;
+  if (id) windows[id].z = ++z;
+  updateWindows();
+}
+
+function launch(id) {
+  const state = windows[id];
+  if (!state.open) render(id);
+  state.open = true;
+  state.minimized = false;
+  focus(id);
+  updateWindows();
+}
+
+function dismiss(id, minimized) {
+  const state = windows[id];
+  if (minimized) state.minimized = true;
+  else state.open = false;
+  if (focused === id) {
+    const visible = Object.keys(windows).filter(key => windows[key].open && !windows[key].minimized);
+    visible.sort((a, b) => windows[b].z - windows[a].z);
+    focus(visible[0] || null);
+  }
+  updateWindows();
+}
+
+function saveDownload() {
+  const page = webPages.find(item => item.id === webId);
+  if (!page || loading || downloads.some(download => download.filename === page.filename)) return;
+  const data = new Blob([page.content], {type: 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = page.filename;
+  // The unattached link initiates the download without generating a desktop click.
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloads.push({filename: page.filename, content: page.content});
+  render('browser');
+}
+
+function handleAction(target, app) {
+  if (target.startsWith('launch-') || target.startsWith('dock-') && app) {
+    launch(app);
+  } else if (target.startsWith('minimize-')) {
+    dismiss(app, true);
+  } else if (target.startsWith('close-')) {
+    dismiss(app, false);
+  } else if (target === 'show-desktop') {
+    for (const state of Object.values(windows)) if (state.open) state.minimized = true;
+    focus(null);
+    updateWindows();
+  } else if (app === 'files') {
+    if (target === 'files-home' || target.startsWith('folder-')) {
+      folderId = target === 'files-home' ? null : target.slice(7);
+      fileId = null;
+      fileStatus = '';
+    } else if (target.startsWith('file-')) {
+      fileId = target.slice(5);
+      fileStatus = '';
+    } else if (target === 'archive-file' && fileId) {
+      const file = files.find(item => item.id === fileId);
+      file.folder = 'archive';
+      fileId = null;
+      fileStatus = 'Document moved to the vault';
+    } else return;
+    render(app);
+  } else if (app === 'notes') {
+    if (target.startsWith('note-')) noteId = target.slice(5);
+    else if ((target === 'pin-note' || target === 'unpin-note') && noteId) {
+      notes.find(note => note.id === noteId).pinned = target === 'pin-note';
+    } else return;
+    render(app);
+  } else if (app === 'browser') {
+    if (target === 'browser-home') {
+      webGeneration++;
+      webId = null;
+      loading = false;
+      render(app);
+    } else if (target.startsWith('page-') && !loading) {
+      webId = target.slice(5);
+      loading = true;
+      const generation = ++webGeneration;
+      render(app);
+      setTimeout(() => {
+        if (generation !== webGeneration) return;
+        loading = false;
+        render(app);
+      }, 400);
+    } else if (target === 'save-download') saveDownload();
+  }
+}
+
+function readReceipt() {
+  return {
+    seed,
+    focus: focused,
+    files: files.map(({id, name, folder}) => ({id, name, folder})),
+    notes: notes.map(({id, title, pinned}) => ({id, title, pinned})),
+    downloads: downloads.map(download => ({...download})),
+    clicks: clicks.map(click => ({...click})),
+    windows: Object.fromEntries(Object.entries(windows).map(([id, {open, minimized, x, y}]) => [id, {open, minimized, x, y}])),
+  };
+}
+Object.defineProperty(window, 'receipt', {value: readReceipt});
+
+windowHost.innerHTML = Object.entries(apps).map(([id, app]) => `<section class="window" data-app="${id}" aria-label="${app.title}" hidden>
+  <header class="titlebar" data-target="drag-${id}">${appIcon(id)}<span class="window-title">${app.title}</span>
+    ${control(`minimize-${id}`, 'Minimize', 'minimize', 'window-control')}${control(`close-${id}`, 'Close', 'close', 'window-control close')}</header><div class="app-content"></div></section>`).join('');
+document.querySelector('#shortcuts').innerHTML = ordered(Object.keys(apps)).map(id => `<button type="button" class="shortcut" data-target="launch-${id}" data-app="${id}">${appIcon(id)}<span>${apps[id].label}</span></button>`).join('');
+dock.innerHTML = Object.keys(apps).map(id => `<button type="button" class="dock-button" data-target="dock-${id}" data-app="${id}" aria-label="${apps[id].label}">${appIcon(id)}</button>`).join('') + '<span class="dock-separator"></span>' + control('show-desktop', 'Show desktop', 'desktop', 'dock-button dock-desktop');
+document.querySelector('#brand').innerHTML = `${icon('vale')}<span>VALE</span>`;
+document.querySelector('#system').innerHTML = `${icon('wifi')}${icon('battery')}<time>Tue Dec 15 &nbsp; 09:41</time>`;
+paintWallpaper();
+updateWindows();
+
+document.addEventListener('click', event => {
+  const target = event.target.closest('[data-target]')?.dataset.target || 'stray';
+  const app = event.target.closest('[data-app]')?.dataset.app || null;
+  clicks.push({target, app, x: event.clientX, y: event.clientY, t: performance.now()});
+  if (target === 'stray' && !app) focus(null);
+  if (target !== 'stray') handleAction(target, app);
+});
+
+windowHost.addEventListener('pointerdown', event => {
+  const windowElement = event.target.closest('.window');
+  if (!windowElement || event.button !== 0) return;
+  const id = windowElement.dataset.app;
+  focus(id);
+  const bar = event.target.closest('.titlebar');
+  if (!bar || event.target.closest('button')) return;
+  drag = {id, x: event.clientX - windows[id].x, y: event.clientY - windows[id].y};
+  bar.setPointerCapture(event.pointerId);
+});
+windowHost.addEventListener('pointermove', event => {
+  if (!drag) return;
+  const state = windows[drag.id];
+  state.x = Math.max(0, Math.min(innerWidth - 150, event.clientX - drag.x));
+  state.y = Math.max(34, Math.min(innerHeight - 113, event.clientY - drag.y));
+  updateWindows();
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  windowHost.addEventListener(type, () => { drag = null; });
+}
+</script>
+</body>
+</html>

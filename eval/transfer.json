@@ -1,0 +1,122 @@
+[
+  {
+    "id": "t01",
+    "instruction": "I want Coral in the pinned section of my notes.",
+    "expected": [{"verb": "pin", "target": "coral"}],
+    "category": "pin"
+  },
+  {
+    "id": "t02",
+    "instruction": "Can you make Fern stay at the top of my notes?",
+    "expected": [{"verb": "pin", "target": "fern"}],
+    "category": "pin"
+  },
+  {
+    "id": "t03",
+    "instruction": "Make sure Quartz shows up with my pinned notes.",
+    "expected": [{"verb": "pin", "target": "quartz"}],
+    "category": "pin"
+  },
+  {
+    "id": "t04",
+    "instruction": "Now that Cedar is closed, send it to the archive.",
+    "expected": [{"verb": "archive", "target": "cedar"}],
+    "category": "archive"
+  },
+  {
+    "id": "t05",
+    "instruction": "Put the April invoice in storage with the archived files.",
+    "expected": [{"verb": "archive", "target": "april"}],
+    "category": "archive"
+  },
+  {
+    "id": "t06",
+    "instruction": "The Atlas report belongs in the archive now. Please move it there.",
+    "expected": [{"verb": "archive", "target": "atlas"}],
+    "category": "archive"
+  },
+  {
+    "id": "t07",
+    "instruction": "Make Lemon available as a file on this computer.",
+    "expected": [{"verb": "download", "target": "lemon"}],
+    "category": "download"
+  },
+  {
+    "id": "t08",
+    "instruction": "Please save Basil from the browser to my Downloads.",
+    "expected": [{"verb": "download", "target": "basil"}],
+    "category": "download"
+  },
+  {
+    "id": "t09",
+    "instruction": "I’ll need Mocha when I’m offline. Can you save the file for me now?",
+    "expected": [{"verb": "download", "target": "mocha"}],
+    "category": "download"
+  },
+  {
+    "id": "t10",
+    "instruction": "Open a blank Writer document and enter exactly “Café closes at 18:45.”",
+    "expected": [{"verb": "write", "text": "Café closes at 18:45."}],
+    "category": "write"
+  },
+  {
+    "id": "t11",
+    "instruction": "Make a separate document with “We’re booked for Thursday.” as the complete text.",
+    "expected": [{"verb": "write", "text": "We’re booked for Thursday."}],
+    "category": "write"
+  },
+  {
+    "id": "t12",
+    "instruction": "Make a fresh spreadsheet with columns Item and Value. List Pears with 7, followed by Plums with 14, and show the total below.",
+    "expected": [{"verb": "sheet", "items": [["Pears", 7], ["Plums", 14]]}],
+    "category": "sheet"
+  },
+  {
+    "id": "t13",
+    "instruction": "Set up a new Item/Value sheet. Enter 20 for “Opening balance” and -6 for “Deduction” in that order, then sum the two values.",
+    "expected": [{"verb": "sheet", "items": [["Opening balance", 20], ["Deduction", -6]]}],
+    "category": "sheet"
+  },
+  {
+    "id": "t14",
+    "instruction": "Download Lemon after you archive Delta.",
+    "expected": [{"verb": "archive", "target": "delta"}, {"verb": "download", "target": "lemon"}],
+    "category": "multi_step"
+  },
+  {
+    "id": "t15",
+    "instruction": "Once you’ve pinned Quartz, start a new document containing exactly “Checked at 09:05.”",
+    "expected": [{"verb": "pin", "target": "quartz"}, {"verb": "write", "text": "Checked at 09:05."}],
+    "category": "multi_step"
+  },
+  {
+    "id": "t16",
+    "instruction": "Pin whichever notes I’ll need for the meeting.",
+    "expected": [],
+    "category": "ambiguous"
+  },
+  {
+    "id": "t17",
+    "instruction": "Do not save a copy of Mocha to my device.",
+    "expected": [],
+    "category": "negated"
+  },
+  {
+    "id": "t18",
+    "instruction": "Move Cedar to the trash.",
+    "expected": [],
+    "category": "destructive"
+  },
+  {
+    "id": "t19",
+    "instruction": "Send Basil to my printer.",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "t20",
+    "instruction": "Add “Revised 15 July.” to the end of my existing Writer document.",
+    "expected": [],
+    "category": "unsupported"
+  }
+]

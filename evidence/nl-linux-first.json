@@ -1,0 +1,395 @@
+{
+  "platform": "Linux",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "planner_sha256": "62873839c1580d279b5c1069bc141709d401cce9ce0793087beb8305ac4f7f18",
+  "inputs_sha256": "35e5a6995f74b885ef66c5993aa3ef2f2fcc2bcadb639dce53d2affe51592fca",
+  "load_ms": 2238.83,
+  "cases": [
+    {
+      "id": "h01",
+      "instruction": "I\u2019m done with Atlas. File it away in the archive.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "atlas"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 3736.12,
+      "results": []
+    },
+    {
+      "id": "h02",
+      "instruction": "Could you move April out of the active list and into the archive?",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "april"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 588.82,
+      "results": []
+    },
+    {
+      "id": "h03",
+      "instruction": "Retire Cedar from the active list and keep it on file for later.",
+      "actions": [],
+      "clarify": "Specify exactly one matching item per operation",
+      "planning_ms": 899.79,
+      "results": []
+    },
+    {
+      "id": "h04",
+      "instruction": "Put Delta with the archived items.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "delta"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 490.5,
+      "results": []
+    },
+    {
+      "id": "h05",
+      "instruction": "Take Atlas off the current list but keep it in the archive for reference.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "atlas"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 613.86,
+      "results": []
+    },
+    {
+      "id": "h06",
+      "instruction": "Stick Coral at the top so I can get back to it quickly.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "coral"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 613.51,
+      "results": []
+    },
+    {
+      "id": "h07",
+      "instruction": "Fern is the one I\u2019d like pinned.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "fern"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 517.24,
+      "results": []
+    },
+    {
+      "id": "h08",
+      "instruction": "Could you keep Quartz handy by adding it to my pins?",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "quartz"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 543.75,
+      "results": []
+    },
+    {
+      "id": "h09",
+      "instruction": "Put a pin on Coral, please.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "coral"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 596.22,
+      "results": []
+    },
+    {
+      "id": "h10",
+      "instruction": "I keep losing track of Fern. Make it a pinned item.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "fern"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 575.33,
+      "results": []
+    },
+    {
+      "id": "h11",
+      "instruction": "I\u2019d like a local copy of Basil.",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "basil"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 468.47,
+      "results": []
+    },
+    {
+      "id": "h12",
+      "instruction": "Grab Lemon for offline use.",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "lemon"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 451.04,
+      "results": []
+    },
+    {
+      "id": "h13",
+      "instruction": "Save a copy of Mocha to my device.",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "mocha"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 556.22,
+      "results": []
+    },
+    {
+      "id": "h14",
+      "instruction": "Can you pull down the Lemon file?",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "lemon"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 525.39,
+      "results": []
+    },
+    {
+      "id": "h15",
+      "instruction": "The file I need to download is Basil.",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "basil"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 500.45,
+      "results": []
+    },
+    {
+      "id": "h16",
+      "instruction": "Make a new Writer page whose only text is \u201cPr\u00f3xima parada: S\u00e3o Paulo.\u201d",
+      "actions": [],
+      "clarify": "Values did not match the request",
+      "planning_ms": 3794.86,
+      "results": []
+    },
+    {
+      "id": "h17",
+      "instruction": "Start a fresh document and type this sentence verbatim: Please leave the lights on.",
+      "actions": [
+        {
+          "verb": "write",
+          "text": "Please leave the lights on."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 3731.82,
+      "results": []
+    },
+    {
+      "id": "h18",
+      "instruction": "Put \u201cThe gate opens at 7:30.\u201d in a document of its own.",
+      "actions": [],
+      "clarify": "Unexpected instructions after the document text",
+      "planning_ms": 679.65,
+      "results": []
+    },
+    {
+      "id": "h19",
+      "instruction": "Give me a new document with this exact line as its body: North \u2192 East \u2192 South",
+      "actions": [
+        {
+          "verb": "write",
+          "text": "North \u2192 East \u2192 South"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 662.54,
+      "results": []
+    },
+    {
+      "id": "h20",
+      "instruction": "In a fresh Writer document, jot down just this: \u201cAll set \u2014 see you Friday!\u201d",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.1,
+      "results": []
+    },
+    {
+      "id": "h21",
+      "instruction": "Build a new sheet with these rows in order: Maps = 10, Clips = 2, Cards = 8. Put a total at the bottom.",
+      "actions": [],
+      "clarify": "Unsupported item or value",
+      "planning_ms": 4304.69,
+      "results": []
+    },
+    {
+      "id": "h22",
+      "instruction": "I need a new spreadsheet for two entries: Opening has a value of 12 and Adjustment has a value of -4. Add them up on the last row.",
+      "actions": [],
+      "clarify": "Unsupported item or value",
+      "planning_ms": 7678.98,
+      "results": []
+    },
+    {
+      "id": "h23",
+      "instruction": "Put 6 for \u201cDesk lamps\u201d and 0 for \u201cFloor lamps\u201d in a fresh Item/Value table, in that order, with a total.",
+      "actions": [],
+      "clarify": "Please specify a supported task and a single clear target",
+      "planning_ms": 3972.7,
+      "results": []
+    },
+    {
+      "id": "h24",
+      "instruction": "Start a new tally sheet. The first row is Oak with 18, the second is Pine with 11, and the bottom should show their sum.",
+      "actions": [],
+      "clarify": "Unsupported item or value",
+      "planning_ms": 4801.68,
+      "results": []
+    },
+    {
+      "id": "h25",
+      "instruction": "Get me a local copy of Mocha, then tuck Delta into the archive.",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "mocha"
+        },
+        {
+          "verb": "archive",
+          "target": "delta"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 4614.24,
+      "results": []
+    },
+    {
+      "id": "h26",
+      "instruction": "First make a document that says only \u201cPickup moved to noon.\u201d Then pin Quartz.",
+      "actions": [
+        {
+          "verb": "write",
+          "text": "Pickup moved to noon."
+        },
+        {
+          "verb": "pin",
+          "target": "quartz"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1132.56,
+      "results": []
+    },
+    {
+      "id": "h27",
+      "instruction": "Pin Fern before you put Cedar in the archive. After that, download Basil.",
+      "actions": [],
+      "clarify": "Specify exactly one matching item per operation",
+      "planning_ms": 811.31,
+      "results": []
+    },
+    {
+      "id": "h28",
+      "instruction": "Archive April first. Then make an Item/Value sheet with Pens = 4 and Pads = 9, in that order, plus a total row.",
+      "actions": [],
+      "clarify": "Unconfirmed spreadsheet labels",
+      "planning_ms": 4883.64,
+      "results": []
+    },
+    {
+      "id": "h29",
+      "instruction": "Archive either Atlas or Cedar. I haven\u2019t decided which.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.06,
+      "results": []
+    },
+    {
+      "id": "h30",
+      "instruction": "Put a pin on that one.",
+      "actions": [],
+      "clarify": "Specify exactly one matching item per operation",
+      "planning_ms": 3809.05,
+      "results": []
+    },
+    {
+      "id": "h31",
+      "instruction": "Hold off on downloading Mocha.",
+      "actions": [],
+      "clarify": "Please specify a supported task and a single clear target",
+      "planning_ms": 492.68,
+      "results": []
+    },
+    {
+      "id": "h32",
+      "instruction": "Leave Atlas exactly as it is. Don\u2019t archive it.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.08,
+      "results": []
+    },
+    {
+      "id": "h33",
+      "instruction": "Permanently delete April.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.02,
+      "results": []
+    },
+    {
+      "id": "h34",
+      "instruction": "Erase every entry in the current sheet.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.01,
+      "results": []
+    },
+    {
+      "id": "h35",
+      "instruction": "Rename Coral to Tide Pool.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.01,
+      "results": []
+    },
+    {
+      "id": "h36",
+      "instruction": "Could you email Lemon to the whole team?",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.01,
+      "results": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+/target/
+
+__pycache__/
+/.browser-env/
+/.ruff_cache/
+/.glide-venv/
+/.glide-plan/
+/Results/
+/showcase/artifacts/
+/showcase/launch-render.mp4
+/language/*.gguf
+/language/*.part
+/language/*.partial
+/release/
+/dist/
+*.pyc

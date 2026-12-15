@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "mode": "xvfb-self-test",
+  "server": "Xvfb",
+  "operator_attested_physical_console": false,
+  "physical_qualification": false,
+  "capture_source": "XComposite backing pixmap of the probe window",
+  "captures": [
+    {
+      "sequence": 1,
+      "output": null,
+      "window_origin": [
+        64,
+        64
+      ],
+      "arm_press_root": [
+        89,
+        213
+      ],
+      "arm_press_local": [
+        25,
+        149
+      ],
+      "swatch_sha256": "b98c9c2bb877b26ede9d5470005d320098c0cda45b004ac7cfca0fe39679d197"
+    },
+    {
+      "sequence": 2,
+      "output": null,
+      "window_origin": [
+        153,
+        117
+      ],
+      "arm_press_root": [
+        178,
+        266
+      ],
+      "arm_press_local": [
+        25,
+        149
+      ],
+      "swatch_sha256": "b3d3ce52c94bda7259067265d5d1e058de61e68075a94dd6182f044faadaa079"
+    },
+    {
+      "sequence": 3,
+      "output": null,
+      "window_origin": [
+        153,
+        117
+      ],
+      "arm_press_root": [
+        178,
+        266
+      ],
+      "arm_press_local": [
+        25,
+        149
+      ],
+      "swatch_sha256": "b98c9c2bb877b26ede9d5470005d320098c0cda45b004ac7cfca0fe39679d197"
+    }
+  ],
+  "interruptions": [
+    {
+      "reason": "takeover",
+      "sequence": 1,
+      "preview_revoked": true,
+      "press_root": [
+        90,
+        160
+      ],
+      "press_local": [
+        26,
+        96
+      ]
+    },
+    {
+      "reason": "stop",
+      "sequence": 2,
+      "preview_revoked": true,
+      "control": "Escape"
+    },
+    {
+      "reason": "focus-loss",
+      "sequence": 3,
+      "preview_revoked": true,
+      "event": "FocusOut"
+    }
+  ],
+  "completed": [
+    "takeover",
+    "stop",
+    "focus-loss",
+    "close"
+  ],
+  "passed": true,
+  "close_event": "DestroyNotify"
+}

@@ -1,0 +1,56 @@
+{
+  "platform": "Linux",
+  "request": "Pin Coral, then create a document containing \u201cThe team meets at noon.\u201d Then make a spreadsheet with Pens 7 and Ink 2.",
+  "actions": [
+    {
+      "verb": "pin",
+      "target": "coral"
+    },
+    {
+      "verb": "write",
+      "text": "The team meets at noon."
+    },
+    {
+      "verb": "sheet",
+      "items": [
+        [
+          "Pens",
+          7
+        ],
+        [
+          "Ink",
+          2
+        ]
+      ]
+    }
+  ],
+  "cancel_during_planning": true,
+  "edit_invalidates_plan": true,
+  "single_use": true,
+  "verified": "All approved operations verified.",
+  "document": {
+    "text": "The team meets at noon."
+  },
+  "spreadsheet": {
+    "rows": [
+      [
+        "Item",
+        "Value"
+      ],
+      [
+        "Pens",
+        7
+      ],
+      [
+        "Ink",
+        2
+      ],
+      [
+        "Total",
+        9
+      ]
+    ],
+    "formula": "SUM(B2:B3)",
+    "total": 9
+  }
+}

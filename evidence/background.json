@@ -1,0 +1,99 @@
+{
+  "fixture": "Tk on private Xvfb",
+  "after_denials": {
+    "actions": 0,
+    "app": {
+      "foreground_content": "Unrelated draft",
+      "opened": "",
+      "query": "",
+      "visible_results": []
+    },
+    "focus_revision": 0,
+    "foreground": [
+      1,
+      3507299,
+      3514796864624757,
+      2097167,
+      2
+    ],
+    "pointer": [
+      340,
+      190
+    ],
+    "pointer_revision": 0,
+    "window": [
+      1,
+      3507299,
+      3514796864624757,
+      2097170,
+      1
+    ]
+  },
+  "final": {
+    "actions": 2,
+    "app": {
+      "foreground_content": "Unrelated draft",
+      "opened": "Quarterly summary",
+      "query": "Quarterly",
+      "visible_results": [
+        "Quarterly schedule",
+        "Quarterly summary"
+      ]
+    },
+    "focus_revision": 0,
+    "foreground": [
+      1,
+      3507299,
+      3514796864624757,
+      2097167,
+      2
+    ],
+    "pointer": [
+      340,
+      190
+    ],
+    "pointer_revision": 0,
+    "window": [
+      1,
+      3507299,
+      3514796864624757,
+      2097170,
+      1
+    ]
+  },
+  "initial": {
+    "actions": 0,
+    "app": {
+      "foreground_content": "Unrelated draft",
+      "opened": "",
+      "query": "",
+      "visible_results": []
+    },
+    "focus_revision": 0,
+    "foreground": [
+      1,
+      3507299,
+      3514796864624757,
+      2097167,
+      2
+    ],
+    "pointer": [
+      340,
+      190
+    ],
+    "pointer_revision": 0,
+    "window": [
+      1,
+      3507299,
+      3514796864624757,
+      2097170,
+      1
+    ]
+  },
+  "open_result": "Verified",
+  "preview": "Previewed",
+  "replacement": "StaleControl",
+  "search": "Verified",
+  "stop": "Revoked",
+  "unavailable_backend": "Unsupported"
+}

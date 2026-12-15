@@ -1,0 +1,26 @@
+[
+  {
+    "file": "case-01.png",
+    "instruction": "Locate the visible download button titled Atlas in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP."
+  },
+  {
+    "file": "case-02.png",
+    "instruction": "Locate the visible download button titled River in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP."
+  },
+  {
+    "file": "case-03.png",
+    "instruction": "Locate the visible download button titled Lemon in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP."
+  },
+  {
+    "file": "case-04.png",
+    "instruction": "Locate the visible download button titled Coral in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP."
+  },
+  {
+    "file": "case-05.png",
+    "instruction": "Locate the visible download button titled Nova in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP."
+  },
+  {
+    "file": "case-06.png",
+    "instruction": "Locate the visible download button titled River in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP."
+  }
+]

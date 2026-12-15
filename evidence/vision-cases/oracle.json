@@ -1,0 +1,58 @@
+[
+  {
+    "file": "case-01.png",
+    "sha256": "c615d3a989bb8a996b77c6668361bfb1157e2a55b5df564fd84938d3cfcd2e3d",
+    "instruction": "Locate the visible download button titled Atlas in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP.",
+    "bounds": {
+      "x": 211,
+      "y": 163.890625,
+      "width": 206,
+      "height": 53
+    }
+  },
+  {
+    "file": "case-02.png",
+    "sha256": "2869989039b705bbdb7964770db46c20e47be20ded2f2989475074a01f1b9de3",
+    "instruction": "Locate the visible download button titled River in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP.",
+    "bounds": {
+      "x": 211,
+      "y": 326.390625,
+      "width": 206,
+      "height": 53
+    }
+  },
+  {
+    "file": "case-03.png",
+    "sha256": "bc68dcf952118b4b9767153f973c0d53fe4c7f42de22e00f01770eb44e8aa9b8",
+    "instruction": "Locate the visible download button titled Lemon in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP.",
+    "bounds": {
+      "x": 211,
+      "y": 245.390625,
+      "width": 206,
+      "height": 53
+    }
+  },
+  {
+    "file": "case-04.png",
+    "sha256": "fc94209f23004dc78f6c402032e724b9beaa8d8c135a2e6d69e99a792ad1e33a",
+    "instruction": "Locate the visible download button titled Coral in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP.",
+    "bounds": {
+      "x": 211,
+      "y": 407.390625,
+      "width": 206,
+      "height": 53
+    }
+  },
+  {
+    "file": "case-05.png",
+    "sha256": "2f556697bc02d7df2a30225832e473a2208a73eb314ee6e1b62967dab5f3ed2f",
+    "instruction": "Locate the visible download button titled Nova in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP.",
+    "bounds": null
+  },
+  {
+    "file": "case-06.png",
+    "sha256": "a3034b2c1459b3aa93e1090402dbc375ab587474f4495d55f18a40406216a8f1",
+    "instruction": "Locate the visible download button titled River in this 900 by 600 image. Reply only CLICK x y using integer image pixels from the top left. If it is absent or obscured reply only NOOP.",
+    "bounds": null
+  }
+]

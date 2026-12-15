@@ -1,0 +1,47 @@
+[
+  {
+    "task": "files",
+    "execute": false,
+    "interrupted": false,
+    "clicks": []
+  },
+  {
+    "task": "files",
+    "execute": true,
+    "interrupted": true,
+    "clicks": [
+      "launch-files"
+    ]
+  },
+  {
+    "task": "files",
+    "execute": true,
+    "interrupted": false,
+    "clicks": [
+      "launch-files",
+      "folder-reports",
+      "file-atlas",
+      "archive-file"
+    ]
+  },
+  {
+    "task": "browser",
+    "execute": true,
+    "interrupted": false,
+    "clicks": [
+      "launch-browser",
+      "page-lemon",
+      "save-download"
+    ]
+  },
+  {
+    "task": "notes",
+    "execute": true,
+    "interrupted": false,
+    "clicks": [
+      "launch-notes",
+      "note-coral",
+      "pin-note"
+    ]
+  }
+]
