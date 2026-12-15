@@ -5,7 +5,10 @@ import json
 import unittest
 from pathlib import Path
 
-from audit import audit
+if __package__:
+    from .audit import audit
+else:
+    from audit import audit
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
 

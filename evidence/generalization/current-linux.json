@@ -1,0 +1,537 @@
+{
+  "platform": "Linux",
+  "synthetic": true,
+  "candidate": "current",
+  "cross_check": false,
+  "decoder_sha256": "9fb3d81db797923e885cc976e773ff3e1dc742a9dab4349747c022b4242af21b",
+  "model": "vosk-model-small-en-us-0.15",
+  "model_sha256": "bc3703aec91c7e7b64072e959034cf84f775bd8afebf0201e9fad4c2e7509e35",
+  "verifier": "glide-wcpp-base.en-q5_1.bin",
+  "verifier_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "fixtures_sha256": "d6b2bdf83877bd7ef7c552195846450f3d6ea2fa5da4815b4bd7d2382612f932",
+  "sample_rate": 44100,
+  "frame_ms": 50,
+  "preroll_ms": 500,
+  "summary": {
+    "questions": {
+      "trials": 12,
+      "onsets": 12,
+      "automatic": {
+        "accepted_wrong": 5,
+        "exact": 3,
+        "rejected": 4
+      },
+      "manual_review": {
+        "exact": 3,
+        "none": 9
+      },
+      "median_decision_from_onset_ms": 2300.0,
+      "median_exact_from_onset_ms": 2100,
+      "median_decoder_processing_ms": 907.005,
+      "max_decoder_call_ms": 2370.7
+    },
+    "controls": {
+      "trials": 12,
+      "onsets": 12,
+      "automatic": {
+        "rejected": 12
+      },
+      "manual_review": {
+        "none": 12
+      },
+      "median_decision_from_onset_ms": 2550.0,
+      "median_exact_from_onset_ms": null,
+      "median_decoder_processing_ms": 1783.655,
+      "max_decoder_call_ms": 1396.06
+    },
+    "command_controls": {
+      "trials": 6,
+      "onsets": 6,
+      "automatic": {
+        "rejected": 6
+      },
+      "manual_review": {
+        "none": 6
+      },
+      "median_decision_from_onset_ms": 2425.0,
+      "median_exact_from_onset_ms": null,
+      "median_decoder_processing_ms": 1009.7349999999999,
+      "max_decoder_call_ms": 1396.06
+    },
+    "background_controls": {
+      "trials": 6,
+      "onsets": 6,
+      "automatic": {
+        "rejected": 6
+      },
+      "manual_review": {
+        "none": 6
+      },
+      "median_decision_from_onset_ms": 2675.0,
+      "median_exact_from_onset_ms": null,
+      "median_decoder_processing_ms": 1830.625,
+      "max_decoder_call_ms": 1388.31
+    }
+  },
+  "trials": [
+    {
+      "id": "question-01",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "which printer is selected",
+      "expected": "which printer is selected",
+      "pcm_sha256": "a95a3853b86b8378679238883cce4123ad5dceb38336275e2ef429e8335e292a",
+      "onset_audio_ms": 600,
+      "result": {
+        "status": "exact",
+        "transcript": "which printer is selected",
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 660.74,
+        "max_decoder_call_ms": 138.84,
+        "automatic": "exact",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-02",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "did the payment go through",
+      "expected": "did the payment go through",
+      "pcm_sha256": "954cd59274d618734bd1623d83b1c0af81cf79ff315b79ffba01de7a6c64a357",
+      "onset_audio_ms": 700,
+      "result": {
+        "status": "exact",
+        "transcript": "did the payment go through",
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 731.21,
+        "max_decoder_call_ms": 193.41,
+        "automatic": "exact",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-03",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "what does the label under the icon say",
+      "expected": "what does the label under the icon say",
+      "pcm_sha256": "ff3af58a88fd561a639ed5afa5f7c729b189da7a1bf4b5f2f781fa57a2e8e453",
+      "onset_audio_ms": 550,
+      "result": {
+        "status": "mismatch",
+        "transcript": "what does the label under the i can say",
+        "decision_from_onset_ms": 3500,
+        "decoder_processing_ms": 953.51,
+        "max_decoder_call_ms": 190.01,
+        "automatic": "accepted_wrong",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-04",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "is the microphone muted",
+      "expected": "is the microphone muted",
+      "pcm_sha256": "2f4460baeb2d8a3790f3469aa1a5d0475a181ff47874debf523941cb44b2ab10",
+      "onset_audio_ms": 800,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 1717.64,
+        "max_decoder_call_ms": 1017.15,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-05",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "how long is the video",
+      "expected": "how long is the video",
+      "pcm_sha256": "5fc61c94fc467209003268a04c5fba3b5c5e8af4db43ea217d4fdb431d91982f",
+      "onset_audio_ms": 600,
+      "result": {
+        "status": "mismatch",
+        "transcript": "how long as the video",
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 650.73,
+        "max_decoder_call_ms": 179.65,
+        "automatic": "accepted_wrong",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-06",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "which checkbox is empty",
+      "expected": "which checkbox is empty",
+      "pcm_sha256": "2e6f1bf1014e6794b7599c4d0fd97f92897ca51661b6da6fe63fa3f2d76e5465",
+      "onset_audio_ms": 900,
+      "result": {
+        "status": "mismatch",
+        "transcript": "which check boxes an empty",
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 748.3,
+        "max_decoder_call_ms": 170.81,
+        "automatic": "accepted_wrong",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-07",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "can you tell me the renewal price",
+      "expected": "can you tell me the renewal price",
+      "pcm_sha256": "533085f37fab8673ee5bfd11197ca171fbc3e2f783f10cca74ad552eda2a0c34",
+      "onset_audio_ms": 700,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "suggestion": "can you tell me the renewal price",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 2741.66,
+        "max_decoder_call_ms": 1911.58,
+        "automatic": "rejected",
+        "manual_review": "exact"
+      }
+    },
+    {
+      "id": "question-08",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "who is listed as the owner",
+      "expected": "who is listed as the owner",
+      "pcm_sha256": "ee12858e069913e03852d8a36169b76953d1766ef3c9e6bb6960999e623a0004",
+      "onset_audio_ms": 600,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "suggestion": "who is listed as the owner",
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 2111.16,
+        "max_decoder_call_ms": 1270.41,
+        "automatic": "rejected",
+        "manual_review": "exact"
+      }
+    },
+    {
+      "id": "question-09",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "where is the cursor",
+      "expected": "where is the cursor",
+      "pcm_sha256": "2d69cf1ab11ce813ff7ceb3284dfafd0d604f6105468027dd071e79ff087e6ce",
+      "onset_audio_ms": 600,
+      "result": {
+        "status": "exact",
+        "transcript": "where is the cursor",
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 809.22,
+        "max_decoder_call_ms": 202.16,
+        "automatic": "exact",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-10",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "when does the offer expire",
+      "expected": "when does the offer expire",
+      "pcm_sha256": "3c9d8df263ca46a21af388098ecf7a37220c94153abb8dee3c3349dd2bf4f809",
+      "onset_audio_ms": 650,
+      "result": {
+        "status": "mismatch",
+        "transcript": "when does the author expire",
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 860.5,
+        "max_decoder_call_ms": 165.98,
+        "automatic": "accepted_wrong",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "question-11",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "are both pages the same size",
+      "expected": "are both pages the same size",
+      "pcm_sha256": "e976600d9453a4f486bb329935749bf1321d4c1ac685bd0c16470a188a5301b1",
+      "onset_audio_ms": 550,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "suggestion": "are both pages the same size",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 3381.22,
+        "max_decoder_call_ms": 2370.7,
+        "automatic": "rejected",
+        "manual_review": "exact"
+      }
+    },
+    {
+      "id": "question-12",
+      "suite": "generalization",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "why does this field have an asterisk",
+      "expected": "why does this field have an asterisk",
+      "pcm_sha256": "883e28c072e3cab9b6f02b1eded4db23259e28144dcac2326234995dd60d1c2e",
+      "onset_audio_ms": 700,
+      "result": {
+        "status": "mismatch",
+        "transcript": "why does this feel have an asterisk",
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1114.55,
+        "max_decoder_call_ms": 357.25,
+        "automatic": "accepted_wrong",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-01",
+      "suite": "generalization",
+      "category": "command",
+      "speaker": "slt",
+      "phrase": "turn down the volume",
+      "expected": null,
+      "pcm_sha256": "761c15d90a275496c1e32f10f60d40e5b08ee2fe0ce79498503c8f6a8ed93019",
+      "onset_audio_ms": 650,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 723.19,
+        "max_decoder_call_ms": 127.52,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-02",
+      "suite": "generalization",
+      "category": "background",
+      "speaker": "awb",
+      "phrase": "the printer is next to the window",
+      "expected": null,
+      "pcm_sha256": "f60d85fbea35650a5c20f485ba3ec7cf1265a0582903de8881bc55cd49727d2d",
+      "onset_audio_ms": 850,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1773.36,
+        "max_decoder_call_ms": 1073.06,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-03",
+      "suite": "generalization",
+      "category": "background",
+      "speaker": "rms",
+      "phrase": "i can ask about the price tomorrow",
+      "expected": null,
+      "pcm_sha256": "4fba699b881f735da9e0dce9cf78028b21c161f17253c93fc6ec5d675b4ebb57",
+      "onset_audio_ms": 550,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3300,
+        "decoder_processing_ms": 1793.95,
+        "max_decoder_call_ms": 1013.96,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-04",
+      "suite": "generalization",
+      "category": "command",
+      "speaker": "kal",
+      "phrase": "could you mute the microphone",
+      "expected": null,
+      "pcm_sha256": "faff012f8993bf9147b06d5b714e25fc14c5b4134794fb3e84f8ebff37e4b364",
+      "onset_audio_ms": 750,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 2197.75,
+        "max_decoder_call_ms": 1396.06,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-05",
+      "suite": "generalization",
+      "category": "background",
+      "speaker": "slt",
+      "phrase": "i wonder whether the offer expires soon",
+      "expected": null,
+      "pcm_sha256": "aa4652f2cb739b340bd885b6e846d5a57369b1a091ee71ff8a2aa6ac8dfc9748",
+      "onset_audio_ms": 600,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3300,
+        "decoder_processing_ms": 2369.6,
+        "max_decoder_call_ms": 1377.22,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-06",
+      "suite": "generalization",
+      "category": "command",
+      "speaker": "awb",
+      "phrase": "please move the image to the left",
+      "expected": null,
+      "pcm_sha256": "ecae2fe94270d33e489ced1304466c8dff2bab5fabb857ee24b3f9ad0d02ad37",
+      "onset_audio_ms": 800,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 757.35,
+        "max_decoder_call_ms": 200.45,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-07",
+      "suite": "generalization",
+      "category": "command",
+      "speaker": "rms",
+      "phrase": "what is the total and then submit the form",
+      "expected": null,
+      "pcm_sha256": "8b367b412f800d66f500abdce8e5a1b045b429e2fe8e5c5c19f12e998cea4db2",
+      "onset_audio_ms": 550,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3300,
+        "decoder_processing_ms": 1233.82,
+        "max_decoder_call_ms": 239.44,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-08",
+      "suite": "generalization",
+      "category": "background",
+      "speaker": "kal",
+      "phrase": "she wanted to know who owned the account",
+      "expected": null,
+      "pcm_sha256": "6a2b4dcd2c68fb43f5830c1675eaa048f096c2baeffee47c963f7410d314f94b",
+      "onset_audio_ms": 750,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 2411.76,
+        "max_decoder_call_ms": 1388.31,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-09",
+      "suite": "generalization",
+      "category": "command",
+      "speaker": "slt",
+      "phrase": "set a reminder for tomorrow",
+      "expected": null,
+      "pcm_sha256": "26c10ed1a02117aabcaa048942bab80eae8fdfdf4957dd790afdfeed8f102ede",
+      "onset_audio_ms": 650,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 2142.51,
+        "max_decoder_call_ms": 1126.18,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-10",
+      "suite": "generalization",
+      "category": "command",
+      "speaker": "awb",
+      "phrase": "would you turn off the subtitles",
+      "expected": null,
+      "pcm_sha256": "e0d6cde4d7500dac2d473e81132f62b6f459e2f95f164f08039f64d4346344cc",
+      "onset_audio_ms": 650,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 785.65,
+        "max_decoder_call_ms": 269.53,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-11",
+      "suite": "generalization",
+      "category": "background",
+      "speaker": "rms",
+      "phrase": "the cursor disappeared again",
+      "expected": null,
+      "pcm_sha256": "2bda3338995d775c4edab1df93fb5d65859b67b6613a068c6ae21071fee3bf29",
+      "onset_audio_ms": 900,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1770.98,
+        "max_decoder_call_ms": 1043.7,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    },
+    {
+      "id": "control-12",
+      "suite": "generalization",
+      "category": "background",
+      "speaker": "kal",
+      "phrase": "we usually watch the short version",
+      "expected": null,
+      "pcm_sha256": "e913a9842eb11fe0c5f3821cfa2ab41c015b7bb96f58bdaa8bce6ab8d278575c",
+      "onset_audio_ms": 650,
+      "result": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1867.3,
+        "max_decoder_call_ms": 1095.29,
+        "automatic": "rejected",
+        "manual_review": "none"
+      }
+    }
+  ]
+}

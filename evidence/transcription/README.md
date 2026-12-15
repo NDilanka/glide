@@ -16,6 +16,16 @@ The prompts are the predefined test script. The check discards speech and recogn
 
 The failed trials did produce recognition outcomes before the five-second follow-up deadline. The first report cannot distinguish incorrect decoding from correct words rejected by the acceptance rules. Subsequent scored checks compare the first decoder's words and confidence status locally. If an optional second recognizer is configured, the check can also compare its independent wording on the same short endpoint. This extra comparison occurs after the normal decision and may add time. Only match and confidence flags are added to the report. No expected prompt enters a decoder.
 
+In the [attended side-by-side comparison](attended-comparison-windows.json) on Windows, the participant reported three audible cutoffs. Detection estimates were 153, 152 and 163 ms. The original acceptance policy yielded **one exact automatic question, one wrong automatic question and one rejection**. Vosk matched 1/3 and the independent Whisper read matched 2/3. This check predates cross-check mode.
+
+| Prompt | Vosk exact | Whisper exact | Original decision |
+| --- | --- | --- | --- |
+| What is on the screen? | No, high confidence | Yes | Accepted wrong wording |
+| Where is the menu? | No | No | Rejected |
+| Can you read the text? | Yes | Yes | Accepted exact wording |
+
+The second question had one full input queue and a maximum worker interval of 1,048 ms. No device overflow was reported. The report cannot tell whether the gap affected recognition. The audio and words were discarded, so we cannot replay the human trials under the new policy. See [worker measurements and the new question set](../generalization/README.md).
+
 ## Exact words in synthetic speech
 
 The original Linux sweep scored 10/16 exact. Running that same two-buffer script with the changed recognizer produced [14/16 on Linux](legacy-linux.json) and [12/16 on Windows](legacy-windows.json) at the production 500 ms buffer. These are four English questions in four synthetic voices. A word-for-word match is stricter than triggering playback interruption or recognizing that someone asked a question.
@@ -43,6 +53,19 @@ The optional local Whisper model runs on uncertain question endpoints of at most
 
 **Review wording** opens an editable local draft. **Ask locally** explicitly starts a new turn. Suggestions do not count as automatic answers. A separate field keeps corrections out of the remote preview. The browser tests inject a suggestion to exercise the review controls deterministically. The decoder tests above measure actual suggestions.
 
+## Optional cross-check
+
+These replays use the same frozen 16 kHz clips as each platform’s earlier comparison. Each row counts exact and incorrect automatic transcripts separately from drafts requiring manual review.
+
+| Cross-check replay | Exact automatic | Wrong automatic | No automatic answer | Exact draft | Wrong draft |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Linux, original](crosscheck-linux.json) | 13/16 | 0 | 3 | 2 | 0 |
+| [Windows, original](crosscheck-windows.json) | 10/16 | 0 | 6 | 3 | 1 |
+| [Linux, additional](crosscheck-linux.json) | 7/24 | 1 | 16 | 6 | 5 |
+| [Windows, additional](crosscheck-windows.json) | 7/24 | 1 | 16 | 7 | 5 |
+
+Both platforms accepted “red bench” for “red badge”. No control produced an automatic answer or a draft. On Windows the earlier optional Whisper policy accepted 12/16 original questions exactly. Requiring agreement dropped that to 10/16. Cross-checking remains opt-in. The [separate 44.1 kHz comparison](../generalization/README.md) explores the same trade-off on different questions.
+
 ## Reproduce
 
 Run the following from the runtime root. Only the first command uses solely the saved reports and Python's standard library. It recalculates the outcome labels and totals, checks the baseline source digest and compares the reported hashes of individual clips. It cannot authenticate a capture or reconstruct its audio.
@@ -53,6 +76,7 @@ git show 245220c:voice/followup.py > /tmp/glide-original.py
 python -m voice.bench_questions --model VOSK --baseline /tmp/glide-original.py --write-fixtures questions.zip --output paired.json
 python -m voice.bench_questions --model VOSK --fixtures questions.zip --output single.json
 python -m voice.bench_questions --model VOSK --fixtures questions.zip --question-model ggml-base.en-q5_1.bin --output whisper.json
+python -m voice.bench_questions --model VOSK --fixtures questions.zip --question-model ggml-base.en-q5_1.bin --cross-check --output crosscheck.json
 python -m voice.check_questions --model VOSK
 python -m duplex.check_room_conversation --model VOSK --tessdata TESSDATA --question-model ggml-base.en-q5_1.bin --repeat 3
 python -m duplex.check_conversation --model VOSK --tessdata TESSDATA --gguf QWEN --planner-python PYTHON --spotter-model SHERPA

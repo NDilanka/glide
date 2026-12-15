@@ -97,6 +97,26 @@ class ConversationCheckTests(unittest.TestCase):
         )
         self.assertFalse(any(t["matched_exact"] for t in report["trials"]))
 
+    def test_suggested_words_are_scored_separately_and_discarded(self):
+        self.start(score_questions=True, cross_check=True)
+        for text in ("What is on the screen?", "private words", ""):
+            self.check.action.invoke()
+            now = time.monotonic()
+            self.check.green(now)
+            target = self.check.target
+            self.check.receive(VoiceEvent("yield", target=target), now + 0.01)
+            self.check.receive(VoiceEvent("unheard", text, target=target), now + 0.02)
+            self.check.confirm("went_quiet")
+        report = json.loads(self.out.getvalue())
+        self.assertTrue(report["cross_check"])
+        self.assertEqual(report["version"], 3)
+        self.assertFalse(report["passed"])
+        self.assertEqual(
+            [t["draft_exact"] for t in report["trials"]], [True, False, None]
+        )
+        self.assertFalse(any(t["matched_exact"] for t in report["trials"]))
+        self.assertNotIn("private", self.out.getvalue())
+
     def test_scripted_recognition_rejects_different_words_and_keeps_text_private(self):
         self.start(score_questions=True)
         self.play_question("what is on the screen private")

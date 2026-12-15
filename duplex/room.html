@@ -48,7 +48,16 @@ dialog{width:min(720px,92vw);border:1px solid #b5c7bd;border-radius:14px;backgro
 const at=id=>document.getElementById(id), video=document.querySelector("video");
 const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
 let stream=null, epoch=0, running=false, ended=false;
+let voiceEpoch=0, micEpoch=0, pendingFollowup=false, listeningForQuestion=false;
+function invalidateFollowup(){
+ if(listeningForQuestion){listeningForQuestion=false;at("state").textContent=""}
+ if(pendingFollowup){
+   clearCorrection();at("draft").textContent="";at("state").textContent="";
+ }
+ return ++voiceEpoch;
+}
 function clearCorrection(){
+ pendingFollowup=false;listeningForQuestion=false;
  at("correction").hidden=true;at("revision").value="";at("edit").hidden=true;
 }
 function reset(){clearCorrection();for(const k of ["view","line","draft","reply","state"])at(k).textContent=""}
@@ -92,7 +101,20 @@ at("share").onclick=async e=>{
 for(const key of ["mic","speak"])at(key).onclick=async e=>{
  if(!e.isTrusted||ended)return;
  const el=at(key), enable=el.getAttribute("aria-pressed")!=="true";el.disabled=true;
- try{await bridge(key,enable);if(!ended)toggle(key,enable)}catch{at("state").textContent="Audio unavailable."}
+ const change=invalidateFollowup();
+ if(key==="mic"){
+   micEpoch=change;
+   if(!enable)el.textContent="Closing microphone…";
+ }
+ try{
+   await bridge(key,enable,change);
+   if(!ended&&(key!=="mic"||micEpoch===change))toggle(key,enable);
+ }catch{
+   if(!ended){
+     toggle(key,!enable);
+     at("state").textContent="Could not change the audio setting.";
+   }
+ }
  finally{if(!ended)el.disabled=false}
 };
 function toggle(key,on){at(key).setAttribute("aria-pressed",String(on));at(key).textContent=(key==="mic"?"Microphone":"Spoken replies")+(on?" on":" off")}
@@ -101,7 +123,10 @@ at("edit").onclick=()=>{
  at("edit").hidden=true;at("correction").hidden=false;
  at("revision").value=at("draft").textContent;at("revision").select();
 };
-at("discardEdit").onclick=()=>{clearCorrection();at("edit").hidden=ended};
+at("discardEdit").onclick=()=>{
+ if(pendingFollowup){clearCorrection();at("draft").textContent=at("state").textContent="";return}
+ clearCorrection();at("edit").hidden=ended
+};
 at("correction").onsubmit=async e=>{
  e.preventDefault();const q=at("revision").value.trim();
  if(!q||ended||at("correction").hidden||at("retry").disabled)return;
@@ -114,15 +139,15 @@ at("compose").onsubmit=async e=>{
  e.preventDefault();const q=at("question").value.trim();if(!q||ended)return;
  await bridge("submit",q)
 };
-at("cancel").onclick=()=>bridge("cancel");
+at("cancel").onclick=()=>bridge("cancel",null,invalidateFollowup());
 at("yield").onchange=async e=>{
  if(!e.isTrusted||ended)return;
  const el=e.target;el.disabled=true;
  try{
-  await bridge("yield",el.value);
+  await bridge("yield",el.value,invalidateFollowup());
   el.dataset.active=el.value;
   at("hint").textContent=el.value==="followup"?
-   "Experimental · With microphone and replies on, ask one question during playback without saying Glide. Nearby voices may trigger a local answer. Use Stop reply to cancel.":
+   (el.dataset.crossCheck==="on"?"Two local recognizers must agree before Glide answers. Review disagreements locally.":"Experimental · Ask a question during playback without saying Glide. Nearby voices may trigger a local answer. Use Stop reply to cancel."):
    "Turn on the microphone and spoken replies separately. Nearby sounds may quiet a reply. Tasks stay unchanged.";
  }catch{el.value=el.dataset.active||"off";at("state").textContent="Could not change playback settings."}
  finally{if(!ended)el.disabled=false}
@@ -167,7 +192,15 @@ function readPixels(){
 }
 function display(items){
  if(ended)return;
- for(const {kind,text,target} of items){
+ for(const {kind,text,target,voiceEpoch:receivedEpoch,micEpoch:inputEpoch} of items){
+   const micError=kind==="error" && text.startsWith("Microphone");
+   if((kind==="ready"||micError) && inputEpoch!==micEpoch)continue;
+   if(["yield","unheard","suggestion"].includes(kind)){
+     // Ignore a batch that was already in flight when consent changed.
+     if(receivedEpoch!==voiceEpoch||at("yield").value!=="followup"||
+        ["mic","speak"].some(k=>at(k).getAttribute("aria-pressed")!=="true"))continue;
+     listeningForQuestion=kind==="yield";
+   }
    if(kind==="screen"){at("view").textContent=text;at("state").textContent="View updated."}
    if(kind==="draft"){clearCorrection();at("edit").hidden=false;at("edit").textContent="Edit question";at("draft").textContent=text;at("line").textContent="";at("reply").textContent="";at("state").textContent="Reading…"}
    if(kind==="text")at("reply").textContent=text;
@@ -175,17 +208,17 @@ function display(items){
    if(kind==="done")at("state").textContent="Review the answer before relying on it.";
    if(["stale","cancelled"].includes(kind)){clearCorrection();at("draft").textContent=at("reply").textContent=at("line").textContent="";at("state").textContent=kind==="stale"?"View changed. Ask again.":"Reply stopped."}
    if(kind==="unheard"){
-     clearCorrection();at("draft").textContent="";at("edit").hidden=false;
+     clearCorrection();pendingFollowup=true;at("draft").textContent="";at("edit").hidden=false;
      at("edit").textContent="Type missed question";
    }
    if(kind==="suggestion"){
-     clearCorrection();at("draft").textContent=text;at("edit").hidden=false;
+     clearCorrection();pendingFollowup=true;at("draft").textContent=text;at("edit").hidden=false;
      at("edit").textContent="Review wording";
      at("reply").textContent=at("line").textContent="";
      at("state").textContent="I may have misheard you. Review the wording before asking locally.";
    }
+   if(micError){micEpoch=0;invalidateFollowup();toggle("mic",false)}
    if(["ready","error","yield","unheard"].includes(kind))at("state").textContent=text;
-   if(kind==="error" && text.startsWith("Microphone"))toggle("mic",false);
  }
 }
 </script></html>

@@ -8,6 +8,7 @@ import time
 import wave
 from array import array
 from collections import deque
+from concurrent.futures import Future
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -270,6 +271,7 @@ class VoiceEvent:
     codeword_open_confirmed: bool = False
     codeword_stop: bool = False
     latency_ms: int | None = None
+    mic_epoch: int | None = None
 
 
 class VoiceSession:
@@ -290,6 +292,7 @@ class VoiceSession:
         review_questions=False,
         question_model=None,
         prefer_16khz=False,
+        cross_check=False,
     ):
         if not -36 <= playback_gain_db <= 0:
             raise ValueError("Listening playback gain must be between -36 and 0 dB.")
@@ -319,6 +322,11 @@ class VoiceSession:
         if question_model and not self._review_questions:
             raise ValueError("A question model requires hybrid review questions.")
         self._question_model = question_model
+        if type(cross_check) is not bool:
+            raise TypeError("Cross-check needs a boolean preference.")
+        if cross_check and not question_model:
+            raise ValueError("Cross-check requires a question verifier model.")
+        self._cross_check = cross_check
         self._question_verifier = None
         self._hands_free = False
         self._hands_free_catalog = frozenset()
@@ -506,7 +514,7 @@ class VoiceSession:
                 else previous.signal_until,
             )
 
-    def start(self, *, consent=False):
+    def start(self, *, consent=False, mic_epoch=None):
         if consent is not True:
             raise PermissionError("Enable the microphone before starting recognition.")
         with self._state:
@@ -520,7 +528,7 @@ class VoiceSession:
             self._filtered_frames = 0
             self._capture = threading.Thread(
                 target=self._listen,
-                args=(self._capture_stop,),
+                args=(self._capture_stop, mic_epoch),
                 name="glide-voice-input",
                 daemon=True,
             )
@@ -612,6 +620,7 @@ class VoiceSession:
                     self._followup_until,
                     self._question_verifier,
                     self._question_probe,
+                    **({"cross_check": True} if self._cross_check else {}),
                 )
             candidate.preroll.clear()
             candidate.reply = None
@@ -689,6 +698,17 @@ class VoiceSession:
             if self._reference is not None:
                 self._reference.enable(False)
 
+    def wait_for_input_stop(self, timeout):
+        """Wait outside the session lock for a revoked device to finish closing."""
+        with self._state:
+            capture = self._capture
+            if capture is None:
+                return True
+            if not self._capture_stop.is_set():
+                return False
+        capture.join(timeout)
+        return not capture.is_alive()
+
     def close(self):
         with self._state:
             self._closed = True
@@ -734,7 +754,7 @@ class VoiceSession:
                 self._spotter_model, codeword=self._codeword_stop
             )
 
-    def _candidate(self, rate, *, armed=True):
+    def _candidate(self, rate, *, armed=True, revision=None):
         claps = verifier = None
         if self._clap_stop and armed:
             from .claps import ClapPair
@@ -743,9 +763,8 @@ class VoiceSession:
         if self._spotter_model and (armed or not self._hybrid):
             self._prepare_spotter()
             verifier = self._spotter.stream(rate)
-        revision = (
-            self._recognizer(rate, armed=False) if self._hands_free and armed else None
-        )
+        if self._hands_free and armed and revision is None:
+            revision = self._recognizer(rate, armed=False)
         draft_verifier = None
         if self._hands_free:
             from .draft_verifier import DraftVerifier
@@ -1157,8 +1176,24 @@ class VoiceSession:
             return 16000
         return native
 
-    def _listen(self, stop_capture):
+    def _prepare_decoder(self, rate):
+        # One outstanding spare per capture. A native decoder can stall while
+        # initializing. Keep its work independent of the input stream and
+        # avoid blocking interpreter shutdown on a thread-pool exit hook.
+        spare = Future()
+
+        def prepare():
+            try:
+                spare.set_result(self._recognizer(rate, armed=False))
+            except Exception as exc:  # noqa: BLE001 - deliver native model errors to capture
+                spare.set_exception(exc)
+
+        threading.Thread(target=prepare, name="glide-decoder-prep", daemon=True).start()
+        return spare
+
+    def _listen(self, stop_capture, mic_epoch=None):
         audio = queue.Queue(maxsize=16)
+        spare = None
         try:
             import sounddevice
 
@@ -1176,6 +1211,11 @@ class VoiceSession:
                 armed = self._target is not None
             recognizer = self._recognizer(rate, armed=armed)
             candidate = self._candidate(rate, armed=armed)
+            if self._hybrid and self._hands_free:
+                # The open-vocabulary graph can take longer than a capture frame
+                # to initialize. Keep one unused decoder ready for the next turn.
+                spare = Future()
+                spare.set_result(self._recognizer(rate, armed=False))
             suppressor = None
             if self._reference is not None:
                 try:
@@ -1241,7 +1281,11 @@ class VoiceSession:
                     if suppressor is not None:
                         self._reference.enable(True)
                         self._echo_available = True
-                    self.events.put(VoiceEvent("ready", generation=self._generation))
+                    self.events.put(
+                        VoiceEvent(
+                            "ready", generation=self._generation, mic_epoch=mic_epoch
+                        )
+                    )
                 while not stop_capture.is_set():
                     if not stream.active:
                         raise RuntimeError("The microphone stream ended.")
@@ -1260,11 +1304,27 @@ class VoiceSession:
                         diagnostic_window = self._diagnostic_window
                     worker_started = time.perf_counter() if self._measure_audio else 0
                     if segment != generation:
-                        if self._hybrid:
+                        revision = None
+                        if spare is not None:
+                            if not armed or self._hands_free:
+                                while not spare.done():
+                                    if stop_capture.wait(0.01):
+                                        return
+                                fresh = spare.result()
+                                spare = self._prepare_decoder(rate)
+                                if armed:
+                                    revision = fresh
+                                else:
+                                    recognizer = fresh
+                            if armed:
+                                recognizer = self._recognizer(rate, armed=True)
+                        elif self._hybrid:
                             recognizer = self._recognizer(rate, armed=armed)
                         else:
                             recognizer.Reset()
-                        candidate = self._candidate(rate, armed=armed)
+                        candidate = self._candidate(
+                            rate, armed=armed, revision=revision
+                        )
                         segment = generation
                     filtered = (
                         suppressor.filter(data, at) if suppressor is not None else data
@@ -1303,7 +1363,12 @@ class VoiceSession:
                 if not stop_capture.is_set():
                     self._boundary()
                     self.events.put(
-                        VoiceEvent("error", str(exc), generation=self._generation)
+                        VoiceEvent(
+                            "error",
+                            str(exc),
+                            generation=self._generation,
+                            mic_epoch=mic_epoch,
+                        )
                     )
         finally:
             with self._state:

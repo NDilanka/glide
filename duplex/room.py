@@ -77,6 +77,13 @@ async def verify(page):
     )
 
 
+async def wait_for_microphone_close(voice, closed):
+    """Keep the button pending while the revoked input thread owns the device."""
+    while not closed.is_set():
+        if await asyncio.to_thread(voice.wait_for_input_stop, 0.25):
+            return
+
+
 async def run(browser, args, *, connector=None, exercise=None):
     ctx = await browser.new_context(
         offline=True, accept_downloads=False, service_workers="block"
@@ -104,9 +111,16 @@ async def run(browser, args, *, connector=None, exercise=None):
         provider=provider,
         spotter_model=args.spotter_model,
         question_model=getattr(args, "question_model", None),
+        cross_check=getattr(args, "cross_check", False),
     )
+    if getattr(args, "cross_check", False):
+        await page.evaluate("""() => {
+            at('hint').textContent = "Two local recognizers check spoken follow-ups. Review disagreements before asking.";
+            at('yield').dataset.crossCheck = 'on';
+        }""")
     closed = asyncio.Event()
     sharing = False
+    voice_epoch = 0
     frame = None
     preview = None
 
@@ -118,8 +132,8 @@ async def run(browser, args, *, connector=None, exercise=None):
             preview = None
             session.close()
 
-    async def handle(source, op, value=None):
-        nonlocal sharing, preview
+    async def handle(source, op, value=None, epoch=None):
+        nonlocal sharing, preview, voice_epoch
         if (
             source["page"] != page
             or source["frame"] != page.main_frame
@@ -128,6 +142,10 @@ async def run(browser, args, *, connector=None, exercise=None):
             raise ValueError("Unknown frame")
         if closed.is_set():
             return
+        if op in {"mic", "speak", "yield", "cancel"}:
+            if type(epoch) is not int or epoch <= voice_epoch:
+                raise ValueError("Obsolete audio setting")
+            voice_epoch = epoch
         if op == "end":
             finish()
         elif op == "start" and not sharing:
@@ -165,9 +183,12 @@ async def run(browser, args, *, connector=None, exercise=None):
             and not args.verify
         ):
             if value:
-                session.enable_microphone(consent=True)
+                session.enable_microphone(consent=True, mic_epoch=epoch)
             else:
-                session.disable_microphone()
+                session.disable_microphone(mic_epoch=epoch)
+                # Keep the toggle unavailable until the old input device has
+                # closed. The event loop must remain free to process End.
+                await wait_for_microphone_close(session.voice, closed)
         elif op == "speak" and args.allow_speech and not args.verify:
             session.set_speech(value)
         elif (
@@ -178,9 +199,7 @@ async def run(browser, args, *, connector=None, exercise=None):
         ):
             if value not in ("quiet", "followup", "off"):
                 raise ValueError("Unknown playback preference")
-            session.voice.set_yield_on_voice(
-                value != "off", followups=value == "followup"
-            )
+            session.set_yield_on_voice(value != "off", followups=value == "followup")
         else:
             raise ValueError("Unavailable operation")
 
@@ -202,6 +221,8 @@ async def run(browser, args, *, connector=None, exercise=None):
             items = [
                 {
                     "kind": e.kind,
+                    "voiceEpoch": voice_epoch,
+                    "micEpoch": e.mic_epoch,
                     "text": e.text,
                     "target": e.tool.target if e.tool else "",
                 }
@@ -255,7 +276,14 @@ async def main():
         parser.add_argument("--" + name, type=Path, required=name == "tessdata")
     for name in ["allow-speech", "edge", "verify", "headless", "realtime"]:
         parser.add_argument("--" + name, action="store_true")
+    parser.add_argument(
+        "--cross-check",
+        action="store_true",
+        help="Require two local recognizers to agree before answering an interruption",
+    )
     args = parser.parse_args()
+    if args.cross_check and not args.question_model:
+        parser.error("--cross-check requires --question-model")
     if bool(args.model) != bool(args.planner_python):
         parser.error("Pass --model and --planner-python together")
     if args.headless and not args.verify:

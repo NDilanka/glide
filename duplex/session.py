@@ -25,6 +25,7 @@ class SessionEvent:
     turn: int = 0
     frame: int = 0
     tool: ReviewTool | None = None
+    mic_epoch: int | None = None
 
 
 class LocalReview:
@@ -72,6 +73,7 @@ class DuplexSession:
         provider=None,
         spotter_model=None,
         question_model=None,
+        cross_check=False,
     ):
         self.voice = VoiceSession(
             model_path,
@@ -79,6 +81,7 @@ class DuplexSession:
             spotter_model=spotter_model,
             review_questions=True,
             question_model=question_model,
+            cross_check=cross_check,
         )
         self.voice.set_hands_free(True)
         self._speak = speak is True
@@ -88,6 +91,7 @@ class DuplexSession:
         self._closed = threading.Event()
         self._events = deque(maxlen=128)
         self._frame = self._turn = 0
+        self._mic_epoch = 0
         self._digest = self._lines = self._stop = None
         self._finished = False
         self._listening_for_question = False
@@ -95,12 +99,18 @@ class DuplexSession:
         self._audio_thread = threading.Thread(target=self._listen, daemon=True)
         self._audio_thread.start()
 
-    def _event(self, kind, text="", tool=None):
-        self._events.append(SessionEvent(kind, text, self._turn, self._frame, tool))
+    def _event(self, kind, text="", tool=None, *, mic_epoch=None):
+        self._events.append(
+            SessionEvent(kind, text, self._turn, self._frame, tool, mic_epoch)
+        )
 
     def poll(self):
         with self._lock:
-            result = list(self._events)
+            result = [
+                e
+                for e in self._events
+                if e.mic_epoch is None or e.mic_epoch == self._mic_epoch
+            ]
             self._events.clear()
             # A microphone callback sets the token before its UI event is handled.
             if self._stop is not None and self._stop.is_set():
@@ -116,6 +126,24 @@ class DuplexSession:
         if self._closed.is_set():
             raise RuntimeError("Session closed.")
 
+    def _clear_followup(self):
+        self._listening_for_question = False
+        self._events = deque(
+            (
+                e
+                for e in self._events
+                if e.kind not in {"yield", "unheard", "suggestion"}
+            ),
+            maxlen=self._events.maxlen,
+        )
+
+    def set_yield_on_voice(self, enabled, *, followups=False):
+        with self._lock:
+            self._check_open()
+            self.voice.set_yield_on_voice(enabled, followups=followups)
+            if not followups:
+                self._clear_followup()
+
     def set_speech(self, enabled):
         if type(enabled) is not bool:
             raise TypeError("Spoken replies need a boolean preference.")
@@ -125,15 +153,27 @@ class DuplexSession:
             if not enabled:
                 self.voice.silence()
                 self.voice.dismiss_followup()
+                self._clear_followup()
 
-    def enable_microphone(self, *, consent=False):
+    def _next_mic_epoch(self, epoch):
+        if epoch is None:
+            return self._mic_epoch + 1
+        if type(epoch) is not int or epoch <= self._mic_epoch:
+            raise ValueError("Obsolete microphone setting.")
+        return epoch
+
+    def enable_microphone(self, *, consent=False, mic_epoch=None):
         with self._lock:
             self._check_open()
-            self.voice.start(consent=consent)
+            epoch = self._next_mic_epoch(mic_epoch)
+            self.voice.start(consent=consent, mic_epoch=epoch)
+            self._mic_epoch = epoch
 
-    def disable_microphone(self):
+    def disable_microphone(self, *, mic_epoch=None):
         with self._lock:
+            self._mic_epoch = self._next_mic_epoch(mic_epoch)
             self.voice.disable_input()
+            self._clear_followup()
 
     def _listen(self):
         while not self._closed.is_set():
@@ -166,6 +206,21 @@ class DuplexSession:
                     self._invalidate("cancelled")
                     if replace:
                         self.submit(event.text)
+                elif event.kind in {"error", "ready"}:
+                    # Device state survives turn changes, but never a subsequent
+                    # microphone preference. Preserve the source through room polling.
+                    if event.mic_epoch == self._mic_epoch:
+                        if event.kind == "error":
+                            self._clear_followup()
+                            self._event(
+                                "error",
+                                "Microphone or local speech model unavailable.",
+                                mic_epoch=event.mic_epoch,
+                            )
+                        else:
+                            self._event(
+                                "ready", "Microphone ready.", mic_epoch=event.mic_epoch
+                            )
                 elif not self.voice.is_current(event):
                     continue
                 elif event.kind in {"yield", "followup", "unheard"}:
@@ -192,12 +247,6 @@ class DuplexSession:
                             self._event("suggestion", event.text)
                 elif event.kind == "dictation" and event.target is None:
                     self.submit(event.text)
-                elif event.kind == "error":
-                    self._event(
-                        "error", "Microphone or local speech model unavailable."
-                    )
-                elif event.kind == "ready":
-                    self._event("ready", "Microphone ready.")
 
     def start_screen(self, capture, interval=0.4):
         """Capture on this session's worker. Pass a thread-safe, in-memory image source."""

@@ -98,6 +98,11 @@ def arguments(argv=None):
         type=Path,
         help="Optional local Whisper file or Zipformer folder for Live conversation",
     )
+    parser.add_argument(
+        "--cross-check",
+        action="store_true",
+        help="Require two local recognizers to agree before answering an interruption",
+    )
     parser.add_argument("--spotter-model", type=Path, default=ROOT / SPOTTER_DIR)
     parser.add_argument(
         "--edge", action=argparse.BooleanOptionalAction, default=WINDOWS
@@ -110,6 +115,8 @@ def arguments(argv=None):
         help="Offer per-image OpenAI review in Live conversation",
     )
     args = parser.parse_args(argv)
+    if args.cross_check and not args.question_model:
+        parser.error("--cross-check requires --question-model")
     if bool(args.vlm_python) != bool(args.model_dir):
         parser.error("--vlm-python and --model-dir must be supplied together")
     for name in (
@@ -326,6 +333,8 @@ def panel_command(args, readiness, panel):
                 command.append("--no-spoken-status")
         if panel == "conversation" and getattr(args, "question_model", None):
             command.extend(["--question-model", str(args.question_model)])
+            if getattr(args, "cross_check", False):
+                command.append("--cross-check")
         if readiness.spotter:
             command.extend(["--spotter-model", str(args.spotter_model)])
     return command

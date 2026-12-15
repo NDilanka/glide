@@ -57,10 +57,11 @@ def conversation(args, rate):
                 speak=True,
                 spotter_model=args.spotter_model,
                 question_model=args.question_model,
+                cross_check=args.cross_check,
             )
         ) as session,
     ):
-        session.voice.set_yield_on_voice(True, followups=True)
+        session.set_yield_on_voice(True, followups=True)
         events = Events(session)
         session.start_screen(lambda: source, 0.1)
         assert "Lemon" in events.wait("screen").text
@@ -100,6 +101,7 @@ def conversation(args, rate):
             "provider": "local GGUF" if args.gguf else "literal",
             "spotter": bool(args.spotter_model),
             "question_verifier": bool(args.question_model),
+            "cross_check": args.cross_check,
             "synthesized_reply": True,
             "speaker_aborted": True,
             "onset_to_observed_abort_ms": delay,
@@ -119,7 +121,14 @@ if __name__ == "__main__":
     parser.add_argument("--gguf", type=Path)
     parser.add_argument("--spotter-model", type=Path)
     parser.add_argument("--question-model", type=Path)
+    parser.add_argument(
+        "--cross-check",
+        action="store_true",
+        help="Require two local recognizers to agree before answering an interruption",
+    )
     args = parser.parse_args()
+    if args.cross_check and not args.question_model:
+        parser.error("--cross-check requires --question-model")
     if bool(args.gguf) != bool(args.planner_python):
         parser.error("Pass --planner-python and --gguf together.")
     print(

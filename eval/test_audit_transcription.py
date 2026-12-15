@@ -87,6 +87,18 @@ class TranscriptionAuditTests(unittest.TestCase):
                     self.assertIn("pcm_sha256 differs", result["failures"][name])
                     path.unlink()
 
+    def test_crosscheck_requires_explicit_mode_and_known_verifier(self):
+        data = unpaired_fixture(transcription.WHISPER_VERIFIER)
+        with self.assertRaisesRegex(ValueError, "mode"):
+            transcription.audit_report(data, "Linux", kind="crosscheck")
+        data["cross_check"] = True
+        transcription.audit_report(data, "Linux", kind="crosscheck")
+        with self.assertRaisesRegex(ValueError, "mode"):
+            transcription.audit_report(data, "Linux", kind="whisper")
+        data["verifier"] = "unrelated"
+        with self.assertRaisesRegex(ValueError, "verifier"):
+            transcription.audit_report(data, "Linux", kind="crosscheck")
+
     def test_whisper_counts_drafts_separately_from_outcomes(self):
         data = unpaired_fixture(transcription.WHISPER_VERIFIER)
         rejected = [
@@ -130,6 +142,19 @@ class TranscriptionAuditTests(unittest.TestCase):
         data["trials"][0]["baseline"]["suggestion"] = None
         with self.assertRaisesRegex(ValueError, "baseline: fields"):
             transcription.audit_report(data, "Linux", kind="whisper")
+
+    def test_drafts_never_count_as_automatic_accepts(self):
+        path = transcription.ROOT / transcription.EVIDENCE / "attended-windows.json"
+        data = json.loads(path.read_text())
+        data.update(version=3, cross_check=True)
+        for row in data["trials"]:
+            row["draft_exact"] = True if row["unheard"] else None
+        result = transcription.audit_attended(data)
+        self.assertEqual((result["exact"], result["exact_drafts"]), (1, 2))
+        self.assertFalse(result["passed"])
+        data["trials"][0]["draft_exact"] = True
+        with self.assertRaisesRegex(ValueError, "draft score"):
+            transcription.audit_attended(data)
 
     def test_attended_scoring_separates_cutoffs_and_matches(self):
         path = transcription.ROOT / transcription.EVIDENCE / "attended-windows.json"

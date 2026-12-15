@@ -1,0 +1,55 @@
+{
+  "platform": "Windows",
+  "hardware": false,
+  "input_rate_hz": 44100,
+  "boundaries": [
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm"
+  ],
+  "baseline": {
+    "first_frame_worker_ms": [
+      205,
+      158,
+      150,
+      155,
+      167,
+      160,
+      153,
+      131,
+      140,
+      133,
+      136,
+      134
+    ],
+    "median_ms": 151.5,
+    "max_ms": 205
+  },
+  "current": {
+    "first_frame_worker_ms": [
+      9,
+      2,
+      3,
+      6,
+      6,
+      2,
+      4,
+      4,
+      3,
+      2,
+      4,
+      3
+    ],
+    "median_ms": 3.5,
+    "max_ms": 9
+  }
+}

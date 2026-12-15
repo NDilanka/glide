@@ -18,7 +18,7 @@ from voice.followup import _question_text
 
 EVIDENCE = Path("evidence/transcription")
 PLATFORMS = ("Linux", "Windows")
-REPORT_KINDS = ("paired", "single", "verified", "whisper")
+REPORT_KINDS = ("paired", "single", "verified", "whisper", "crosscheck")
 WHISPER_VERIFIER = "ggml-base.en-q5_1.bin"
 BASELINE_SOURCE = "245220c:voice/followup.py"
 # SHA-256 of the Git blob contents, pinned for archives without repository history.
@@ -111,7 +111,17 @@ def audit_report(data, platform, *, kind="paired"):
         f"baseline SHA-256 disagrees with {BASELINE_SOURCE}",
     )
     verifier = data.get("verifier")
-    if kind == "verified":
+    require(
+        data.get("cross_check", False) is (kind == "crosscheck"),
+        "incorrect cross-check mode",
+    )
+    if kind == "crosscheck":
+        require(baseline is None, "unexpected baseline")
+        require(
+            verifier in (WHISPER_VERIFIER, "glide-wcpp-base.en-q5_1.bin"),
+            "unexpected Whisper verifier",
+        )
+    elif kind == "verified":
         require(isinstance(verifier, str) and verifier.strip(), "missing verifier name")
     elif kind == "whisper":
         require(verifier == WHISPER_VERIFIER, "unexpected Whisper verifier")
@@ -150,7 +160,8 @@ def audit_report(data, platform, *, kind="paired"):
                 onset,
                 expected,
                 f"{trial.id}/{name}",
-                allow_suggestion=kind in {"verified", "whisper"} and name == "current",
+                allow_suggestion=kind in {"verified", "whisper", "crosscheck"}
+                and name == "current",
             )
             for name in names
         }
@@ -171,7 +182,11 @@ def audit_report(data, platform, *, kind="paired"):
         "baseline_sha256": baseline,
         **({"verifier": verifier} if kind != "paired" else {}),
         "summary": summary,
-        **({"suggestions": suggestions} if kind in {"verified", "whisper"} else {}),
+        **(
+            {"suggestions": suggestions}
+            if kind in {"verified", "whisper", "crosscheck"}
+            else {}
+        ),
     }
 
 
@@ -198,6 +213,10 @@ def audit_attended(data):
         "control_only": False,
         "echo_available": True,
     }
+    has_drafts = isinstance(data, dict) and data.get("version") == 3
+    if has_drafts:
+        require(type(data.get("cross_check")) is bool, "missing cross-check mode")
+        expected.update(version=3, cross_check=data["cross_check"])
     require(
         isinstance(data, dict)
         and data.keys() == expected.keys() | {"passed", "trials"}
@@ -233,6 +252,14 @@ def audit_attended(data):
     for index, row in enumerate(rows, start=1):
         require(isinstance(row, dict), "invalid observation")
         extra = metrics if row.keys() & metrics else set()
+        if has_drafts:
+            require("draft_exact" in row, "missing draft score")
+            draft = row["draft_exact"]
+            require(
+                draft is None or type(draft) is bool and row.get("unheard") is True,
+                "invalid draft score",
+            )
+            row = {k: v for k, v in row.items() if k != "draft_exact"}
         require(
             row.keys()
             == flags | counts | times | extra | {"peak_dbfs", "speaker_report"}
@@ -282,6 +309,12 @@ def audit_attended(data):
             }
             for key in sorted(metrics)
         }
+    if has_drafts:
+        comparison.update(
+            cross_check=data["cross_check"],
+            drafts=sum(row["draft_exact"] is not None for row in rows),
+            exact_drafts=sum(row["draft_exact"] is True for row in rows),
+        )
     return {
         **comparison,
         "trials": len(rows),

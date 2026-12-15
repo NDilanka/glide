@@ -294,17 +294,23 @@ def summarize(rows, names):
     return report
 
 
-def benchmark(model, baseline, rate, trials, clips, question_model=None):
+def benchmark(
+    model, baseline, rate, trials, clips, question_model=None, *, cross_check=False
+):
     from vosk import Model, SetLogLevel
 
     SetLogLevel(-1)
     engine = Model(str(model))
+    if cross_check and not question_model:
+        raise ValueError("Cross-check requires a second model")
     decoders = {"current": Followup}
     if question_model:
         from .question_verifier import QuestionVerifier
 
         decoders["current"] = partial(
-            Followup, verifier=QuestionVerifier(question_model)
+            Followup,
+            verifier=QuestionVerifier(question_model),
+            strict_review=cross_check,
         )
     if baseline:
         decoders["baseline"] = load_baseline(baseline)
@@ -335,6 +341,7 @@ def benchmark(model, baseline, rate, trials, clips, question_model=None):
     return {
         "platform": platform.system(),
         "synthetic": True,
+        "cross_check": cross_check,
         "verifier": question_model.name if question_model else None,
         "model": model.name,
         "baseline_sha256": hashlib.sha256(baseline.read_bytes()).hexdigest()
@@ -352,6 +359,7 @@ def benchmark(model, baseline, rate, trials, clips, question_model=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--question-model", type=Path)
+    parser.add_argument("--cross-check", action="store_true")
     parser.add_argument("--model", type=Path, help="extracted Vosk model directory")
     parser.add_argument(
         "--baseline", type=Path, help="trusted previous followup.py snapshot"
@@ -369,6 +377,8 @@ def main():
     )
     parser.add_argument("--output", type=Path, help="write JSON here instead of stdout")
     args = parser.parse_args()
+    if args.cross_check and not args.question_model:
+        parser.error("--cross-check requires --question-model")
     if args.model is None and args.write_fixtures is None:
         parser.error(
             "Provide --model for the benchmark or --write-fixtures to generate audio only."
@@ -384,7 +394,13 @@ def main():
         write_fixtures(args.write_fixtures, trials, clips, rate)
     if args.model:
         result = benchmark(
-            args.model, args.baseline, rate, trials, clips, args.question_model
+            args.model,
+            args.baseline,
+            rate,
+            trials,
+            clips,
+            args.question_model,
+            cross_check=args.cross_check,
         )
         report = json.dumps(result, indent=2) + "\n"
         if args.output:

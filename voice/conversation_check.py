@@ -44,7 +44,15 @@ class QuestionScore:
 
 
 class ConversationCheck:
-    def __init__(self, root, session, *, control_only=False, score_questions=False):
+    def __init__(
+        self,
+        root,
+        session,
+        *,
+        control_only=False,
+        score_questions=False,
+        cross_check=False,
+    ):
         if control_only and score_questions:
             raise ValueError(
                 "The silent control and scored questions are separate modes."
@@ -52,6 +60,7 @@ class ConversationCheck:
         self.trials = 0 if control_only else TRIALS
         self.control_trials = 0 if score_questions else 1
         self.score_questions = score_questions
+        self.cross_check = cross_check
         self.root = root
         self.session = session
         self.stage = "consent"
@@ -187,6 +196,7 @@ class ConversationCheck:
             }
             if self.score_questions:
                 self.observation["matched_exact"] = False
+                self.observation["draft_exact"] = None
             self.cued_at = None
             self.yield_at = None
             self.playback_ended = None
@@ -367,7 +377,7 @@ class ConversationCheck:
             "trials": self.results,
         }
         if self.score_questions:
-            report["score_questions"] = True
+            report.update(version=3, score_questions=True, cross_check=self.cross_check)
         print(json.dumps(report), flush=True)
 
     def close(self):
@@ -412,11 +422,16 @@ class ConversationCheck:
                     observation["followup_ms"] = round((now - self.yield_at) * 1000)
                     if self.probe is not None:
                         observation.update(self.probe.flags)
-                    if self.score_questions and observation["followup"]:
+                    if self.score_questions and event.text:
                         expected = SCORED_QUESTIONS[observation["trial"] - 1]
-                        observation["matched_exact"] = spoken_words(
-                            event.text
-                        ) == spoken_words(expected)
+                        field = (
+                            "matched_exact"
+                            if observation["followup"]
+                            else "draft_exact"
+                        )
+                        observation[field] = spoken_words(event.text) == spoken_words(
+                            expected
+                        )
                 self.ask()
 
     def tick(self):
@@ -454,7 +469,14 @@ class ConversationCheck:
         self.poll_timer = self.root.after(35, self.tick)
 
 
-def run(model, *, control_only=False, score_questions=False, question_model=None):
+def run(
+    model,
+    *,
+    control_only=False,
+    score_questions=False,
+    question_model=None,
+    cross_check=False,
+):
     root = tk.Tk()
     session = VoiceSession(
         model,
@@ -462,10 +484,15 @@ def run(model, *, control_only=False, score_questions=False, question_model=None
         diagnostics=True,
         review_questions=True,
         question_model=question_model,
+        cross_check=cross_check,
     )
     try:
         check = ConversationCheck(
-            root, session, control_only=control_only, score_questions=score_questions
+            root,
+            session,
+            control_only=control_only,
+            score_questions=score_questions,
+            cross_check=cross_check,
         )
         root.mainloop()
     finally:
@@ -488,12 +515,20 @@ if __name__ == "__main__":
         action="store_true",
         help="score the words in three scripted questions",
     )
+    parser.add_argument(
+        "--cross-check",
+        action="store_true",
+        help="Require two local recognizers to agree before answering an interruption",
+    )
     args = parser.parse_args()
+    if args.cross_check and not args.question_model:
+        parser.error("--cross-check requires --question-model")
     raise SystemExit(
         run(
             args.model,
             control_only=args.control_only,
             score_questions=args.score_questions,
             question_model=args.question_model,
+            cross_check=args.cross_check,
         )
     )

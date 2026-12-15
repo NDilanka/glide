@@ -26,6 +26,8 @@ This is experimental. Anyone nearby could trigger it. On a speech onset, the rec
 
 A separate worker decodes the question so that Stop can continue listening. A short, uncertain question can receive a second reading at 95% speed. With an [optional local verifier](../voice/SETUP.md#optional-question-verifier), **Review wording** can offer an uncertain transcript for editing. Read it carefully. It can contain incorrect words. Glide waits for **Ask locally** before using a suggestion. **Discard** clears the edit field. A replacement turn, a changed view or Escape clears the correction.
 
+Add `--question-model PATH --cross-check` to the launcher or panel command to require two local recognizers to agree on spoken interruptions. This takes more processing time and can leave more questions for you to review. Changing the microphone, spoken replies or interruption mode discards an unfinished review. Wait until the microphone has closed before restarting it. See the [cross-check results](../evidence/generalization/README.md).
+
 See the [transcription comparison](../evidence/transcription/README.md), [interruption measurements and reproduction steps](../evidence/conversation/README.md) and the [comparison with Freefall](../voice/FREEFALL.md).
 
 ## Optional OpenAI image review

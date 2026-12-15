@@ -2,15 +2,23 @@
 
 import json
 import re
+from difflib import SequenceMatcher
 
 from .rescue import slower_reading
 
-# Reject a question followed by an additional imperative in the same endpoint.
-_COMMAND_CLAUSE = re.compile(
-    r"\b(?:and|then|please|glide) (?:approve|allow|accept|confirm|run|execute|"
-    r"stop|cancel|resume|archive|pin|download|create|write|make|add|move|find|"
-    r"show|open|click|close|delete|erase|send|buy|change|submit)\b"
+# Commands can occur at the start of an endpoint or after a question.
+_ACTION = (
+    r"approve|allow|accept|confirm|run|execute|stop|cancel|resume|archive|pin|"
+    r"download|create|write|make|add|move|find|show|open|click|close|delete|"
+    r"erase|send|buy|change|submit"
 )
+_COMMAND_CLAUSE = re.compile(r"\b(?:and|then|please|glide) (?:" + _ACTION + r")\b")
+_REVIEW_COMMAND = re.compile(
+    r"(?:^|\b(?:and|then|please|glide) )(?:(?:can|could|would|will) you )?(?:"
+    + _ACTION
+    + r"|turn|press|select|enable|disable|type)\b"
+)
+_REPORTED_SPEECH = re.compile(r"\b(?:said|asked|quoted|repeat after me)\b")
 
 _NEGATION = re.compile(
     r"n't\b|\b(?:not|no|never|none|nothing|neither|nor|nobody|nowhere|without|cannot)\b"
@@ -95,6 +103,53 @@ def _question_text(text):
     return None
 
 
+def _review_eligible(primary):
+    text = primary.get("text", "")
+    words = primary.get("result", ())
+    return (
+        2 <= len(words) <= 48
+        and len(text) <= 640
+        and [word.get("word") for word in words] == text.split()
+        and sum(word.get("conf", 0) >= 0.70 for word in words) >= 2
+        and not _REVIEW_COMMAND.search(text)
+        and not _REPORTED_SPEECH.search(text)
+    )
+
+
+def _review_question(primary, alternate, heard):
+    question = _question_text(heard)
+    if not question or _REVIEW_COMMAND.search(heard) or _REPORTED_SPEECH.search(heard):
+        return None
+    original = primary["text"]
+    for reading in (original, alternate.get("text", "")):
+        if not reading:
+            continue
+        if (
+            _REVIEW_COMMAND.search(reading)
+            or _REPORTED_SPEECH.search(reading)
+            or (
+                reading != heard
+                and (_NEGATION.search(reading) or _NEGATION.search(heard))
+            )
+        ):
+            return None
+    # An independent reading can recover an opening, or split a word
+    # differently. Character overlap is sufficient only for an editable draft.
+    overlap = SequenceMatcher(None, original.replace(" ", ""), heard.replace(" ", ""))
+    if overlap.ratio() >= 0.70:
+        return question
+    return None
+
+
+def _one_weak_difference(primary, heard):
+    words = primary["result"]
+    after = heard.split()
+    if len(words) != len(after) or len(words) < 3:
+        return False
+    differences = [word for word, other in zip(words, after) if word["word"] != other]
+    return len(differences) == 1 and differences[0].get("conf", 0) < 0.70
+
+
 def _verified_question(primary, alternate, heard):
     """Submit only Vosk-scored words corroborated by the independent decoder."""
     before = primary["text"].split()
@@ -102,15 +157,6 @@ def _verified_question(primary, alternate, heard):
     question = _question_text(heard)
     if not question:
         return None
-    # A conflicting command clause or negation in the slow reread makes an
-    # independent rescue ambiguous even if the other two transcripts agree.
-    reread = alternate.get("text", "")
-
-    if _COMMAND_CLAUSE.search(reread) or (
-        reread != heard and (_NEGATION.search(reread) or _NEGATION.search(heard))
-    ):
-        return None
-
     if before != after:
         # A weak interior disfluency or article may be spurious. Keep the
         # original full confidence requirement on every word being submitted.
@@ -140,7 +186,7 @@ def _verified_question(primary, alternate, heard):
     return None
 
 
-def _retry_question(primary, model, rate, audio, verifier=None):
+def _retry_question(primary, model, rate, audio):
     original = primary.get("text", "")
     before = original.split()
     words = primary.get("result", ())
@@ -152,7 +198,7 @@ def _retry_question(primary, model, rate, audio, verifier=None):
         or confident_utterance(primary)
         or _COMMAND_CLAUSE.search(original)
     ):
-        return None
+        return None, {}
 
     # Also consider a weakly recognized opening auxiliary ("have you ...").
     # Only a supported question about the unchanged remainder can qualify.
@@ -163,13 +209,13 @@ def _retry_question(primary, model, rate, audio, verifier=None):
         and before[1] == "you"
     )
     if not _question_text(original) and not weak_auxiliary:
-        return None
+        return None, {}
     alternate = slower_reading(model, rate, audio)
     answer = _question(alternate)
     if answer:
         after = alternate["text"].split()
         if before == after or (weak_auxiliary and before[1:] == after[1:]):
-            return answer
+            return answer, alternate
         # The alternate may omit a weak article or expletive. Preserve every other
         # word in order, including the original opening and final content word.
         for index in range(1, len(before) - 1):
@@ -178,16 +224,15 @@ def _retry_question(primary, model, rate, audio, verifier=None):
                 and words[index].get("conf", 0) < 0.70
                 and before[:index] + before[index + 1 :] == after
             ):
-                return answer
-    if verifier is not None and _question_text(original):
-        return _verified_question(primary, alternate, verifier(audio, rate))
-    return None
+                return answer, alternate
+    return None, alternate
 
 
 class Followup:
     """One endpoint per interruption. Reset to begin another capture."""
 
-    def __init__(self, model, rate, verifier=None, *, probe=None):
+    def __init__(self, model, rate, verifier=None, *, probe=None, strict_review=False):
+        self._strict_review = strict_review
         self._probe = probe
         self._verifier = verifier
         self._model = model
@@ -206,6 +251,42 @@ class Followup:
         self._received = 0
         self.expired = False
 
+    def _decide(self, primary, audio):
+        answer = _question(primary)
+        alternate = {}
+        if not answer:
+            answer, alternate = _retry_question(primary, self._model, self._rate, audio)
+        if answer and not self._strict_review:
+            return answer, None
+        if self._verifier is None or not audio or not _review_eligible(primary):
+            return None, None
+
+        heard = self._verifier(audio, self._rate)
+        candidate = _review_question(primary, alternate, heard)
+        if not candidate:
+            return None, heard
+        if answer:
+            if answer == candidate:
+                return answer, heard
+        else:
+            same_words = primary["text"].removeprefix("glide ") == candidate
+            if not self._strict_review or same_words:
+                answer = _verified_question(primary, alternate, heard)
+                if answer:
+                    return answer, heard
+                # A substitution also needs a full, confident Vosk reread
+                # that agrees word-for-word with the independent decoder.
+                if _one_weak_difference(primary, heard):
+                    if not alternate:
+                        alternate = slower_reading(self._model, self._rate, audio)
+                        if not _review_question(primary, alternate, heard):
+                            return None, heard
+                    if _question(alternate) == candidate:
+                        return candidate, heard
+
+        self.suggestion = candidate
+        return None, heard
+
     def feed(self, data: bytes) -> str | None:
         if self.expired:
             return None
@@ -220,24 +301,7 @@ class Followup:
             primary = json.loads(self._decoder.Result())
             self._decoder = None
             audio, self._audio = self._audio, bytearray()
-            # A candidate with conflicting words may be edited manually. It
-            # never travels through the automatic answer or command path.
-            heard = None
-
-            def corroborate(pcm, rate):
-                nonlocal heard
-                heard = self._verifier(pcm, rate)
-                return heard
-
-            answer = _question(primary) or _retry_question(
-                primary,
-                self._model,
-                self._rate,
-                audio,
-                corroborate if self._verifier is not None else None,
-            )
-            if not answer and heard:
-                self.suggestion = _question_text(heard)
+            answer, heard = self._decide(primary, audio)
             if self._probe is not None:
                 # Compare only after the ordinary decision. No prompt or score
                 # enters a recognizer or the automatic acceptance rules.

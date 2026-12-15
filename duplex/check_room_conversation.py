@@ -16,6 +16,7 @@ from observer.check import VIDEO
 
 from .check_session import OfflineAudio, feed
 from .room import run
+from .session import DuplexSession
 
 
 class CheckFailure(Exception):
@@ -41,6 +42,7 @@ async def check(args):
         tessdata=args.tessdata,
         spotter_model=None,
         question_model=args.question_model,
+        cross_check=args.cross_check,
         allow_speech=True,
     )
     async with async_playwright() as pw:
@@ -53,7 +55,18 @@ async def check(args):
         except PlaywrightError as error:
             raise CheckFailure("launch browser", type(error).__name__) from None
         try:
-            with patch.dict(sys.modules, sounddevice=device):
+            original_submit = DuplexSession.submit
+            submissions = 0
+
+            def submit(session, *args, **kwargs):
+                nonlocal submissions
+                submissions += 1
+                return original_submit(session, *args, **kwargs)
+
+            with (
+                patch.dict(sys.modules, sounddevice=device),
+                patch.object(DuplexSession, "submit", submit),
+            ):
                 task = asyncio.create_task(run(browser, options))
                 stage = "open live panel"
                 try:
@@ -143,16 +156,19 @@ async def check(args):
                             "at('draft').textContent==='find Export' && at('reply').textContent.includes('Export')"
                         )
 
+                        stage = "preserve prior question if listening is cancelled"
+                        assert await page.evaluate("""() => {
+                            display([{kind:"yield",text:"Listening",voiceEpoch}]);
+                            invalidateFollowup();
+                            return at('draft').textContent==='find Export' && !at('edit').hidden &&
+                                at('reply').textContent.includes('Export') && !at('state').textContent;
+                        }""")
                         stage = "review missed question suggestion without submitting"
+                        before_review = submissions
                         await page.evaluate(
                             """items => {
-                                const send = window.bridge;
-                                window.reviewSubmissions = 0;
-                                window.bridge = (action, ...args) => {
-                                    if (action === 'submit') window.reviewSubmissions++;
-                                    return send(action, ...args);
-                                };
-                                display(items);
+                                window.oldBatch = items.map(item=>({...item,voiceEpoch}));
+                                display(window.oldBatch);
                             }""",
                             [
                                 {"kind": "unheard", "text": "missed", "target": None},
@@ -163,7 +179,7 @@ async def check(args):
                                 },
                             ],
                         )
-                        assert await page.evaluate("window.reviewSubmissions === 0")
+                        assert submissions == before_review
                         assert await page.locator("#correction").is_hidden()
                         await page.click("#edit")
                         assert await page.locator("#correction").is_visible()
@@ -172,15 +188,76 @@ async def check(args):
                             == "which word is highlighted"
                         )
                         assert await page.input_value("#question") == "find Export"
-                        assert await page.evaluate("window.reviewSubmissions === 0")
+                        assert submissions == before_review
 
+                        for setting in ("speak", "yield", "mic"):
+                            stage = f"revoke {setting}"
+                            await page.fill("#revision", "discard on revoke")
+                            if setting == "yield":
+                                await page.focus("#yield")
+                                await page.keyboard.press("Home")
+                                await wait(
+                                    "at('yield').dataset.active==='off' && !at('yield').disabled"
+                                )
+                            else:
+                                await page.click("#" + setting)
+                                await wait(
+                                    f"at('{setting}').getAttribute('aria-pressed')==='false' && !at('{setting}').disabled"
+                                )
+                            stage = f"clear after {setting} off"
+                            await wait(
+                                "at('correction').hidden && !at('draft').textContent && !at('revision').value && at('edit').hidden"
+                            )
+                            stage = f"restore {setting}"
+                            if setting == "mic":
+                                await page.evaluate("window.microphoneReady = false")
+                            if setting == "yield":
+                                await page.focus("#yield")
+                                await page.keyboard.press("End")
+                                await wait(
+                                    "at('yield').dataset.active==='followup' && !at('yield').disabled"
+                                )
+                            else:
+                                await page.click("#" + setting)
+                                await wait(
+                                    f"at('{setting}').getAttribute('aria-pressed')==='true' && !at('{setting}').disabled"
+                                )
+                            if setting == "mic":
+                                await wait("window.microphoneReady", timeout=20_000)
+                            stage = f"replay late event after {setting} change"
+                            assert await page.evaluate("""() => {
+                                display(window.oldBatch);
+                                return at('edit').hidden && !at('draft').textContent && !at('revision').value;
+                            }""")
+                            await page.evaluate("""() => {
+                                window.oldBatch = window.oldBatch.map(item=>({...item,voiceEpoch}));
+                                display(window.oldBatch);
+                            }""")
+                            await page.click("#edit")
+                            assert (
+                                await page.input_value("#revision")
+                                == "which word is highlighted"
+                            )
+                            assert await page.input_value("#question") == "find Export"
+                            assert submissions == before_review
+
+                        stage = "show device failure and clear the pending suggestion"
+                        assert await page.evaluate("""() => {
+                            display([{kind:"error", text:"Microphone obsolete.", micEpoch:micEpoch-1}]);
+                            if(at('mic').getAttribute('aria-pressed')!=='true' ||
+                               at('correction').hidden || !at('revision').value)return false;
+                            display([{kind:"error", text:"Microphone unavailable.", micEpoch}]);
+                            return at('state').textContent==='Microphone unavailable.' &&
+                                at('mic').getAttribute('aria-pressed')==='false' &&
+                                at('correction').hidden && !at('revision').value && !at('draft').textContent;
+                        }""")
                         stage = "clear private inputs and end with Escape"
-                        await page.fill("#revision", "private draft")
+                        await page.fill("#question", "private draft")
                         await page.keyboard.press("Escape")
                         await wait(
                             "ended && !stream && !at('reply').textContent && !at('draft').textContent && at('yield').disabled && !at('question').value && !at('revision').value && at('correction').hidden"
                         )
-                        assert await page.evaluate("window.reviewSubmissions === 0")
+                        assert submissions == before_review
 
                         stage = "close capture"
                         await page.close()
@@ -209,6 +286,8 @@ async def check(args):
         "local_correction": True,
         "local_suggestion_review": True,
         "question_verifier": bool(args.question_model),
+        "cross_check": args.cross_check,
+        "revocation_clears_suggestions": True,
         "escape_cleared": True,
         "capture_closed": True,
     }
@@ -221,7 +300,14 @@ if __name__ == "__main__":
     parser.add_argument("--question-model", type=Path)
     parser.add_argument("--edge", action="store_true")
     parser.add_argument("--repeat", type=int, choices=range(1, 21), default=1)
+    parser.add_argument(
+        "--cross-check",
+        action="store_true",
+        help="Require two local recognizers to agree before answering an interruption",
+    )
     settings = parser.parse_args()
+    if settings.cross_check and not settings.question_model:
+        parser.error("--cross-check requires --question-model")
     trials = []
     for _ in range(settings.repeat):
         try:

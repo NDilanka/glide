@@ -1,0 +1,55 @@
+{
+  "platform": "Linux",
+  "hardware": false,
+  "input_rate_hz": 44100,
+  "boundaries": [
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm",
+    "arm",
+    "disarm"
+  ],
+  "baseline": {
+    "first_frame_worker_ms": [
+      62,
+      62,
+      72,
+      60,
+      64,
+      61,
+      66,
+      69,
+      66,
+      70,
+      79,
+      61
+    ],
+    "median_ms": 65.0,
+    "max_ms": 79
+  },
+  "current": {
+    "first_frame_worker_ms": [
+      3,
+      1,
+      2,
+      2,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "median_ms": 2.0,
+    "max_ms": 3
+  }
+}
