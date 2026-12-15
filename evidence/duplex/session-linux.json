@@ -1,0 +1,17 @@
+{
+  "platform": "Linux",
+  "hardware": false,
+  "microphone_draft": true,
+  "microphone_revision": true,
+  "microphone_stop_during_synthesized_reply": true,
+  "synthetic_speaker_callback": true,
+  "addressed_screen_question": true,
+  "pixel_ocr_frames": 2,
+  "grounded_review_cards": 2,
+  "changed_frame_revoked": true,
+  "late_frame_result_discarded": true,
+  "missing_frame_revoked": true,
+  "gguf_spoken_draft_to_synthesized_response": true,
+  "gguf_stream_text_events": 18,
+  "gguf_grounded_review_card": true
+}

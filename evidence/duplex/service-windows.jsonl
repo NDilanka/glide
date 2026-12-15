@@ -1,0 +1,9 @@
+{"event": "queued", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 1}
+{"event": "started", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 1}
+{"event": "queued", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 2}
+{"event": "proposal", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 1, "index": 1, "action": {"verb": "archive", "target": "atlas"}}
+{"event": "proposal", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 1, "index": 2, "action": {"verb": "pin", "target": "fern"}}
+{"event": "complete", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 1, "count": 2}
+{"event": "started", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 2}
+{"event": "proposal", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 2, "index": 1, "action": {"verb": "pin", "target": "coral"}}
+{"event": "clarify", "session": "c80c767184e4cddb4e92a9580eb28ffa", "task": 2, "reason": "Conflicting, unsupported or uncertain request"}

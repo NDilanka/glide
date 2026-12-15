@@ -1,0 +1,81 @@
+{
+  "cancel_reply_ms": 6.8,
+  "events": {
+    "1": [
+      {
+        "event": "queued"
+      },
+      {
+        "event": "started"
+      },
+      {
+        "event": "proposal",
+        "index": 1,
+        "action": {
+          "verb": "archive",
+          "target": "atlas"
+        }
+      },
+      {
+        "event": "proposal",
+        "index": 2,
+        "action": {
+          "verb": "pin",
+          "target": "fern"
+        }
+      },
+      {
+        "event": "complete",
+        "count": 2
+      }
+    ],
+    "2": [
+      {
+        "event": "queued"
+      },
+      {
+        "event": "started"
+      },
+      {
+        "event": "proposal",
+        "index": 1,
+        "action": {
+          "verb": "pin",
+          "target": "coral"
+        }
+      },
+      {
+        "event": "clarify",
+        "reason": "Conflicting, unsupported or uncertain request"
+      }
+    ],
+    "3": [
+      {
+        "event": "queued"
+      },
+      {
+        "event": "started"
+      },
+      {
+        "event": "proposal",
+        "index": 1,
+        "action": {
+          "verb": "pin",
+          "target": "quartz"
+        }
+      },
+      {
+        "event": "cancelled"
+      }
+    ],
+    "4": [
+      {
+        "event": "queued"
+      },
+      {
+        "event": "cancelled"
+      }
+    ]
+  },
+  "elapsed_seconds": 32.111
+}

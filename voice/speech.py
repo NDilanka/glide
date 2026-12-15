@@ -47,8 +47,13 @@ try {
 """
 
 
+@dataclass(frozen=True)
+class _SpokenText:
+    text: str
+
+
 def _command(status, path=None):
-    text = STATUS_MESSAGES[status]
+    text = status.text if isinstance(status, _SpokenText) else STATUS_MESSAGES[status]
     if sys.platform == "win32":
         executable = shutil.which("powershell.exe")
         if not executable:
@@ -70,7 +75,8 @@ def _command(status, path=None):
         if not executable:
             raise RuntimeError("Install eSpeak NG for spoken status on Linux.")
         output = ["-w", str(Path(path).resolve())] if path else []
-        return [executable, "-v", "en-us", *output, text], None
+        speech = ["--stdin"] if isinstance(status, _SpokenText) else [text]
+        return [executable, "-v", "en-us", *output, *speech], None
     raise RuntimeError("Spoken status supports Windows and Linux.")
 
 
@@ -79,17 +85,19 @@ def _launch(status, path=None):
     return subprocess.Popen(
         command,
         env=env,
-        stdin=subprocess.DEVNULL,
+        stdin=subprocess.PIPE
+        if isinstance(status, _SpokenText) and sys.platform.startswith("linux")
+        else subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
     )
 
 
-def _wait(process):
+def _wait(process, data=None):
     with process:
         try:
-            _, error = process.communicate(timeout=15)
+            _, error = process.communicate(input=data, timeout=30 if data else 15)
         except subprocess.TimeoutExpired as exc:
             process.kill()
             process.communicate()
@@ -231,7 +239,10 @@ class SpeechOutput:
     def speak(self, status, *, consent=False, gain_db=0.0):
         if consent is not True:
             raise PermissionError("Enable spoken status before playing speech.")
-        if status not in STATUS_MESSAGES:
+        if isinstance(status, _SpokenText):
+            if not 1 <= len(status.text.strip()) <= 4096 or "\0" in status.text:
+                raise ValueError("Provide a spoken reply of up to 4096 characters.")
+        elif status not in STATUS_MESSAGES:
             raise ValueError("Unknown spoken status.")
         with self._lock:
             self._cancel()
@@ -251,7 +262,13 @@ class SpeechOutput:
                     if playback.cancelled.is_set():
                         return
                     process = playback.process = _launch(status, path)
-                _wait(process)
+                data = (
+                    status.text.encode("utf8")
+                    if isinstance(status, _SpokenText)
+                    and sys.platform.startswith("linux")
+                    else None
+                )
+                _wait(process, data)
                 if not playback.cancelled.is_set():
                     _play_pcm(path, playback)
         except Exception as exc:  # noqa: BLE001 - report native playback errors to the UI
@@ -301,6 +318,15 @@ class SpeechOutput:
             return (
                 time.perf_counter() if captured_at is None else captured_at
             ) <= end + 0.35
+
+    def pending(self):
+        with self._lock:
+            return self._playback is not None
+
+    def speak_text(self, text, *, consent=False, gain_db=0.0):
+        if not isinstance(text, str):
+            raise TypeError("Spoken replies must be text.")
+        self.speak(_SpokenText(text), consent=consent, gain_db=gain_db)
 
     def playing(self):
         with self._lock:

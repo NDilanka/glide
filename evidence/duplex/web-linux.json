@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "browser_version": "160.0.8195.19",
+  "checks": [
+    "four independently reviewed steps discover dynamically revealed controls",
+    "ambiguous visible labels refused",
+    "replaced target invalidates approval",
+    "Escape and manual application input cancel review",
+    "unchanged click result stops the sequence before the next field",
+    "credential fields, file selection, submission and links excluded",
+    "loopback document fetched once and copied offline",
+    "filled Port in the installed third-party Xpra connection form offline"
+  ]
+}

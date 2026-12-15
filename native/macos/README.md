@@ -37,3 +37,7 @@ python -m unittest discover -s native/macos -p test_protocol.py -v
 ```
 
 The tests exercise color and geometry normalization, wrong process/window/nonce, moved or rescaled geometry, permission loss, hidden windows, Stop, explicit resume, replay, expiry and image dimensions. Swift compilation and native Screen Recording behavior require a Mac and remain unverified.
+
+## Attended matched browser trial on a Mac
+
+Open [the offline browser task](../../eval/matched/task.html) in Chromium or Edge. The [protocol](../../eval/matched/README.md) covers a timed appearance, visible relocation and operator cancellation with outside-field, late and repeated input recorded. Use the same device, browser, cases and seeds for both products and retain each exported receipt. Run `python -B -m eval.matched --verify --output matched-macos.json` from the runtime root to exercise the offline fixture and screenshot-based Glide motion adapter. The attended procedure tests the product interfaces. macOS capture permission, Accessibility input, physical takeover, and any Skydive comparison still need an attended Mac with the appropriate access.

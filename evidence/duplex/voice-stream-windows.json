@@ -1,0 +1,18 @@
+{
+  "before": {
+    "receipt_ms": null,
+    "interrupted": false,
+    "noise_confirmed": false,
+    "receipt_frame_decode_ms": null,
+    "gaps": 0,
+    "filtered_frames": 79
+  },
+  "after": {
+    "receipt_ms": 2300,
+    "interrupted": true,
+    "noise_confirmed": true,
+    "receipt_frame_decode_ms": 91.2,
+    "gaps": 0,
+    "filtered_frames": 37
+  }
+}

@@ -1,6 +1,6 @@
 # Glide
 
-**Development branch · launch on hold.** The links to alpha.2 below describe the public build. The [development guide](LAUNCHER.md) covers four entry points. Read the [test results](evidence/alpha3/README.md) and [remaining qualification work](PARITY.md) before trying this checkout.
+**Development branch · launch on hold.** The links to alpha.2 below describe the public build. The [development guide](LAUNCHER.md) covers six entry points including Live conversation and Local web app. Read the [Windows and simulator results](evidence/duplex/README.md), [earlier tests](evidence/alpha3/README.md) and [remaining qualification work](PARITY.md) before trying this checkout. Use a physical Stop control. The latest attended development check interrupted playback on one of three spoken attempts.
 
 **Plan desktop actions in plain English, review them, and check the result.** Glide is an MIT-licensed, local-first computer-use runtime for Windows and Linux. This alpha runs on a CPU and needs no API key.
 
@@ -19,7 +19,7 @@ The published preview launcher offers two modes.
 - **Reviewed workflows** plans up to four operations. Review the proposed targets and contents, then approve a single run. [Planner settings](language/README.md) lets you switch between the installed model and a local streaming endpoint.
 - **Live lab** explores disposable apps and lets you review annotated screenshots before a one-use replay. Try [finding an offscreen dossier](live/SCROLL.md) or [reading a highlighted button with a local visual model](live/REVIEW_READER.md).
 
-[Local speech](voice/SETUP.md) is optional and off by default. **Keep Stop or Escape available.** Speech missed all three attempts in the latest attended Cancel test. The optional sensitive setting also interrupts on similar words.
+[Local speech](voice/SETUP.md) is optional and off by default. **Keep Stop or Escape available.** Speech missed all three attempts in the alpha.2 attended Cancel test. The optional sensitive setting also interrupts on similar words.
 
 [The SDK and MCP tool](sdk/README.md) return reviewable proposals. [Windows accessibility](native/README.md), [isolated X11 input](fixture/README.md), and [Wayland capture](native/platforms/README.md) are separate qualification tools. They do not give the panels unrestricted desktop access.
 

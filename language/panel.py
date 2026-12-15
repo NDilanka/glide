@@ -87,6 +87,7 @@ class Panel:
         self.floating = None
         self.preload = tk.BooleanVar(root, False)
         self.preload_button = None
+        self.takeover_button = None
         self.destination = tk.StringVar(root, value="Planner · Installed GGUF")
 
         root.title("Glide")
@@ -185,6 +186,15 @@ class Panel:
                         self.sensitive_stop.get()
                     ),
                 ).pack(side="left")
+                self.near_halt = tk.BooleanVar(root, value=False)
+                tk.Checkbutton(
+                    options,
+                    text="Pause on similar speech",
+                    variable=self.near_halt,
+                    bg=PAPER,
+                    fg=INK,
+                    command=lambda: self.voice.set_near_match_halt(self.near_halt.get()),
+                ).pack(side="left")
                 self.clap_stop = tk.BooleanVar(root, value=False)
                 tk.Checkbutton(
                     options,
@@ -200,6 +210,15 @@ class Panel:
         self.instruction_bar = options
         options.pack(fill="x", pady=(0, 7))
         self.caption(options, "Instruction", bold=True).pack(side="left")
+        if sys.platform == "win32":
+            self.takeover = tk.BooleanVar(root, False)
+            self.takeover_button = tk.Checkbutton(
+                options,
+                text="Stop run on Windows input",
+                variable=self.takeover,
+                bg=PAPER, fg=INK, borderwidth=0, highlightthickness=0,
+            )
+            self.takeover_button.pack(side="right")
         if getattr(args, "model", None) and not getattr(args, "cold_planner", False):
             self.preload_button = tk.Checkbutton(
                 options,
@@ -439,6 +458,8 @@ class Panel:
 
     def update_controls(self):
         idle = self.job is None and not self.closing
+        if self.takeover_button:
+            self.takeover_button.configure(state="normal" if idle else "disabled")
         if self.preload_button:
             self.preload_button.configure(
                 state="normal" if idle and not self.provider_args else "disabled"
@@ -495,6 +516,7 @@ class Panel:
             vocabulary="hybrid" if self.hybrid.get() else "catalog",
             spotter_model=getattr(self.args, "spotter_model", None),
             sensitive_stop=self.sensitive_stop.get(),
+            near_match_halt=self.near_halt.get(),
         )
         if self.clap_stop.get():
             replacement.set_clap_stop(True)
@@ -567,6 +589,8 @@ class Panel:
                         self.stop()
                         if getattr(event, "clap_stop", False):
                             self.status.set("Two claps detected. Stopping…")
+                        elif getattr(event, "near_match_halt", False):
+                            self.status.set("Similar speech detected. Stopping as a precaution…")
                         elif event.precautionary:
                             self.status.set("Uncertain voice match. Stopping…")
 
@@ -589,7 +613,13 @@ class Panel:
 
             gc.collect()
         self.revision = None
-        stop = threading.Event()
+        guarded = kind == "run" and self.takeover_button is not None and self.takeover.get()
+        if guarded:
+            from native.takeover import TakeoverStop
+
+            stop = TakeoverStop()
+        else:
+            stop = threading.Event()
         self.job = kind, stop
         if self.voice:
             self.voice.arm(stop)
@@ -600,9 +630,13 @@ class Panel:
 
         def work():
             try:
-                self.messages.put((operation(stop), None))
+                message = operation(stop), None
             except Exception as exc:  # noqa: BLE001 - report worker errors on the Tk thread
-                self.messages.put((None, str(exc).strip() or type(exc).__name__))
+                message = None, str(exc).strip() or type(exc).__name__
+            finally:
+                if guarded:
+                    stop.close()
+            self.messages.put(message)
 
         threading.Thread(target=work, name=f"glide-{kind}").start()
 
@@ -825,6 +859,10 @@ class Panel:
             self.show_plan(*result)
         else:
             self.show_results(*result, stopped)
+        if getattr(stop, "reason", None) == "input":
+            self.status.set("Windows input detected. Pending work stopped. Check results and plan again.")
+        elif getattr(stop, "reason", None) == "unavailable":
+            self.status.set("Could not check Windows input. Stopped. Check results before retrying.")
         if replacement:
             # Preserve the result of any already completed work for review.
             self.input.set(replacement)

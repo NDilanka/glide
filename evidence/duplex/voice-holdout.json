@@ -1,0 +1,15 @@
+{
+  "suite": "holdout",
+  "pcm_sha256": "78bf818cefe999b34188a5454e1ef33a799396472a862c4d4ee36217e4cee2a1",
+  "controls": 42,
+  "commands": 8,
+  "baseline": {
+    "hits": 1,
+    "false": 0
+  },
+  "current": {
+    "hits": 1,
+    "false": 0
+  },
+  "changed": []
+}

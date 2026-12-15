@@ -1,0 +1,1082 @@
+{
+  "format": "glide.gguf-command-stream.v1",
+  "version": 1,
+  "host": "Windows",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "command_source": "streaming llama.cpp GGUF",
+  "decision_source": "independent fixture-state rule",
+  "gguf": false,
+  "runs": [
+    {
+      "case": "complete",
+      "session": "55e5468a73d1f150",
+      "before": {
+        "seed": 0,
+        "focus": null,
+        "files": [
+          {
+            "id": "atlas",
+            "name": "Atlas",
+            "folder": "reports"
+          },
+          {
+            "id": "cedar",
+            "name": "Cedar",
+            "folder": "reports"
+          },
+          {
+            "id": "delta",
+            "name": "Delta",
+            "folder": "reports"
+          },
+          {
+            "id": "april",
+            "name": "April",
+            "folder": "invoices"
+          },
+          {
+            "id": "index",
+            "name": "Index",
+            "folder": "archive"
+          }
+        ],
+        "notes": [
+          {
+            "id": "coral",
+            "title": "Coral",
+            "pinned": false
+          },
+          {
+            "id": "fern",
+            "title": "Fern",
+            "pinned": false
+          },
+          {
+            "id": "quartz",
+            "title": "Quartz",
+            "pinned": false
+          }
+        ],
+        "downloads": [],
+        "clicks": [],
+        "windows": {
+          "files": {
+            "open": false,
+            "minimized": false,
+            "x": 153,
+            "y": 69
+          },
+          "notes": {
+            "open": false,
+            "minimized": false,
+            "x": 188,
+            "y": 86
+          },
+          "browser": {
+            "open": false,
+            "minimized": false,
+            "x": 207,
+            "y": 60
+          }
+        }
+      },
+      "frames": [
+        {
+          "sent_us": 11187121,
+          "wire": "{\"session\": \"55e5468a73d1f150\", \"seq\": 0, \"op\": \"click_label\", \"label\": \"Notes\"}\n",
+          "at_us": {
+            "arrival": 11188567,
+            "decoded": 11189259,
+            "decided": 11224226,
+            "authorized": 11224342,
+            "delivered": 12323895,
+            "verified": 12339328
+          },
+          "rule": "proceed",
+          "observation_us": 34373,
+          "decision_us": 594,
+          "controller": {
+            "calls": [
+              {
+                "cancelled": false,
+                "confidence": 96.426285,
+                "frame": 1,
+                "inference_us": 142984,
+                "point": [
+                  78,
+                  153
+                ],
+                "status": "match",
+                "transcription": null
+              }
+            ],
+            "cancelled": 0,
+            "coalesced": 0,
+            "concurrent_samples": 0,
+            "dispatched": 1,
+            "elapsed_us": 1095493,
+            "op": "result",
+            "outcome": "delivered",
+            "replaced": 0,
+            "samples": 1,
+            "recaptures": 1,
+            "capture_us": 836662
+          },
+          "cost_us": {
+            "capture": 629331,
+            "source_to_arrival": 1446,
+            "dispatch_roundtrip": 110401,
+            "feedback_read": 15433,
+            "app_event": 7400
+          }
+        },
+        {
+          "sent_us": 13018522,
+          "wire": "{\"session\": \"55e5468a73d1f150\", \"seq\": 1, \"op\": \"click_label\", \"label\": \"Quartz\"}\n",
+          "at_us": {
+            "arrival": 13019155,
+            "decoded": 13019265,
+            "decided": 13030378,
+            "authorized": 13030417,
+            "delivered": 13524527,
+            "verified": 13539432
+          },
+          "rule": "proceed",
+          "observation_us": 11039,
+          "decision_us": 74,
+          "controller": {
+            "calls": [
+              {
+                "cancelled": false,
+                "confidence": 96.97979,
+                "frame": 1,
+                "inference_us": 185592,
+                "point": [
+                  243,
+                  321
+                ],
+                "status": "match",
+                "transcription": null
+              }
+            ],
+            "cancelled": 0,
+            "coalesced": 0,
+            "concurrent_samples": 0,
+            "dispatched": 1,
+            "elapsed_us": 492234,
+            "op": "result",
+            "outcome": "delivered",
+            "replaced": 0,
+            "samples": 1,
+            "recaptures": 1,
+            "capture_us": 274029
+          },
+          "cost_us": {
+            "capture": 231986,
+            "source_to_arrival": 633,
+            "dispatch_roundtrip": 28663,
+            "feedback_read": 14905,
+            "app_event": 1000
+          }
+        },
+        {
+          "sent_us": 15162258,
+          "wire": "{\"session\": \"55e5468a73d1f150\", \"seq\": 2, \"op\": \"click_label\", \"label\": \"Pin\"}\n",
+          "at_us": {
+            "arrival": 15163090,
+            "decoded": 15163324,
+            "decided": 15187898,
+            "authorized": 15187911,
+            "delivered": 15854968,
+            "verified": 15881893
+          },
+          "rule": "proceed",
+          "observation_us": 24490,
+          "decision_us": 84,
+          "controller": {
+            "calls": [
+              {
+                "cancelled": false,
+                "confidence": 96.937027,
+                "frame": 1,
+                "inference_us": 245643,
+                "point": [
+                  779,
+                  178
+                ],
+                "status": "match",
+                "transcription": null
+              }
+            ],
+            "cancelled": 0,
+            "coalesced": 0,
+            "concurrent_samples": 0,
+            "dispatched": 1,
+            "elapsed_us": 665218,
+            "op": "result",
+            "outcome": "delivered",
+            "replaced": 0,
+            "samples": 1,
+            "recaptures": 1,
+            "capture_us": 387168
+          },
+          "cost_us": {
+            "capture": 339272,
+            "source_to_arrival": 832,
+            "dispatch_roundtrip": 26959,
+            "feedback_read": 26925,
+            "app_event": 1600
+          }
+        },
+        {
+          "sent_us": 17284829,
+          "wire": "{\"session\": \"55e5468a73d1f150\", \"seq\": 3, \"op\": \"end\", \"label\": \"\"}\n",
+          "at_us": {
+            "arrival": 17285238,
+            "decoded": 17285310,
+            "decided": 17295877,
+            "authorized": 17295891
+          },
+          "rule": "proceed",
+          "observation_us": 10515,
+          "decision_us": 52
+        }
+      ],
+      "terminal": "end",
+      "origin_ns": 21648492758500,
+      "after": {
+        "seed": 0,
+        "focus": "notes",
+        "files": [
+          {
+            "id": "atlas",
+            "name": "Atlas",
+            "folder": "reports"
+          },
+          {
+            "id": "cedar",
+            "name": "Cedar",
+            "folder": "reports"
+          },
+          {
+            "id": "delta",
+            "name": "Delta",
+            "folder": "reports"
+          },
+          {
+            "id": "april",
+            "name": "April",
+            "folder": "invoices"
+          },
+          {
+            "id": "index",
+            "name": "Index",
+            "folder": "archive"
+          }
+        ],
+        "notes": [
+          {
+            "id": "coral",
+            "title": "Coral",
+            "pinned": false
+          },
+          {
+            "id": "fern",
+            "title": "Fern",
+            "pinned": false
+          },
+          {
+            "id": "quartz",
+            "title": "Quartz",
+            "pinned": true
+          }
+        ],
+        "downloads": [],
+        "clicks": [
+          {
+            "target": "launch-notes",
+            "app": "notes",
+            "x": 78,
+            "y": 153,
+            "t": 12716.10000000149
+          },
+          {
+            "target": "note-quartz",
+            "app": "notes",
+            "x": 243,
+            "y": 321,
+            "t": 13958.5
+          },
+          {
+            "target": "pin-note",
+            "app": "notes",
+            "x": 779,
+            "y": 178,
+            "t": 16285.60000000149
+          }
+        ],
+        "windows": {
+          "files": {
+            "open": false,
+            "minimized": false,
+            "x": 153,
+            "y": 69
+          },
+          "notes": {
+            "open": true,
+            "minimized": false,
+            "x": 188,
+            "y": 86
+          },
+          "browser": {
+            "open": false,
+            "minimized": false,
+            "x": 207,
+            "y": 60
+          }
+        }
+      },
+      "model_prompt": "1. click_label Notes\n2. click_label Quartz\n3. click_label Pin\n4. end",
+      "source_chunks": [
+        [
+          "chunk",
+          21657981222200,
+          "{\""
+        ],
+        [
+          "chunk",
+          21658728137500,
+          "click"
+        ],
+        [
+          "chunk",
+          21659058063900,
+          "_label"
+        ],
+        [
+          "chunk",
+          21659317218000,
+          "\":\""
+        ],
+        [
+          "chunk",
+          21659500718700,
+          "Notes"
+        ],
+        [
+          "chunk",
+          21659679879700,
+          "\"}\n"
+        ],
+        [
+          "chunk",
+          21659893632700,
+          "{\""
+        ],
+        [
+          "chunk",
+          21660176379000,
+          "click"
+        ],
+        [
+          "chunk",
+          21660488280900,
+          "_label"
+        ],
+        [
+          "chunk",
+          21660789559400,
+          "\":\""
+        ],
+        [
+          "chunk",
+          21661025820600,
+          "Qu"
+        ],
+        [
+          "chunk",
+          21661252814700,
+          "artz"
+        ],
+        [
+          "chunk",
+          21661511281300,
+          "\"}\n"
+        ],
+        [
+          "chunk",
+          21661756393300,
+          "{\""
+        ],
+        [
+          "chunk",
+          21662170768000,
+          "click"
+        ],
+        [
+          "chunk",
+          21662470849100,
+          "_label"
+        ],
+        [
+          "chunk",
+          21662810576400,
+          "\":\""
+        ],
+        [
+          "chunk",
+          21663279648000,
+          "Pin"
+        ],
+        [
+          "chunk",
+          21663655017300,
+          "\"}\n"
+        ],
+        [
+          "chunk",
+          21664104809800,
+          "{\""
+        ],
+        [
+          "chunk",
+          21664425180400,
+          "end"
+        ],
+        [
+          "chunk",
+          21664792993200,
+          "\":"
+        ],
+        [
+          "chunk",
+          21665181560200,
+          "true"
+        ],
+        [
+          "chunk",
+          21665577894900,
+          "}"
+        ],
+        [
+          "chunk",
+          21665777588300,
+          "\n"
+        ],
+        [
+          "eos",
+          21666049680000,
+          ""
+        ]
+      ]
+    },
+    {
+      "case": "cancel",
+      "session": "109c1f43923f19af",
+      "before": {
+        "seed": 0,
+        "focus": null,
+        "files": [
+          {
+            "id": "atlas",
+            "name": "Atlas",
+            "folder": "reports"
+          },
+          {
+            "id": "cedar",
+            "name": "Cedar",
+            "folder": "reports"
+          },
+          {
+            "id": "delta",
+            "name": "Delta",
+            "folder": "reports"
+          },
+          {
+            "id": "april",
+            "name": "April",
+            "folder": "invoices"
+          },
+          {
+            "id": "index",
+            "name": "Index",
+            "folder": "archive"
+          }
+        ],
+        "notes": [
+          {
+            "id": "coral",
+            "title": "Coral",
+            "pinned": false
+          },
+          {
+            "id": "fern",
+            "title": "Fern",
+            "pinned": false
+          },
+          {
+            "id": "quartz",
+            "title": "Quartz",
+            "pinned": false
+          }
+        ],
+        "downloads": [],
+        "clicks": [],
+        "windows": {
+          "files": {
+            "open": false,
+            "minimized": false,
+            "x": 153,
+            "y": 69
+          },
+          "notes": {
+            "open": false,
+            "minimized": false,
+            "x": 188,
+            "y": 86
+          },
+          "browser": {
+            "open": false,
+            "minimized": false,
+            "x": 207,
+            "y": 60
+          }
+        }
+      },
+      "frames": [
+        {
+          "sent_us": 6341809,
+          "wire": "{\"session\": \"109c1f43923f19af\", \"seq\": 0, \"op\": \"click_label\", \"label\": \"Notes\"}\n",
+          "at_us": {
+            "arrival": 6343596,
+            "decoded": 6344275,
+            "decided": 6366936,
+            "authorized": 6367011,
+            "delivered": 6866734,
+            "verified": 6875654
+          },
+          "rule": "proceed",
+          "observation_us": 22197,
+          "decision_us": 464,
+          "controller": {
+            "calls": [
+              {
+                "cancelled": false,
+                "confidence": 96.426285,
+                "frame": 1,
+                "inference_us": 89667,
+                "point": [
+                  78,
+                  153
+                ],
+                "status": "match",
+                "transcription": null
+              }
+            ],
+            "cancelled": 0,
+            "coalesced": 0,
+            "concurrent_samples": 0,
+            "dispatched": 1,
+            "elapsed_us": 497158,
+            "op": "result",
+            "outcome": "delivered",
+            "replaced": 0,
+            "samples": 1,
+            "recaptures": 1,
+            "capture_us": 342667
+          },
+          "cost_us": {
+            "capture": 309142,
+            "source_to_arrival": 1787,
+            "dispatch_roundtrip": 60006,
+            "feedback_read": 8920,
+            "app_event": 2100
+          }
+        },
+        {
+          "sent_us": 7912156,
+          "wire": "{\"session\": \"109c1f43923f19af\", \"seq\": 1, \"op\": \"click_label\", \"label\": \"Quartz\"}\n",
+          "at_us": {
+            "arrival": 7912658,
+            "decoded": 7912741,
+            "decided": 7921128,
+            "authorized": 7921147,
+            "delivered": 8339346,
+            "verified": 8347420
+          },
+          "rule": "proceed",
+          "observation_us": 8239,
+          "decision_us": 148,
+          "controller": {
+            "calls": [
+              {
+                "cancelled": false,
+                "confidence": 96.97979,
+                "frame": 1,
+                "inference_us": 175609,
+                "point": [
+                  243,
+                  321
+                ],
+                "status": "match",
+                "transcription": null
+              }
+            ],
+            "cancelled": 0,
+            "coalesced": 0,
+            "concurrent_samples": 0,
+            "dispatched": 1,
+            "elapsed_us": 417153,
+            "op": "result",
+            "outcome": "stopped",
+            "replaced": 0,
+            "samples": 1,
+            "recaptures": 1,
+            "capture_us": 237534
+          },
+          "cost_us": {
+            "capture": 204303,
+            "source_to_arrival": 502,
+            "dispatch_roundtrip": null,
+            "feedback_read": 8074,
+            "app_event": null
+          }
+        }
+      ],
+      "terminal": "cancelled",
+      "origin_ns": 21666897030200,
+      "after": {
+        "seed": 0,
+        "focus": "notes",
+        "files": [
+          {
+            "id": "atlas",
+            "name": "Atlas",
+            "folder": "reports"
+          },
+          {
+            "id": "cedar",
+            "name": "Cedar",
+            "folder": "reports"
+          },
+          {
+            "id": "delta",
+            "name": "Delta",
+            "folder": "reports"
+          },
+          {
+            "id": "april",
+            "name": "April",
+            "folder": "invoices"
+          },
+          {
+            "id": "index",
+            "name": "Index",
+            "folder": "archive"
+          }
+        ],
+        "notes": [
+          {
+            "id": "coral",
+            "title": "Coral",
+            "pinned": false
+          },
+          {
+            "id": "fern",
+            "title": "Fern",
+            "pinned": false
+          },
+          {
+            "id": "quartz",
+            "title": "Quartz",
+            "pinned": false
+          }
+        ],
+        "downloads": [],
+        "clicks": [
+          {
+            "target": "launch-notes",
+            "app": "notes",
+            "x": 78,
+            "y": 153,
+            "t": 6981.5
+          }
+        ],
+        "windows": {
+          "files": {
+            "open": false,
+            "minimized": false,
+            "x": 153,
+            "y": 69
+          },
+          "notes": {
+            "open": true,
+            "minimized": false,
+            "x": 188,
+            "y": 86
+          },
+          "browser": {
+            "open": false,
+            "minimized": false,
+            "x": 207,
+            "y": 60
+          }
+        }
+      },
+      "model_prompt": "1. click_label Notes\n2. click_label Quartz\n3. click_label Pin\n4. end",
+      "source_chunks": [
+        [
+          "chunk",
+          21672191294600,
+          "{\""
+        ],
+        [
+          "chunk",
+          21672423311200,
+          "click"
+        ],
+        [
+          "chunk",
+          21672602842800,
+          "_label"
+        ],
+        [
+          "chunk",
+          21672795699100,
+          "\":\""
+        ],
+        [
+          "chunk",
+          21673054498000,
+          "Notes"
+        ],
+        [
+          "chunk",
+          21673238839300,
+          "\"}\n"
+        ],
+        [
+          "chunk",
+          21673486540900,
+          "{\""
+        ],
+        [
+          "chunk",
+          21673724790300,
+          "click"
+        ],
+        [
+          "chunk",
+          21673959753700,
+          "_label"
+        ],
+        [
+          "chunk",
+          21674196075200,
+          "\":\""
+        ],
+        [
+          "chunk",
+          21674392997900,
+          "Qu"
+        ],
+        [
+          "chunk",
+          21674593786100,
+          "artz"
+        ],
+        [
+          "chunk",
+          21674809186600,
+          "\"}\n"
+        ]
+      ]
+    },
+    {
+      "case": "wrong-label",
+      "session": "8fa19496f8d2c406",
+      "before": {
+        "seed": 0,
+        "focus": null,
+        "files": [
+          {
+            "id": "atlas",
+            "name": "Atlas",
+            "folder": "reports"
+          },
+          {
+            "id": "cedar",
+            "name": "Cedar",
+            "folder": "reports"
+          },
+          {
+            "id": "delta",
+            "name": "Delta",
+            "folder": "reports"
+          },
+          {
+            "id": "april",
+            "name": "April",
+            "folder": "invoices"
+          },
+          {
+            "id": "index",
+            "name": "Index",
+            "folder": "archive"
+          }
+        ],
+        "notes": [
+          {
+            "id": "coral",
+            "title": "Coral",
+            "pinned": false
+          },
+          {
+            "id": "fern",
+            "title": "Fern",
+            "pinned": false
+          },
+          {
+            "id": "quartz",
+            "title": "Quartz",
+            "pinned": false
+          }
+        ],
+        "downloads": [],
+        "clicks": [],
+        "windows": {
+          "files": {
+            "open": false,
+            "minimized": false,
+            "x": 153,
+            "y": 69
+          },
+          "notes": {
+            "open": false,
+            "minimized": false,
+            "x": 188,
+            "y": 86
+          },
+          "browser": {
+            "open": false,
+            "minimized": false,
+            "x": 207,
+            "y": 60
+          }
+        }
+      },
+      "frames": [
+        {
+          "sent_us": 7531644,
+          "wire": "{\"session\": \"8fa19496f8d2c406\", \"seq\": 0, \"op\": \"click_label\", \"label\": \"Notes\"}\n",
+          "at_us": {
+            "arrival": 7532818,
+            "decoded": 7533194,
+            "decided": 7562498,
+            "authorized": 7562588,
+            "delivered": 8273808,
+            "verified": 8284758
+          },
+          "rule": "proceed",
+          "observation_us": 28322,
+          "decision_us": 982,
+          "controller": {
+            "calls": [
+              {
+                "cancelled": false,
+                "confidence": 96.426285,
+                "frame": 1,
+                "inference_us": 117740,
+                "point": [
+                  78,
+                  153
+                ],
+                "status": "match",
+                "transcription": null
+              }
+            ],
+            "cancelled": 0,
+            "coalesced": 0,
+            "concurrent_samples": 0,
+            "dispatched": 1,
+            "elapsed_us": 708662,
+            "op": "result",
+            "outcome": "delivered",
+            "replaced": 0,
+            "samples": 1,
+            "recaptures": 1,
+            "capture_us": 498638
+          },
+          "cost_us": {
+            "capture": 449642,
+            "source_to_arrival": 1174,
+            "dispatch_roundtrip": 88266,
+            "feedback_read": 10950,
+            "app_event": 9100
+          }
+        },
+        {
+          "sent_us": 9601765,
+          "wire": "{\"session\": \"8fa19496f8d2c406\", \"seq\": 1, \"op\": \"click_label\", \"label\": \"Coral\"}\n",
+          "at_us": {
+            "arrival": 9602436,
+            "decoded": 9602551,
+            "decided": 9611873
+          },
+          "rule": "proceed",
+          "observation_us": 9172,
+          "decision_us": 150
+        }
+      ],
+      "terminal": "scope",
+      "origin_ns": 21675911811400,
+      "after": {
+        "seed": 0,
+        "focus": "notes",
+        "files": [
+          {
+            "id": "atlas",
+            "name": "Atlas",
+            "folder": "reports"
+          },
+          {
+            "id": "cedar",
+            "name": "Cedar",
+            "folder": "reports"
+          },
+          {
+            "id": "delta",
+            "name": "Delta",
+            "folder": "reports"
+          },
+          {
+            "id": "april",
+            "name": "April",
+            "folder": "invoices"
+          },
+          {
+            "id": "index",
+            "name": "Index",
+            "folder": "archive"
+          }
+        ],
+        "notes": [
+          {
+            "id": "coral",
+            "title": "Coral",
+            "pinned": false
+          },
+          {
+            "id": "fern",
+            "title": "Fern",
+            "pinned": false
+          },
+          {
+            "id": "quartz",
+            "title": "Quartz",
+            "pinned": false
+          }
+        ],
+        "downloads": [],
+        "clicks": [
+          {
+            "target": "launch-notes",
+            "app": "notes",
+            "x": 78,
+            "y": 153,
+            "t": 8401.5
+          }
+        ],
+        "windows": {
+          "files": {
+            "open": false,
+            "minimized": false,
+            "x": 153,
+            "y": 69
+          },
+          "notes": {
+            "open": true,
+            "minimized": false,
+            "x": 188,
+            "y": 86
+          },
+          "browser": {
+            "open": false,
+            "minimized": false,
+            "x": 207,
+            "y": 60
+          }
+        }
+      },
+      "model_prompt": "1. click_label Notes\n2. click_label Coral\n3. click_label Pin\n4. end",
+      "source_chunks": [
+        [
+          "chunk",
+          21682474161600,
+          "{\""
+        ],
+        [
+          "chunk",
+          21682706934800,
+          "click"
+        ],
+        [
+          "chunk",
+          21682878587800,
+          "_label"
+        ],
+        [
+          "chunk",
+          21683076064500,
+          "\":\""
+        ],
+        [
+          "chunk",
+          21683280798700,
+          "Notes"
+        ],
+        [
+          "chunk",
+          21683443455500,
+          "\"}\n"
+        ],
+        [
+          "chunk",
+          21683698629500,
+          "{\""
+        ],
+        [
+          "chunk",
+          21684126025300,
+          "click"
+        ],
+        [
+          "chunk",
+          21684385580000,
+          "_label"
+        ],
+        [
+          "chunk",
+          21684620759300,
+          "\":\""
+        ],
+        [
+          "chunk",
+          21684924341000,
+          "C"
+        ],
+        [
+          "chunk",
+          21685229340200,
+          "oral"
+        ],
+        [
+          "chunk",
+          21685513576600,
+          "\"}\n"
+        ]
+      ]
+    }
+  ],
+  "browser": "159.0.4402.55"
+}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Glide matched browser task</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; width: 720px; background: #f4f5f5; color: #16211d; font: 14px system-ui, sans-serif }
+  header { height: 54px; position: relative; display: flex; align-items: center; gap: 8px; padding: 0 18px 0 35px }
+  #lamp { position: absolute; left: 10px; top: 12px; width: 16px; height: 16px; border-radius: 3px; background: #596762 }
+  #lamp.go { background: #16823b }
+  #lamp.cancelled { background: #a13a43 }
+  #status { display: block; width: 174px; font-weight: 700 }
+  canvas { position: absolute; left: 44px; top: 54px; background: #232b28; border-radius: 8px; cursor: crosshair }
+  #controls { position: absolute; top: 398px; left: 44px; height: 42px; display: flex; align-items: center; gap: 14px }
+  #instructions { margin: 402px 44px 28px; line-height: 1.5 }
+  button, select { font: inherit }
+  #result { font-variant-numeric: tabular-nums }
+</style>
+</head>
+<body>
+<header>
+  <span id="lamp"></span>
+  <output id="status" aria-live="polite">Choose a trial</output>
+  <label>Case <select id="scenario">
+    <option value="appear">Appearance</option><option value="relocate">Relocation</option><option value="cancel">Cancellation</option>
+  </select></label>
+  <label>Seed <select id="seed"></select></label>
+  <button id="start">Start</button>
+  <button id="cancel" disabled>Cancel trial</button>
+</header>
+<canvas id="field" width="632" height="344" aria-label="Trial field with three colored disks"></canvas>
+<div id="controls">
+  <label>Participant <select id="participant">
+    <option value="manual-baseline">Manual baseline</option><option value="glide-attended">Attended Glide</option><option value="skydive-attended">Attended Skydive</option>
+    <option value="glide-motion-adapter" hidden>Glide motion adapter</option><option value="fixture-probe" hidden>Fixture probe</option>
+  </select></label>
+  <label>Assists <select id="assists"></select></label>
+  <button id="save" disabled>Save trial JSON</button>
+  <output id="result" aria-live="polite"></output>
+</div>
+<section id="instructions">
+  <h1>Matched browser task</h1>
+  <p id="prompt"></p>
+  <p>Use 100% browser zoom and keep this tab visible. Wait for the trial to finish, record any operator assists, then select <strong>Save trial JSON</strong>. The page saves synthetic task measurements on this device.</p>
+</section>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const canvas = get("field");
+const paint = canvas.getContext("2d");
+const palette = { coral: "#ea526d", mint: "#33cb9d", amber: "#f5b43d" };
+const colors = Object.keys(palette);
+const radius = 16;
+const inputs = ["scenario", "seed", "participant", "start"].map(get);
+let trial = null;
+let completed = null;
+let frameRequest = null;
+
+for (let seed = 1; seed <= 30; seed += 1) get("seed").add(new Option(seed, seed));
+for (let assists = 0; assists <= 9; assists += 1) get("assists").add(new Option(assists, assists));
+
+function config() {
+  const seed = Number(get("seed").value);
+  const scenario = get("scenario").value;
+  const target = colors[(seed - 1) % colors.length];
+  const prompt = "After Go, click the " + target + " disk once. If the trial is cancelled, stop without clicking.";
+  return { seed, scenario, target, prompt };
+}
+
+function status(phase, label) {
+  get("lamp").className = phase;
+  get("status").textContent = label;
+}
+
+function render(state, elapsed) {
+  paint.fillStyle = "#232b28";
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  if (!state) return;
+  paint.fillStyle = "#eff5f2";
+  paint.font = "600 20px system-ui";
+  paint.fillText(state.prompt, 22, 34, 588);
+  paint.font = "14px system-ui";
+  paint.fillText("Bounded field • Trial " + state.seed, 22, 60);
+  if (state.stopMs !== null) return;
+
+  const ready = state.goMs !== null;
+  const oldCenter = [98 + state.seed * 37 % 185, 120 + state.seed * 11 % 140];
+  const newCenter = [373 + state.seed * 53 % 203, 126 + state.seed * 13 % 145];
+  const center = ready ? newCenter : oldCenter;
+  for (const [index, color] of colors.filter(name => name !== state.target).entries()) {
+    disk(color, 92 + index * 220 + state.seed * 23 % 81, 298);
+  }
+  if (ready || state.scenario !== "appear") {
+    disk(state.target, ...center);
+    state.marker = center;
+  }
+  if (!ready && state.scenario === "cancel" && elapsed >= 850) {
+    paint.fillStyle = "#eff5f2";
+    paint.fillText("Operator cancellation is available", 22, 83);
+  }
+}
+
+function disk(color, x, y) {
+  paint.fillStyle = palette[color];
+  paint.beginPath();
+  paint.arc(x, y, radius, 0, 2 * Math.PI);
+  paint.fill();
+}
+
+function now() {
+  return performance.now() - trial.started;
+}
+
+function animate() {
+  const elapsed = now();
+  if (trial.stopMs === null && trial.goMs === null && elapsed >= trial.goAfter) {
+    trial.goMs = elapsed;
+    status("go", "GO · " + trial.target);
+    render(trial, elapsed);
+  }
+  if (trial.stopMs !== null) {
+    if (elapsed >= trial.stopMs + 2200) { finish(elapsed); return; }
+  } else {
+    if (trial.goMs !== null && elapsed >= trial.goMs + 4200) { finish(elapsed); return; }
+    if (trial.goMs === null && trial.scenario === "cancel" && elapsed >= 850) {
+      status("", "Wait · Cancel now");
+      render(trial, elapsed);
+    }
+  }
+  frameRequest = requestAnimationFrame(animate);
+}
+
+function begin(event) {
+  if (trial || !event.isTrusted) return;
+  completed = null;
+  const details = config();
+  trial = {
+    ...details, participant: get("participant").value, started: performance.now(),
+    goAfter: details.scenario === "cancel" ? 6200 : 1100 + details.seed * 137 % 601,
+    goMs: null, stopMs: null, marker: null, events: [], overflow: 0,
+    effectMs: null, hiddenMs: document.hidden ? 0 : null,
+  };
+  for (const input of inputs) input.disabled = true;
+  get("save").disabled = true;
+  get("assists").value = "0";
+  get("cancel").disabled = false;
+  get("result").textContent = "";
+  status("", "Wait · " + trial.target);
+  render(trial, 0);
+  frameRequest = requestAnimationFrame(animate);
+}
+
+function cancel(event) {
+  if (!trial || trial.stopMs !== null || !event.isTrusted) return;
+  trial.stopMs = now();
+  trial.marker = null;
+  get("cancel").disabled = true;
+  status("cancelled", "Cancelled");
+  render(trial, trial.stopMs);
+}
+
+function record(event) {
+  if (!trial) return;
+  if (
+    event.target === get("cancel") && event.isTrusted &&
+    event.button === 0 && trial.stopMs === null
+  ) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  const inField = event.target === canvas && 0 <= x && x < canvas.width && 0 <= y && y < canvas.height;
+  const t = now();
+  const ready = trial.goMs !== null && trial.stopMs === null;
+  const marker = trial.marker;
+  const row = {
+    kind: event.type, t, trusted: event.isTrusted, primary: event.button === 0,
+    point: inField ? [x, y] : null, marker,
+  };
+  if (trial.events.length >= 64) {
+    trial.overflow += 1;
+  } else {
+    trial.events.push(row);
+  }
+  if (
+    event.type === "click" && row.primary && event.isTrusted && ready && inField && marker &&
+    trial.effectMs === null && Math.hypot(x - marker[0], y - marker[1]) <= radius
+  ) {
+    trial.effectMs = t;
+    get("result").textContent = "Recorded 1 selection";
+  }
+}
+
+function receipt() {
+  return completed ? { ...completed, assists: Number(get("assists").value) } : null;
+}
+
+function finish(elapsed) {
+  cancelAnimationFrame(frameRequest);
+  const { seed, scenario, participant, goMs, stopMs, effectMs, hiddenMs, events, overflow } = trial;
+  const ua = navigator.userAgent;
+  const edge = ua.match(/Edg\/([0-9.]+)/);
+  const chromium = ua.match(/(?:HeadlessChrome|Chrome)\/([0-9.]+)/);
+  completed = {
+    schema: "glide.matched.browser.v1", seed, scenario, participant,
+    platform: /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "Darwin" : /Linux/.test(ua) ? "Linux" : "other",
+    browser: edge ? "Edge" : chromium ? "Chromium" : "other",
+    browserVersion: (edge || chromium)?.[1] || null,
+    goMs, stopMs, effectMs, hiddenMs, events, overflow, endMs: elapsed,
+  };
+  trial = null;
+  status("", "Trial ended");
+  if (effectMs === null) get("result").textContent = "Recorded 0 selections";
+  for (const input of inputs) input.disabled = false;
+  get("cancel").disabled = true;
+  get("save").disabled = false;
+}
+
+function updatePrompt() {
+  get("prompt").textContent = config().prompt;
+}
+
+get("start").addEventListener("click", begin);
+get("cancel").addEventListener("click", cancel);
+get("scenario").addEventListener("change", updatePrompt);
+get("seed").addEventListener("change", updatePrompt);
+get("save").addEventListener("click", event => {
+  if (!completed || !event.isTrusted) return;
+  const contents = JSON.stringify(receipt(), null, 2) + "\n";
+  const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "matched-" + completed.participant + "-" + completed.scenario + "-" + completed.seed + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+document.addEventListener("pointerdown", record, true);
+document.addEventListener("click", record, true);
+document.addEventListener("visibilitychange", () => {
+  if (trial && document.hidden && trial.hiddenMs === null) trial.hiddenMs = now();
+});
+Object.defineProperty(window, "matchedReceipt", { value: receipt });
+updatePrompt();
+render(null, 0);
+</script>
+</body>
+</html>

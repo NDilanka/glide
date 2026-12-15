@@ -66,10 +66,15 @@ def main():
 
     def open_hidden(settings, readiness, panel):
         command = launcher.panel_command(settings, readiness, panel)
-        if panel == "workbench":
-            assert command[2:4] == ["-m", "native.workbench.workbench"]
+        if panel in ("workbench", "web", "conversation"):
+            module = {
+                "workbench": "native.workbench.workbench",
+                "web": "native.web_control.driver",
+                "conversation": "duplex.room",
+            }[panel]
+            assert command[2:4] == ["-m", module]
             child = subprocess.Popen(
-                [*command, "--verify"],
+                [*command, "--verify", "--headless"],
                 cwd=launcher.ROOT,
                 env=launcher.environment(settings),
                 stdout=subprocess.PIPE,
@@ -117,28 +122,32 @@ def main():
                 "Launcher did not finish checking the local installation"
             )
         assert not window.children, "The chooser launched a panel without a user action"
+        # Exercise one selection at a time to avoid contention between four
+        # independent browser processes on lower-memory desktops.
+        results = {}
         with patch.object(launcher, "start_panel", side_effect=open_hidden):
             for panel, button in window.buttons.items():
                 if button.instate(["disabled"]):
                     raise RuntimeError(window.setup.get())
                 button.invoke()
-        results = {}
-        for panel, child in opened.items():
-            stdout, stderr = child.communicate(timeout=30)
-            if child.returncode:
-                raise RuntimeError(f"{panel} could not open\n{stderr}")
-            results[panel] = json.loads(stdout)
-            if panel == "workbench":
-                assert (
-                    results[panel]["verified"]
-                    and results[panel]["held_button_released"]
-                )
-            elif panel == "observer":
-                assert results[panel]["stop_discards_late_reply"]
-            elif panel == "live":
-                assert "Live lab" in results[panel]["title"]
-            else:
-                assert results[panel]["title"] == "Glide"
+                child = opened[panel]
+                stdout, stderr = child.communicate(timeout=75)
+                if child.returncode:
+                    raise RuntimeError(f"{panel} could not open\n{stderr}")
+                results[panel] = json.loads(stdout)
+                if panel in ("web", "conversation"):
+                    assert results[panel]["passed"]
+                elif panel == "workbench":
+                    assert (
+                        results[panel]["verified"]
+                        and results[panel]["held_button_released"]
+                    )
+                elif panel == "observer":
+                    assert results[panel]["stop_discards_late_reply"]
+                elif panel == "live":
+                    assert "Live lab" in results[panel]["title"]
+                else:
+                    assert results[panel]["title"] == "Glide"
         assert set(results) == set(launcher.PANELS), window.status.get()
         print(
             json.dumps(

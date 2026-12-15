@@ -1,0 +1,51 @@
+{
+  "trials": [
+    {
+      "trial": 1,
+      "outcome": "near_match",
+      "frames": 165,
+      "signal_frames": 21,
+      "gaps": 0,
+      "peak_dbfs": -31,
+      "duck_requested": true,
+      "interrupted": false,
+      "corroborated": false,
+      "precautionary": false,
+      "noise_confirmed": false,
+      "echo_available": true,
+      "filtered_frames": 10
+    },
+    {
+      "trial": 2,
+      "outcome": "accepted",
+      "frames": 79,
+      "signal_frames": 10,
+      "gaps": 0,
+      "peak_dbfs": -34,
+      "duck_requested": true,
+      "interrupted": true,
+      "corroborated": false,
+      "precautionary": false,
+      "noise_confirmed": false,
+      "echo_available": true,
+      "filtered_frames": 1,
+      "cue_to_receipt_ms": 2951
+    },
+    {
+      "trial": 3,
+      "outcome": "near_match",
+      "frames": 189,
+      "signal_frames": 25,
+      "gaps": 0,
+      "peak_dbfs": -30,
+      "duck_requested": true,
+      "interrupted": false,
+      "corroborated": false,
+      "precautionary": false,
+      "noise_confirmed": false,
+      "echo_available": true,
+      "filtered_frames": 13
+    }
+  ],
+  "complete": true
+}

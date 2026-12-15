@@ -1,0 +1,61 @@
+[
+  {
+    "suite": "challenge",
+    "pcm_sha256": "e9f70f65348df98a7673c2285540d15b006e2771bed14082029459e8ab436bee",
+    "controls": 10,
+    "commands": 7,
+    "baseline": {
+      "hits": 5,
+      "false": 1
+    },
+    "current": {
+      "hits": 6,
+      "false": 1
+    },
+    "changed": [
+      {
+        "case": "reflective-low-level",
+        "intended": true,
+        "before": "--[0.79]",
+        "after": "partial@2300[0.79]+N"
+      }
+    ]
+  },
+  {
+    "suite": "holdout",
+    "pcm_sha256": "8025876eaefefb26cdf76028a3234c625665384e240650e3dbcb57d9666d959e",
+    "controls": 22,
+    "commands": 4,
+    "baseline": {
+      "hits": 3,
+      "false": 2
+    },
+    "current": {
+      "hits": 3,
+      "false": 2
+    },
+    "changed": []
+  },
+  {
+    "suite": "cancel",
+    "pcm_sha256": "6635dcc745fdd4863e628f1e776997ecaccfeb2dc66bb6de1f2c0b13d7288b56",
+    "controls": 12,
+    "commands": 3,
+    "baseline": {
+      "hits": 2,
+      "false": 0
+    },
+    "current": {
+      "hits": 3,
+      "false": 0
+    },
+    "changed": [
+      {
+        "case": "SAPI/glide cancel/-36",
+        "intended": true,
+        "before": "--[0.79]",
+        "after": "partial@1800[0.79]+N"
+      }
+    ]
+  }
+]

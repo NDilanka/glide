@@ -84,3 +84,7 @@ The optional [second recognizer](SPOTTER.md) can confirm either phrase. Add `--s
 **Stop on uncertain matches** is a separate catalog-mode option, off by default. Select it in either panel or pass `--sensitive-stop` to the trial. It cancels pending work on a complete two-word decode even when its confidence fails the usual checks. It cannot authorize work. A similar phrase can cause a false interruption. In one noisy Linux test this raised Cancel detections from 7/12 to 11/12 with the verifier installed, and false Stops from 0/48 to 6/48. See the [paired results](../evidence/next/README.md). A completed action cannot be undone by stopping.
 
 Speech can miss an interruption. Keep a manual Stop control available.
+
+Catalog and hybrid sessions can recheck a borderline Stop or Cancel after suppressing noise in a short in-memory copy of the utterance. The resulting event only interrupts an armed job. See the [paired playback results and Windows checks](../evidence/duplex/voice-results.md) for the measured improvement, remaining misses and attended trial instructions.
+
+The separate [Pause on similar speech preference](PRECAUTION.md) can halt an armed job on a completed near-match utterance. In the two-voice synthetic holdout it recovered three additional interruptions and paused sixteen more controls.

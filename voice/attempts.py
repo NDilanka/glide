@@ -31,7 +31,7 @@ def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
         anchor="w"
     )
     instruction = tk.StringVar(
-        value=f"Enable the microphone and speaker for three local trials. Each trial starts when you click. Say “{command}” once when the green cue appears. Do not repeat it. Only levels, timing, counts and match categories are logged."
+        value=f"Enable the microphone and speaker for three local trials. Each trial starts when you click. Say “{command}” once when the spoken check starts or the cue says “Say”. Do not repeat it. Only levels, timing, counts and match categories are logged."
     )
     ttk.Label(panel, textvariable=instruction, wraplength=530, justify="left").pack(
         anchor="w", pady=14
@@ -73,8 +73,9 @@ def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
         stage = "ready"
         deadline = time.monotonic() + 55
         action.configure(text=f"Start trial {len(results) + 1}", state="normal")
+        action.focus_set()
         instruction.set(
-            f"Click Start when ready. Wait for green, say “{command}” just once, and pause. A missed attempt will time out automatically."
+            f"Select Start when ready. At the start of the spoken check or the “Say” cue, say “{command}” just once, and pause. A missed attempt will time out automatically."
         )
         cue.configure(text="Microphone on   ·   Ready", bg="#e4e9e6", fg="#244138")
 
@@ -119,6 +120,7 @@ def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
             "interrupted": interrupted,
             "corroborated": bool(event and event.corroborated),
             "precautionary": bool(event and event.precautionary),
+            "noise_confirmed": bool(getattr(event, "noise_confirmed", False)),
             "echo_available": session.echo_available,
             "filtered_frames": max(0, session.filtered_frames - before),
         }
@@ -179,6 +181,8 @@ def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
     action.pack(side="left")
     cancel = ttk.Button(controls, text="Cancel", command=root.destroy)
     cancel.pack(side="right")
+    action.focus_set()
+    root.bind("<Escape>", lambda _: root.destroy())
     root.after(35, tick)
     try:
         root.mainloop()

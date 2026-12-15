@@ -1,0 +1,627 @@
+[
+  {
+    "suite": "attended-prompt",
+    "pcm_sha256": "60f9ee7c3e52b021bdc77e27fa13fe6543f09fea057a0511793b5ffb46adad69",
+    "commands": 6,
+    "controls": 10,
+    "outcomes": {
+      "default": {
+        "detected": 2,
+        "false_pauses": 0
+      },
+      "near_match": {
+        "detected": 4,
+        "false_pauses": 4
+      },
+      "keyword_confirmed_near_match": {
+        "detected": 3,
+        "false_pauses": 1
+      },
+      "keyword_and_exact_action": {
+        "detected": 3,
+        "false_pauses": 0
+      }
+    },
+    "additional_candidates": [
+      {
+        "case": "stop/-32",
+        "intended": true,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "cancel/-32",
+        "intended": true,
+        "near_ms": 2600,
+        "keyword_ms": 2600,
+        "action_word_ms": 2600
+      },
+      {
+        "case": "near-flight/-32",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "near-stopped/-32",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "near-flight/-26",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "near-stopped/-26",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": 2600,
+        "action_word_ms": null
+      }
+    ]
+  },
+  {
+    "suite": "prompt-holdout",
+    "pcm_sha256": "2c51a69632b4f5cc5c392b44fa8f6c1f9694506d48fe7f09359a093fa6e785b0",
+    "commands": 4,
+    "controls": 18,
+    "outcomes": {
+      "default": {
+        "detected": 1,
+        "false_pauses": 0
+      },
+      "near_match": {
+        "detected": 1,
+        "false_pauses": 13
+      },
+      "keyword_confirmed_near_match": {
+        "detected": 1,
+        "false_pauses": 1
+      },
+      "keyword_and_exact_action": {
+        "detected": 1,
+        "false_pauses": 0
+      }
+    },
+    "additional_candidates": [
+      {
+        "case": "guide stop/-29",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "flight stop/-29",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "light cancel/-29",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "slide cancel/-29",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "glide stopped/-29",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "glide cancelled/-29",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": 2600,
+        "action_word_ms": null
+      },
+      {
+        "case": "we said glide stop/-29",
+        "intended": false,
+        "near_ms": 2800,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "guide stop/-34",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "flight stop/-34",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "light cancel/-34",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "slide cancel/-34",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "glide cancelled/-34",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "we said glide stop/-34",
+        "intended": false,
+        "near_ms": 2800,
+        "keyword_ms": null,
+        "action_word_ms": null
+      }
+    ]
+  },
+  {
+    "suite": "challenge",
+    "pcm_sha256": "e9f70f65348df98a7673c2285540d15b006e2771bed14082029459e8ab436bee",
+    "commands": 7,
+    "controls": 10,
+    "outcomes": {
+      "default": {
+        "detected": 6,
+        "false_pauses": 1
+      },
+      "near_match": {
+        "detected": 6,
+        "false_pauses": 3
+      },
+      "keyword_confirmed_near_match": {
+        "detected": 6,
+        "false_pauses": 2
+      },
+      "keyword_and_exact_action": {
+        "detected": 6,
+        "false_pauses": 1
+      }
+    },
+    "additional_candidates": [
+      {
+        "case": "desk-stopped",
+        "intended": false,
+        "near_ms": 2800,
+        "keyword_ms": 2800,
+        "action_word_ms": null
+      },
+      {
+        "case": "reflective-flight",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      }
+    ]
+  },
+  {
+    "suite": "rooms",
+    "pcm_sha256": "723b9603ffcc8d951fe77f8fa849ac3ba38917159efb177ba95d6c5c75fb65b9",
+    "commands": 9,
+    "controls": 12,
+    "outcomes": {
+      "default": {
+        "detected": 6,
+        "false_pauses": 0
+      },
+      "near_match": {
+        "detected": 7,
+        "false_pauses": 3
+      },
+      "keyword_confirmed_near_match": {
+        "detected": 7,
+        "false_pauses": 0
+      },
+      "keyword_and_exact_action": {
+        "detected": 6,
+        "false_pauses": 0
+      }
+    },
+    "additional_candidates": [
+      {
+        "case": "reflective-flight/0",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "reflective-flight/1",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "moving-path-quiet-voice/1",
+        "intended": true,
+        "near_ms": 2600,
+        "keyword_ms": 2600,
+        "action_word_ms": null
+      },
+      {
+        "case": "reflective-flight/2",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      }
+    ]
+  },
+  {
+    "suite": "cancel",
+    "pcm_sha256": "e63ecf03195678fffbacdf62b30e79767aee82907f3166988b1e2ba1f7cec459",
+    "commands": 12,
+    "controls": 48,
+    "outcomes": {
+      "default": {
+        "detected": 7,
+        "false_pauses": 0
+      },
+      "near_match": {
+        "detected": 8,
+        "false_pauses": 22
+      },
+      "keyword_confirmed_near_match": {
+        "detected": 8,
+        "false_pauses": 6
+      },
+      "keyword_and_exact_action": {
+        "detected": 8,
+        "false_pauses": 2
+      }
+    },
+    "additional_candidates": [
+      {
+        "case": "awb/glide cancel/-36",
+        "intended": true,
+        "near_ms": 2350,
+        "keyword_ms": 2350,
+        "action_word_ms": 2350
+      },
+      {
+        "case": "slt/light cancel/-20",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "slt/light cancel/-30",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "slt/light cancel/-36",
+        "intended": false,
+        "near_ms": 1600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "awb/light cancel/-20",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "awb/light cancel/-30",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "awb/light cancel/-36",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "rms/light cancel/-20",
+        "intended": false,
+        "near_ms": 2600,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "rms/light cancel/-30",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "rms/light cancel/-36",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "kal/light cancel/-20",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "kal/light cancel/-30",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "kal/light cancel/-36",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "slt/glide cancelled/-20",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "slt/glide cancelled/-30",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "awb/glide cancelled/-20",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": 2350,
+        "action_word_ms": null
+      },
+      {
+        "case": "awb/glide cancelled/-30",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": 2350,
+        "action_word_ms": null
+      },
+      {
+        "case": "awb/glide cancelled/-36",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": 2350,
+        "action_word_ms": 2350
+      },
+      {
+        "case": "rms/glide cancelled/-20",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": 2350,
+        "action_word_ms": null
+      },
+      {
+        "case": "rms/glide cancelled/-30",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": 2350,
+        "action_word_ms": null
+      },
+      {
+        "case": "awb/glide cancel now/-36",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": 2350,
+        "action_word_ms": 2350
+      },
+      {
+        "case": "rms/glide cancel now/-36",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "kal/do not say glide cancel/-36",
+        "intended": false,
+        "near_ms": 3050,
+        "keyword_ms": null,
+        "action_word_ms": null
+      }
+    ]
+  },
+  {
+    "suite": "holdout",
+    "pcm_sha256": "78bf818cefe999b34188a5454e1ef33a799396472a862c4d4ee36217e4cee2a1",
+    "commands": 8,
+    "controls": 42,
+    "outcomes": {
+      "default": {
+        "detected": 1,
+        "false_pauses": 0
+      },
+      "near_match": {
+        "detected": 4,
+        "false_pauses": 16
+      },
+      "keyword_confirmed_near_match": {
+        "detected": 2,
+        "false_pauses": 1
+      },
+      "keyword_and_exact_action": {
+        "detected": 2,
+        "false_pauses": 0
+      }
+    },
+    "additional_candidates": [
+      {
+        "case": "en-gb-x-rp/0/1",
+        "intended": true,
+        "near_ms": 1850,
+        "keyword_ms": 1850,
+        "action_word_ms": 1850
+      },
+      {
+        "case": "en-gb-x-rp/1/0",
+        "intended": true,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/2/1",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/3/0",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/3/1",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/5/0",
+        "intended": false,
+        "near_ms": 1850,
+        "keyword_ms": 1850,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/5/1",
+        "intended": false,
+        "near_ms": 1850,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/8/0",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/8/1",
+        "intended": false,
+        "near_ms": 2350,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/9/0",
+        "intended": false,
+        "near_ms": 1850,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-gb-x-rp/9/1",
+        "intended": false,
+        "near_ms": 1850,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/1/1",
+        "intended": true,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/3/1",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/4/1",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/5/1",
+        "intended": false,
+        "near_ms": 1850,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/6/0",
+        "intended": false,
+        "near_ms": 2800,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/8/0",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/8/1",
+        "intended": false,
+        "near_ms": 2100,
+        "keyword_ms": null,
+        "action_word_ms": null
+      },
+      {
+        "case": "en-us+f3/9/1",
+        "intended": false,
+        "near_ms": 1850,
+        "keyword_ms": null,
+        "action_word_ms": null
+      }
+    ]
+  }
+]

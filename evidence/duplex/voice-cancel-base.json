@@ -1,0 +1,22 @@
+{
+  "suite": "cancel",
+  "pcm_sha256": "e63ecf03195678fffbacdf62b30e79767aee82907f3166988b1e2ba1f7cec459",
+  "controls": 48,
+  "commands": 12,
+  "baseline": {
+    "hits": 6,
+    "false": 0
+  },
+  "current": {
+    "hits": 7,
+    "false": 0
+  },
+  "changed": [
+    {
+      "case": "rms/glide cancel/-30",
+      "intended": true,
+      "before": "--[0.72]",
+      "after": "partial@1850[0.75]+N"
+    }
+  ]
+}

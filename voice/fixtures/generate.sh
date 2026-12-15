@@ -8,6 +8,8 @@ speech() {
         -af 'adelay=150,apad=pad_dur=1.15' -ar 16000 -ac 1 -c:a pcm_s16le "$1.wav"
 }
 speech stop awb 'Glide stop'
+ffmpeg -nostdin -v error -y -f lavfi -i 'flite=voice=awb:text=Glide what is on the screen' \
+    -af 'adelay=900,apad=pad_dur=1.50' -ar 16000 -ac 1 -c:a pcm_s16le screen-question.wav
 speech stop-slt slt 'Glide stop'
 speech dictate slt 'Glide plan archive Atlas'
 speech dictate-document awb 'Glide plan create a document about the meeting'

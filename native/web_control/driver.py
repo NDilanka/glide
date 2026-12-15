@@ -1,0 +1,356 @@
+"""Run reviewed semantic actions inside a disposable, offline browser window."""
+
+import argparse
+import http.client
+import ipaddress
+import json
+import re
+import sys
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import Error as BrowserError
+from playwright.sync_api import sync_playwright
+
+HERE = Path(__file__).resolve().parent
+APP = "https://app.glide.invalid/"
+LIMIT = 4 * 1024 * 1024
+CSP = (
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+    "img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; sandbox allow-scripts"
+)
+QUOTE = r'"([^"\r\n]{1,240})"'
+
+
+def parse(request):
+    if len(request) > 2000:
+        raise ValueError("Instruction too long.")
+    # Split only outside quoted labels and values.
+    clauses = re.split(
+        r'(?i)(?:\s*,?\s+then\s+|\s*;\s*)(?=(?:[^"]*"[^"]*")*[^"]*$)',
+        request.strip().rstrip("."),
+    )
+    if len(clauses) > 8:
+        raise ValueError("Use up to eight steps.")
+    steps = []
+    for clause in clauses:
+        for kind, pattern in [
+            ("click", "click " + QUOTE + "(?: and see " + QUOTE + ")?"),
+            ("fill", "fill " + QUOTE + " with " + QUOTE),
+            ("select", "select " + QUOTE + " from " + QUOTE),
+        ]:
+            match = re.fullmatch(pattern, clause.strip(), re.IGNORECASE)
+            if match:
+                values = match.groups()
+                if kind == "select":
+                    values = values[::-1]
+                steps.append(
+                    {
+                        "kind": kind,
+                        "label": values[0],
+                        "value": values[1] if kind != "click" else "",
+                        "expect": values[1] if kind == "click" else None,
+                    }
+                )
+                break
+        else:
+            raise ValueError(
+                'Use click "Label", fill "Label" with "Text", or select "Option" from "Label".'
+            )
+    return steps
+
+
+def load_target(filename=None, url=None):
+    if filename:
+        path = Path(filename).expanduser().resolve(strict=True)
+        if (
+            path.suffix.lower() not in {".html", ".htm"}
+            or not path.is_file()
+            or path.stat().st_size > LIMIT
+        ):
+            raise ValueError("Select a regular HTML file under 4 MiB.")
+        with path.open("rb") as stream:
+            data = stream.read(LIMIT + 1)
+        name = path.name
+    else:
+        parts = urlsplit(url or "")
+        host = "127.0.0.1" if parts.hostname == "localhost" else parts.hostname
+        if (
+            parts.scheme != "http"
+            or not host
+            or not ipaddress.ip_address(host).is_loopback
+            or parts.username is not None
+            or parts.password is not None
+            or parts.query
+            or parts.fragment
+        ):
+            raise ValueError(
+                "Select an HTTP loopback page without credentials, query or fragment."
+            )
+        conn = http.client.HTTPConnection(host, parts.port or 80, timeout=4)
+        try:
+            conn.request("GET", parts.path or "/", headers={"Accept": "text/html"})
+            response = conn.getresponse()
+            if (
+                response.status != 200
+                or response.headers.get_content_type() != "text/html"
+            ):
+                raise ValueError("Selected URL must directly return an HTML page.")
+            data = response.read(LIMIT + 1)
+        finally:
+            conn.close()
+        name = url
+    if len(data) > LIMIT:
+        raise ValueError("Page exceeds 4 MiB.")
+    return data, name
+
+
+class Session:
+    def __init__(self, browser, data, name):
+        self.context = browser.new_context(
+            accept_downloads=False, service_workers="block", offline=True
+        )
+        self.page = self.context.new_page()
+        served = False
+
+        def route(req):
+            nonlocal served
+            if req.request.url == APP and req.request.method == "GET" and not served:
+                served = True
+                req.fulfill(
+                    body=data,
+                    status=200,
+                    headers={
+                        "Content-Type": "text/html; charset=utf-8",
+                        "Content-Security-Policy": CSP,
+                        "Referrer-Policy": "no-referrer",
+                    },
+                )
+            else:
+                req.abort()
+
+        self.context.route("**/*", route)
+        self.context.route_web_socket("**/*", lambda socket: socket.close())
+        self.context.on("page", lambda p: p.close() if p != self.page else None)
+        self.page.on("dialog", lambda dialog: dialog.dismiss())
+        self.page.on("filechooser", lambda chooser: chooser.set_files([]))
+        self.page.set_content((HERE / "shell.html").read_text(encoding="utf8"))
+        with self.page.expect_event(
+            "framenavigated", predicate=lambda frame: frame.url == APP, timeout=15000
+        ) as committed:
+            self.page.evaluate(
+                """([name,url])=>{
+                by('scope').textContent='Offline copy of '+name;
+                document.querySelector('iframe').src=url;
+            }""",
+                [name, APP],
+            )
+        app_frame = committed.value
+        app_frame.locator("body").wait_for(state="attached", timeout=15000)
+        self.top_cdp = self.context.new_cdp_session(self.page)
+        self.top_cdp.send("Emulation.setFocusEmulationEnabled", {"enabled": False})
+        self.cdp = self.top_cdp
+        tree = self.cdp.send("Page.getFrameTree")["frameTree"]
+        frames = [
+            f["frame"] for f in tree.get("childFrames", []) if f["frame"]["url"] == APP
+        ]
+        if not frames:
+            # A dedicated renderer owns the sandboxed frame on site-isolated builds.
+            self.cdp = self.context.new_cdp_session(app_frame)
+            root = self.cdp.send("Page.getFrameTree")["frameTree"]["frame"]
+            frames = [root] if root["url"] == APP else []
+        if len(frames) != 1:
+            raise ValueError("Selected app did not open in its isolated frame.")
+        self.world = self.cdp.send(
+            "Page.createIsolatedWorld",
+            {"frameId": frames[0]["id"], "worldName": "Glide semantic controls"},
+        )["executionContextId"]
+        self.eval_app((HERE / "control.js").read_text(encoding="utf8"))
+        self.steps = []
+        self.page.bring_to_front()
+        self.refresh()
+
+    def eval_app(self, expr):
+        result = self.cdp.send(
+            "Runtime.evaluate",
+            {"expression": expr, "contextId": self.world, "returnByValue": True},
+        )
+        if "exceptionDetails" in result:
+            message = (
+                result["exceptionDetails"]
+                .get("exception", {})
+                .get("description", "App refused this action.")
+            )
+            raise ValueError(message.split("\n")[0].removeprefix("Error: "))
+        return result["result"].get("value")
+
+    def app(self, op, step=None, before=None):
+        return self.eval_app(
+            "glide("
+            + json.dumps({"op": op, "step": step, "before": before}, ensure_ascii=True)
+            + ")"
+        )
+
+    def refresh(self):
+        rows = self.app("snapshot")["rows"]
+        labels = " · ".join(
+            r["kind"]
+            + " “"
+            + r["label"]
+            + "”"
+            + (" (" + ", ".join(r["options"]) + ")" if r["options"] else "")
+            for r in rows
+        )
+        self.page.evaluate(
+            "s=>by('available').textContent='Visible controls: '+(s||'none')", labels
+        )
+
+    def guard(self):
+        if not self.page.evaluate(
+            "g=>generation===g && armed && document.hasFocus() && !document.hidden",
+            self.generation,
+        ):
+            raise ValueError("Review expired or window lost focus.")
+
+    def prepare(self, steps, generation):
+        self.steps = steps
+        step = steps[0]
+        self.app("arm")
+        self.before = self.app("resolve", step)
+        self.generation = self.page.evaluate(
+            """([kind,label,value,expect,count,expectedGeneration])=>{
+            if(generation!==expectedGeneration)throw Error('Review cancelled.');
+            if(!document.hasFocus()||document.hidden)throw Error('Focus this window first.');
+            armed=true; by('run').disabled=false;
+            by('review').textContent='Review '+kind+' “'+label+'”'+(value?' with “'+value+'”':'')+(expect?' and see “'+expect+'”':'')+'. '+count+' step(s) remaining.';
+            const reviewGeneration=generation;
+            setTimeout(()=>{if(armed && generation===reviewGeneration)cancel('Review expired. Review again.')},45000);
+            return generation;}""",
+            [
+                step["kind"],
+                step["label"],
+                step["value"],
+                step["expect"],
+                len(steps),
+                generation,
+            ],
+        )
+
+    def execute(self):
+        self.guard()
+        step = self.steps[0]
+        self.app("act", step, self.before)
+        until = time.monotonic() + 1.25
+        while True:
+            self.guard()
+            after = self.app("snapshot")
+            if step["kind"] == "click":
+                ok = (
+                    self.app("seen", step)
+                    if step["expect"]
+                    else after["rows"] != self.before["rows"]
+                )
+            else:
+                ok = self.app("check", step)
+            if ok:
+                break
+            if time.monotonic() >= until:
+                raise ValueError(
+                    "No observable result. Step may have run. Sequence stopped."
+                )
+            self.page.wait_for_timeout(40)
+        self.guard()
+        next_generation = self.page.evaluate("cancel('Verified step.');generation")
+        self.refresh()
+        if len(self.steps) > 1:
+            self.prepare(self.steps[1:], next_generation)
+        else:
+            self.steps = []
+            self.page.evaluate(
+                "by('review').textContent='Completed. Each step had an observed result.'"
+            )
+
+    def tick(self):
+        action, generation = self.page.evaluate(
+            "()=>{const t=task; task='';return [t,generation]}"
+        )
+        try:
+            if action == "prepare":
+                self.prepare(
+                    parse(self.page.locator("#request").input_value()), generation
+                )
+            if action == "run":
+                self.execute()
+        except (ValueError, BrowserError) as error:
+            self.steps = []
+            self.page.evaluate("s=>cancel(s)", str(error).split("\n")[0])
+
+
+def launch(playwright, args):
+    options = {
+        "headless": args.headless,
+        "args": [
+            "--disable-background-networking",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--proxy-server=http://127.0.0.1:9",
+            "--proxy-bypass-list=<-loopback>",
+        ],
+    }
+    if args.edge:
+        options["channel"] = "msedge"
+    return playwright.chromium.launch(**options)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--file")
+    group.add_argument("--url")
+    parser.add_argument("--headless", action="store_true")
+    parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--edge", action="store_true")
+    args = parser.parse_args()
+    if not args.verify:
+        if args.headless:
+            parser.error("Use a visible window to review steps.")
+        if not args.file and not args.url:
+            from tkinter import Tk, filedialog
+
+            picker = Tk()
+            picker.withdraw()
+            try:
+                args.file = filedialog.askopenfilename(
+                    parent=picker,
+                    title="Choose a standalone offline HTML app",
+                    filetypes=[("HTML files", "*.html *.htm")],
+                )
+            finally:
+                picker.destroy()
+            if not args.file:
+                return
+        data, name = load_target(args.file, args.url)
+    with sync_playwright() as pw:
+        browser = launch(pw, args)
+        try:
+            if args.verify:
+                if __package__:
+                    from .verify import verify
+                else:
+                    from verify import verify
+                print(json.dumps(verify(browser, headed=not args.headless), indent=2))
+            else:
+                session = Session(browser, data, name)
+                while not session.page.is_closed():
+                    session.tick()
+                    session.page.wait_for_timeout(60)
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, BrowserError) as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)

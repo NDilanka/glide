@@ -162,6 +162,8 @@ class _MeasuredSession(VoiceSession):
             raise AssertionError("Replay dispatched an unexpected event.")
         at, phase = self._phase
         label = f"{phase}@{at}[{confidence}]" + ("+K" if event.corroborated else "")
+        if event.noise_confirmed:
+            label += "+N"
         if event.precautionary:
             label += "+P"
         return phase != "eof", phase == "eof", label

@@ -1,0 +1,24 @@
+{
+  "platform": "Windows",
+  "source": "synthetic activity timestamps",
+  "native_reader_available": true,
+  "interrupted": {
+    "clicks": [
+      "launch-notes",
+      "note-coral"
+    ],
+    "final_outcome": "stopped",
+    "subsequent_actions": 0
+  },
+  "stale_denied": true,
+  "fresh_review": {
+    "clicks": [
+      "launch-notes",
+      "note-coral",
+      "pin-note"
+    ],
+    "final_outcome": "delivered",
+    "subsequent_actions": 0
+  },
+  "verified": true
+}

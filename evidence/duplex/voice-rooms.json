@@ -1,0 +1,15 @@
+{
+  "suite": "rooms",
+  "pcm_sha256": "723b9603ffcc8d951fe77f8fa849ac3ba38917159efb177ba95d6c5c75fb65b9",
+  "controls": 12,
+  "commands": 9,
+  "baseline": {
+    "hits": 6,
+    "false": 0
+  },
+  "current": {
+    "hits": 6,
+    "false": 0
+  },
+  "changed": []
+}

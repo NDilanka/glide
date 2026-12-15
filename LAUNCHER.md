@@ -1,13 +1,18 @@
 # Glide preview launcher
 
-This development checkout includes four tools. The public alpha.2 has the first two.
+This development checkout includes six tools. The public alpha.2 has the first two.
 
 - **Reviewed workflows** prepares [Office and simulated desktop plans](language/README.md). Review the targets and contents before running them.
 - **Live lab** explores a disposable app. [Mark up the screenshots](live/ANNOTATIONS.md) and review each step before approving a single replay.
 - **Find on screen** uses [local text recognition](observer/README.md) in a window or tab you explicitly share. It can highlight a phrase but cannot click it.
 - **Document workbench** runs reviewed [typing, scrolling and dragging](native/workbench/README.md) inside its disposable browser editor. Try `Set text to "Agenda", then move Done before Draft, then scroll down 100 pixels.`
 
+- **Local web app** loads a [trusted standalone HTML file](native/web_control/README.md) in an offline copy. Review each click, field entry or menu choice against the latest view. The original stays untouched.
+- **Live conversation** lets you [ask about one shared window or tab](duplex/SESSION.md). Ask a question by typing, or turn on the microphone and try “Glide, what is on the screen?” Opt in separately to hear replies. Changing pixels retire a reply. Escape ends the session.
+
 On Windows, **Float controls** in Reviewed workflows and the main Live lab controls offer [Ctrl+Alt+Shift+F10](native/STOP_KEY.md). Opt in on one panel at a time. Closing those controls releases the shortcut. Stop cancels pending work for that panel. Already completed edits can remain.
+
+In Windows Reviewed workflows, **Stop run on Windows input** watches for a change in the session's last input timestamp after approval. A change or read failure stops pending work until you review a new plan. The reader collects no keys or coordinates. Activity sharing the initial timestamp can be missed and synthetic activity can also cause a stop. See the [attended test results](evidence/duplex/README.md).
 
 The window checks the pinned local planner model, planner Python, English OCR data and desktop Python packages. Reviewed workflows also require the browser controller under `target/release/examples/`. The launcher uses the existing Office and browser setup. It downloads and installs nothing.
 
@@ -43,4 +48,4 @@ If the [keyword verifier](voice/SPOTTER.md) is installed, put its extracted dire
 
 ## Invisible startup check
 
-Replace `glide_launcher.py` with `eval/check_launcher.py` in either platform's command. On a headless Linux machine, prefix the command with `xvfb-run -a`. The check exercises all four choices. It withdraws the Tk windows, checks that audio stays off and runs the browser checks with generated frames and a disposable document.
+Replace `glide_launcher.py` with `eval/check_launcher.py` in either platform's command. On a headless Linux machine, prefix the command with `xvfb-run -a`. The check exercises all six choices. It withdraws the Tk windows, checks that audio stays off and runs offline browser checks with generated frames and disposable documents.

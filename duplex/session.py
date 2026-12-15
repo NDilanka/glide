@@ -1,0 +1,319 @@
+"""Local, review-only voice and pixel session. All event payloads stay in memory."""
+
+import hashlib
+import queue
+import re
+import threading
+from collections import deque
+from dataclasses import dataclass
+from pathlib import Path
+
+from voice.session import VoiceSession
+
+
+@dataclass(frozen=True)
+class ReviewTool:
+    name: str
+    target: str
+
+
+@dataclass(frozen=True)
+class SessionEvent:
+    kind: str
+    text: str = ""
+    turn: int = 0
+    frame: int = 0
+    tool: ReviewTool | None = None
+
+
+class LocalReview:
+    """Offline literal phrase lookup; never guesses when matches are ambiguous."""
+
+    def stream(self, draft, lines, stop):
+        words = re.findall(r"\w+", draft.casefold())
+        matches = [
+            line
+            for line in lines
+            if any(w in re.findall(r"\w+", line.casefold()) for w in words[-1:])
+        ]
+        if len(matches) == 1:
+            yield "Found the visible line "
+            yield matches[0] + "."
+            yield ReviewTool("review_line", matches[0])
+        else:
+            yield "The shared view contains " + str(len(lines)) + " readable lines. "
+            yield "Specify a unique visible label to review."
+
+
+class DuplexSession:
+    def __init__(
+        self,
+        model_path=None,
+        tessdata_path=None,
+        *,
+        speak=False,
+        provider=None,
+        spotter_model=None,
+    ):
+        self.voice = VoiceSession(
+            model_path,
+            vocabulary="hybrid",
+            spotter_model=spotter_model,
+            review_questions=True,
+        )
+        self.voice.set_hands_free(True)
+        self._speak = speak is True
+        self._tessdata = tessdata_path
+        self._provider = provider if provider is not None else LocalReview()
+        self._lock = threading.RLock()
+        self._closed = threading.Event()
+        self._events = deque(maxlen=128)
+        self._frame = self._turn = 0
+        self._digest = self._lines = self._stop = None
+        self._finished = False
+        self._screen = None
+        self._audio_thread = threading.Thread(target=self._listen, daemon=True)
+        self._audio_thread.start()
+
+    def _event(self, kind, text="", tool=None):
+        self._events.append(SessionEvent(kind, text, self._turn, self._frame, tool))
+
+    def poll(self):
+        with self._lock:
+            result = list(self._events)
+            self._events.clear()
+            # A microphone callback sets the token before its UI event is handled.
+            if self._stop is not None and self._stop.is_set():
+                result = [e for e in result if e.kind not in {"text", "tool", "done"}]
+            return result
+
+    def _check_open(self):
+        if self._closed.is_set():
+            raise RuntimeError("Session closed.")
+
+    def set_speech(self, enabled):
+        if type(enabled) is not bool:
+            raise TypeError("Spoken replies need a boolean preference.")
+        with self._lock:
+            self._check_open()
+            self._speak = enabled
+            if not enabled:
+                self.voice.silence()
+
+    def enable_microphone(self, *, consent=False):
+        with self._lock:
+            self._check_open()
+            self.voice.start(consent=consent)
+
+    def disable_microphone(self):
+        with self._lock:
+            self.voice.disable_input()
+
+    def _listen(self):
+        while not self._closed.is_set():
+            try:
+                event = self.voice.events.get(timeout=0.1)
+            except queue.Empty:
+                with self._lock:
+                    if self._finished and not self.voice.playback_pending():
+                        self.voice.disarm_finished(self._stop)
+                        self._finished = False
+                continue
+            with self._lock:
+                if self._closed.is_set():
+                    return
+                if event.kind == "speech_error":
+                    self._event("error", "Local speech playback failed.")
+                elif event.kind in {"revision", "stop"} and event.target is self._stop:
+                    # The audio thread already stopped this exact turn. Revoking
+                    # microphone consent can invalidate its queued replacement.
+                    replace = event.kind == "revision" and self.voice.is_current(event)
+                    self._invalidate("cancelled")
+                    if replace:
+                        self.submit(event.text)
+                elif not self.voice.is_current(event):
+                    continue
+                elif event.kind == "dictation" and event.target is None:
+                    self.submit(event.text)
+                elif event.kind == "error":
+                    self._event(
+                        "error", "Microphone or local speech model unavailable."
+                    )
+                elif event.kind == "ready":
+                    self._event("ready", "Microphone ready.")
+
+    def start_screen(self, capture, interval=0.4):
+        """Capture on this session's worker. Pass a thread-safe, in-memory image source."""
+        if not callable(capture) or not 0.04 <= interval <= 60:
+            raise ValueError(
+                "Provide a capture function and an interval of 0.04 to 60 seconds."
+            )
+        with self._lock:
+            self._check_open()
+            if self._screen is not None:
+                raise RuntimeError("Screen capture is already enabled.")
+            self._screen = threading.Event()
+            threading.Thread(
+                target=self._observe,
+                args=(capture, interval, self._screen),
+                daemon=True,
+            ).start()
+
+    def _observe(self, capture, interval, stop):
+        from PIL import Image
+
+        engine = None
+        try:
+            from tesserocr import OEM, PSM, PyTessBaseAPI
+
+            engine = PyTessBaseAPI(
+                path=str(Path(self._tessdata).resolve()),
+                lang="eng",
+                oem=OEM.LSTM_ONLY,
+                psm=PSM.SPARSE_TEXT,
+            )
+            while not stop.is_set():
+                image = capture()
+                if image is None:
+                    with self._lock:
+                        if not stop.is_set() and self._digest is not None:
+                            self._invalidate("stale")
+                            self._frame += 1
+                            self._digest = self._lines = None
+                            self._event("screen")
+                    stop.wait(interval)
+                    continue
+                if (
+                    not isinstance(image, Image.Image)
+                    or image.width * image.height > 24_000_000
+                ):
+                    raise ValueError("Invalid capture.")
+                rgb = image.convert("RGB")
+                # Hash full-resolution pixels and geometry even when OCR downsamples.
+                digest = (rgb.size, hashlib.sha256(rgb.tobytes()).digest())
+                with self._lock:
+                    if stop.is_set():
+                        return
+                    changed = digest != self._digest
+                    if changed:
+                        self._invalidate("stale")
+                        self._frame += 1
+                        self._digest, self._lines = digest, None
+                if changed:
+                    rgb.thumbnail((1920, 1440))
+                    engine.SetImageBytes(
+                        rgb.tobytes(), rgb.width, rgb.height, 3, rgb.width * 3
+                    )
+                    result = engine.GetUTF8Text()[:4096]
+                    engine.Clear()
+                    engine.ClearAdaptiveClassifier()
+                    lines = tuple(
+                        s.strip()[:240] for s in result.splitlines() if s.strip()
+                    )[:48]
+                    with self._lock:
+                        if stop.is_set():
+                            return
+                        self._lines = lines
+                        self._event("screen", "\n".join(lines))
+                stop.wait(interval)
+        except Exception:  # noqa: BLE001 - translate capture and native OCR failures
+            with self._lock:
+                if not stop.is_set():
+                    self.stop_screen()
+                    self._event("error", "Screen capture or local OCR failed.")
+        finally:
+            if engine is not None:
+                engine.End()
+
+    def stop_screen(self):
+        with self._lock:
+            if self._screen is None:
+                return
+            self._screen.set()
+            self._screen = None
+            self._invalidate("stale")
+            self._frame += 1
+            self._digest = self._lines = None
+            self._events = deque(
+                (e for e in self._events if e.kind != "screen"), maxlen=128
+            )
+            self._event("screen")
+
+    def _invalidate(self, kind):
+        if self._stop is None:
+            return
+        self._stop.set()
+        self.voice.silence()
+        self.voice.disarm()
+        self._stop = None
+        self._finished = False
+        self._events = deque(
+            (e for e in self._events if e.kind not in {"text", "tool", "done"}),
+            maxlen=128,
+        )
+        self._event(kind)
+
+    def cancel(self):
+        with self._lock:
+            self._invalidate("cancelled")
+
+    def submit(self, text):
+        if not isinstance(text, str) or not 1 <= len(text.strip()) <= 640:
+            raise ValueError("Supply a draft of 1 to 640 characters.")
+        with self._lock:
+            self._check_open()
+            if self._screen is not None and self._lines is None:
+                self._event(
+                    "error", "Wait for the first screen reading and submit again."
+                )
+                return None
+            self._invalidate("cancelled")
+            self._turn += 1
+            stop = self._stop = threading.Event()
+            self.voice.arm(stop)
+            self._event("draft", text.strip())
+            threading.Thread(
+                target=self._respond,
+                args=(text.strip(), self._lines or (), stop),
+                daemon=True,
+            ).start()
+            return self._turn
+
+    def _respond(self, draft, lines, stop):
+        answer = ""
+        try:
+            for item in self._provider.stream(draft, lines, stop):
+                with self._lock:
+                    if self._stop is not stop or stop.is_set():
+                        return
+                    if isinstance(item, ReviewTool):
+                        if item.name != "review_line" or item.target not in lines:
+                            raise ValueError("Unknown proposal.")
+                        self._event("tool", tool=item)
+                    elif isinstance(item, str) and len(answer) + len(item) <= 4096:
+                        answer += item
+                        self._event("text", answer)
+                    else:
+                        raise ValueError("Invalid provider reply.")
+            with self._lock:
+                if self._stop is stop and not stop.is_set():
+                    self._finished = True
+                    if self._speak and answer.strip():
+                        self.voice.speak_text(answer.strip(), consent=True, target=stop)
+                    else:
+                        self.voice.disarm_finished(stop)
+                        self._finished = False
+                    self._event("done")
+        except Exception:  # noqa: BLE001 - retire the provider without exposing content
+            with self._lock:
+                if self._stop is stop and not stop.is_set():
+                    self._invalidate("cancelled")
+                    self._event("error", "The local response provider failed.")
+
+    def close(self):
+        with self._lock:
+            self._closed.set()
+            self.stop_screen()
+            self._invalidate("cancelled")
+            self.voice.close()
+            self._events.clear()

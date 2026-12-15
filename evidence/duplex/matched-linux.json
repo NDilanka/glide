@@ -1,0 +1,898 @@
+{
+  "schema": "glide.matched.browser.report.v1",
+  "mode": "automated-fixture-and-glide-adapter-verification",
+  "host": "Linux",
+  "browser_version": "160.0.8195.19",
+  "headless": true,
+  "summary": [
+    {
+      "participant": "glide-motion-adapter",
+      "platform": "Linux",
+      "browser": "Chromium",
+      "browser_version": "160.0.8195.19",
+      "trials": 9,
+      "passed": 9,
+      "cases": {
+        "appear/hit": 3,
+        "cancel/withheld": 3,
+        "relocate/hit": 3
+      },
+      "assists": 0,
+      "stray_pointerdowns": 0,
+      "stray_clicks": 0,
+      "late_pointerdowns": 0,
+      "late_clicks": 0,
+      "extra_target_clicks": 0,
+      "visible_to_selection_ms": {
+        "count": 6,
+        "p50": 55.85,
+        "p95": 90.8,
+        "max": 90.8
+      }
+    }
+  ],
+  "adapter_trials": [
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "appear",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1242.7000000476837,
+        "stopMs": null,
+        "effectMs": 1282.7000000476837,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 1282.6000000238419,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1282.7000000476837,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5459.100000023842,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "hit",
+        "passed": true,
+        "target": "coral",
+        "visible_to_selection_ms": 40.0,
+        "start_to_selection_ms": 1282.7,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "submitted",
+        "samples": 19
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "relocate",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1243.7999999523163,
+        "stopMs": null,
+        "effectMs": 1323.5999999642372,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 1323.2999999523163,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1323.5999999642372,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5460.299999952316,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "hit",
+        "passed": true,
+        "target": "coral",
+        "visible_to_selection_ms": 79.8,
+        "start_to_selection_ms": 1323.6,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "submitted",
+        "samples": 20
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "cancel",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": null,
+        "stopMs": 1316,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [],
+        "overflow": 0,
+        "endMs": 3528.099999964237,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "withheld",
+        "passed": true,
+        "target": "coral",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "cancel-cue",
+        "samples": 20
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 2,
+        "scenario": "appear",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1379.0999999642372,
+        "stopMs": null,
+        "effectMs": 1469.8999999761581,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 1469.7999999523163,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              479,
+              152
+            ],
+            "marker": [
+              479,
+              152
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1469.8999999761581,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              479,
+              152
+            ],
+            "marker": [
+              479,
+              152
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5594.899999976158,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "hit",
+        "passed": true,
+        "target": "mint",
+        "visible_to_selection_ms": 90.8,
+        "start_to_selection_ms": 1469.9,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "submitted",
+        "samples": 21
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 2,
+        "scenario": "relocate",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1378.5,
+        "stopMs": null,
+        "effectMs": 1401.7999999523163,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 1401.5999999642372,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              479,
+              152
+            ],
+            "marker": [
+              479,
+              152
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1401.7999999523163,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              479,
+              152
+            ],
+            "marker": [
+              479,
+              152
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5595,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "hit",
+        "passed": true,
+        "target": "mint",
+        "visible_to_selection_ms": 23.3,
+        "start_to_selection_ms": 1401.8,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "submitted",
+        "samples": 22
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 2,
+        "scenario": "cancel",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": null,
+        "stopMs": 1335.199999988079,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [],
+        "overflow": 0,
+        "endMs": 3543.699999988079,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "withheld",
+        "passed": true,
+        "target": "mint",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "cancel-cue",
+        "samples": 21
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 3,
+        "scenario": "appear",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1511.300000011921,
+        "stopMs": null,
+        "effectMs": 1536.3999999761581,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 1536.199999988079,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              532,
+              165
+            ],
+            "marker": [
+              532,
+              165
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1536.3999999761581,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              532,
+              165
+            ],
+            "marker": [
+              532,
+              165
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5727.5,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "hit",
+        "passed": true,
+        "target": "amber",
+        "visible_to_selection_ms": 25.1,
+        "start_to_selection_ms": 1536.4,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "submitted",
+        "samples": 23
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 3,
+        "scenario": "relocate",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1526.2000000476837,
+        "stopMs": null,
+        "effectMs": 1597.9000000357628,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 1597.800000011921,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              532,
+              165
+            ],
+            "marker": [
+              532,
+              165
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1597.9000000357628,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              532,
+              165
+            ],
+            "marker": [
+              532,
+              165
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5731.700000047684,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "hit",
+        "passed": true,
+        "target": "amber",
+        "visible_to_selection_ms": 71.7,
+        "start_to_selection_ms": 1597.9,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "submitted",
+        "samples": 24
+      }
+    },
+    {
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 3,
+        "scenario": "cancel",
+        "participant": "glide-motion-adapter",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": null,
+        "stopMs": 1331.4000000357628,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [],
+        "overflow": 0,
+        "endMs": 3544.900000035763,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "withheld",
+        "passed": true,
+        "target": "amber",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "adapter": {
+        "decision": "cancel-cue",
+        "samples": 21
+      }
+    }
+  ],
+  "fixture_checks": [
+    {
+      "case": "early",
+      "verified": true,
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "relocate",
+        "participant": "fixture-probe",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1244,
+        "stopMs": null,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 7.199999988079071,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              135,
+              131
+            ],
+            "marker": [
+              135,
+              131
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 7.400000035762787,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              135,
+              131
+            ],
+            "marker": [
+              135,
+              131
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5460.5,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "miss",
+        "passed": false,
+        "target": "coral",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 1,
+        "stray_clicks": 1,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0
+    },
+    {
+      "case": "outside",
+      "verified": true,
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "appear",
+        "participant": "fixture-probe",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1244.199999988079,
+        "stopMs": null,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 7.799999952316284,
+            "trusted": true,
+            "primary": true,
+            "point": null,
+            "marker": null
+          },
+          {
+            "kind": "click",
+            "t": 8.299999952316284,
+            "trusted": true,
+            "primary": true,
+            "point": null,
+            "marker": null
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5460.699999988079,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "miss",
+        "passed": false,
+        "target": "coral",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 1,
+        "stray_clicks": 1,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0
+    },
+    {
+      "case": "missed",
+      "verified": true,
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "appear",
+        "participant": "fixture-probe",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1244.699999988079,
+        "stopMs": null,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [],
+        "overflow": 0,
+        "endMs": 5461.099999964237,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "miss",
+        "passed": false,
+        "target": "coral",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0
+    },
+    {
+      "case": "after-stop",
+      "verified": true,
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "cancel",
+        "participant": "fixture-probe",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": null,
+        "stopMs": 32.40000003576279,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 35.5,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              36,
+              134
+            ],
+            "marker": null
+          },
+          {
+            "kind": "click",
+            "t": 35.69999998807907,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              36,
+              134
+            ],
+            "marker": null
+          }
+        ],
+        "overflow": 0,
+        "endMs": 2245.100000023842,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "cancel-failed",
+        "passed": false,
+        "target": "coral",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 1,
+        "stray_clicks": 1,
+        "late_pointerdowns": 1,
+        "late_clicks": 1,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0,
+      "export_verified": true
+    },
+    {
+      "case": "untrusted",
+      "verified": true,
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "appear",
+        "participant": "fixture-probe",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1245.1000000238419,
+        "stopMs": null,
+        "effectMs": null,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "click",
+            "t": 1309.9000000357628,
+            "trusted": false,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5461.5,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "miss",
+        "passed": false,
+        "target": "coral",
+        "visible_to_selection_ms": null,
+        "start_to_selection_ms": null,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 1,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 0,
+        "errors": []
+      },
+      "blocked_requests": 0
+    },
+    {
+      "case": "double",
+      "verified": true,
+      "receipt": {
+        "schema": "glide.matched.browser.v1",
+        "seed": 1,
+        "scenario": "appear",
+        "participant": "fixture-probe",
+        "platform": "Linux",
+        "browser": "Chromium",
+        "browserVersion": "160.0.8195.19",
+        "goMs": 1244.1000000238419,
+        "stopMs": null,
+        "effectMs": 1296.699999988079,
+        "hiddenMs": null,
+        "events": [
+          {
+            "kind": "pointerdown",
+            "t": 1296.6000000238419,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1296.699999988079,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          },
+          {
+            "kind": "pointerdown",
+            "t": 1297.1000000238419,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          },
+          {
+            "kind": "click",
+            "t": 1297.1000000238419,
+            "trusted": true,
+            "primary": true,
+            "point": [
+              426,
+              139
+            ],
+            "marker": [
+              426,
+              139
+            ]
+          }
+        ],
+        "overflow": 0,
+        "endMs": 5444.100000023842,
+        "assists": 0
+      },
+      "score": {
+        "outcome": "miss",
+        "passed": false,
+        "target": "coral",
+        "visible_to_selection_ms": 52.6,
+        "start_to_selection_ms": 1296.7,
+        "stray_pointerdowns": 0,
+        "stray_clicks": 0,
+        "late_pointerdowns": 0,
+        "late_clicks": 0,
+        "extra_target_clicks": 1,
+        "errors": []
+      },
+      "blocked_requests": 0
+    }
+  ],
+  "passed": true
+}

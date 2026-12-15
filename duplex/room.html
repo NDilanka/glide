@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Glide · Live conversation</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1260px;padding:34px 5%;background:#f2f5f1;color:#17342e;font:16px/1.48 system-ui}
+header,nav,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:30px;letter-spacing:-.8px;margin:0}p{margin:8px 0 18px}small{color:#426459}
+button,input{border:1px solid #b5c7bd;background:white;color:inherit;font:inherit;padding:10px 15px;border-radius:7px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55;cursor:auto}
+button[aria-pressed=true],#ask{background:#155b47;color:white}#stop{background:#872e32;color:white}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}section{background:white;border:1px solid #cfdad3;border-radius:14px;padding:19px;min-width:0}
+h2{font-size:14px;margin:0 0 12px;color:#456859;text-transform:uppercase;letter-spacing:1px}
+video{width:100%;border-radius:7px;max-height:270px;background:#152e28}pre{font:inherit;overflow-wrap:anywhere;white-space:pre-wrap;max-height:24vh;overflow:auto}
+#reply{font-size:21px;overflow-wrap:anywhere;white-space:pre-wrap}#line{padding:12px;background:#fff4cd;border-radius:6px;color:#624400}#line:empty{display:none}
+#state{font-weight:600;min-height:1.6em}input{flex:1;min-width:220px}#draft{color:#577367;overflow-wrap:anywhere} @media(max-width:780px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>Live conversation</h1><button id="stop">End session · Esc</button></header>
+<p>Ask about one shared window. Answers stay local and cannot control other apps. With the mic on, try “Glide, what is on the screen?”</p>
+<nav><button id="share">Share a window</button><button id="mic" aria-pressed="false" disabled>Microphone off</button><button id="speak" aria-pressed="false" disabled>Spoken replies off</button><button id="cancel">Stop reply</button></nav>
+<main>
+<section><h2 id="scope">No window shared</h2><video autoplay playsinline muted hidden></video><pre id="view">Share a non-sensitive window or tab. Whole displays and shared audio are refused.</pre></section>
+<section><h2 id="mode">Local assistant</h2><p id="draft"></p><div id="reply">Try “Find the export button” or ask about the visible text.</div><p id="line"></p></section>
+</main>
+<form><input id="question" placeholder="Ask about this window" aria-label="Question" maxlength="640" autocomplete="off" spellcheck="false" required><button id="ask">Ask</button></form>
+<p id="state" role="status">Ready. Microphone and spoken replies are off.</p>
+<small>English text recognition can miss details. Only enable spoken replies if nearby listeners may hear the answer. End the session to stop sharing, mute audio and clear the view.</small>
+<script>
+"use strict";
+const at=id=>document.getElementById(id), video=document.querySelector("video");
+const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
+let stream=null, epoch=0, running=false, ended=false;
+function reset(){for(const k of ["view","line","draft","reply","state"])at(k).textContent=""}
+function stopSource(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;video.srcObject=null;video.hidden=true;canvas.width=canvas.height=1;
+}
+async function end(){
+  if(ended)return;
+  epoch++;stopSource();reset();ended=true;
+  toggle("mic",false);toggle("speak",false);
+  at("question").value="";at("scope").textContent="No window shared";
+  for(const b of document.querySelectorAll("button,input"))b.disabled=true;
+  try{await bridge("end")}finally{at("state").textContent="Session ended. Close this window and reopen Glide to begin again."}
+}
+at("stop").onclick=end;window.addEventListener("keydown",e=>{if(e.key==="Escape")end()});
+window.addEventListener("pagehide",()=>{stopSource();bridge("end")});
+at("share").onclick=async e=>{
+  if(!e.isTrusted || ended)return;
+  if(stream)return end();
+  at("share").disabled=true;
+  const id=++epoch;
+  try{
+    const source=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"window"},audio:false,monitorTypeSurfaces:"exclude",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"});
+    if(id!==epoch){source.getTracks().forEach(t=>t.stop());return}
+    stream=source;
+    const track=source.getVideoTracks()[0];
+    if(!track||!["window","browser"].includes(track.getSettings().displaySurface)||source.getTracks().length!==1){
+      stopSource();at("state").textContent="Only a single window or tab is allowed.";return
+    }
+    track.onended=end;track.onmute=end;
+    video.srcObject=source;await video.play();
+    if(id!==epoch)return;
+    reset();video.hidden=false;at("scope").textContent="Shared view · read only";
+    at("share").textContent="Stop sharing and end";at("state").textContent="Reading locally…";
+    await bridge("start");
+  }catch{if(stream)await end();else if(!ended)at("state").textContent="Sharing cancelled."}
+  finally{if(!ended)at("share").disabled=false}
+};
+for(const key of ["mic","speak"])at(key).onclick=async e=>{
+ if(!e.isTrusted||ended)return;
+ const el=at(key), enable=el.getAttribute("aria-pressed")!=="true";el.disabled=true;
+ try{await bridge(key,enable);if(!ended)toggle(key,enable)}catch{at("state").textContent="Audio unavailable."}
+ finally{if(!ended)el.disabled=false}
+};
+function toggle(key,on){at(key).setAttribute("aria-pressed",String(on));at(key).textContent=(key==="mic"?"Microphone":"Spoken replies")+(on?" on":" off")}
+document.querySelector("form").onsubmit=async e=>{
+ e.preventDefault();const q=at("question").value.trim();if(!q||ended)return;
+ await bridge("submit",q)
+};
+at("cancel").onclick=()=>bridge("cancel");
+function readPixels(){
+ if(!stream||video.hidden||video.readyState<2)return null;
+ const track=stream.getVideoTracks()[0];
+ if(track.muted||track.readyState!=="live"||!["browser","window"].includes(track.getSettings().displaySurface)){end();return null}
+ const ratio=Math.min(1,1280/video.videoWidth,800/video.videoHeight);
+ canvas.width=Math.floor(video.videoWidth*ratio);canvas.height=Math.floor(video.videoHeight*ratio);
+ ctx.drawImage(video,0,0,canvas.width,canvas.height);return canvas.toDataURL("image/png").split(",")[1]
+}
+function display(items){
+ if(ended)return;
+ for(const {kind,text,target} of items){
+   if(kind==="screen"){at("view").textContent=text;at("state").textContent="View updated."}
+   if(kind==="draft"){at("draft").textContent=text;at("line").textContent="";at("reply").textContent="";at("state").textContent="Reading…"}
+   if(kind==="text")at("reply").textContent=text;
+   if(kind==="tool")at("line").textContent=target;
+   if(kind==="done")at("state").textContent="Review the answer before relying on it.";
+   if(["stale","cancelled"].includes(kind)){at("reply").textContent=at("line").textContent="";at("state").textContent=kind==="stale"?"View changed. Ask again.":"Reply stopped."}
+   if(kind==="ready"||kind==="error")at("state").textContent=text;
+   if(kind==="error" && text.startsWith("Microphone"))toggle("mic",false);
+ }
+}
+</script></html>

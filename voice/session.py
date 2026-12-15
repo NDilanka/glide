@@ -121,6 +121,16 @@ def _borderline(words):
     )
 
 
+def _rescorable(result):
+    text = result.get("text")
+    words = result.get("result", [])
+    return (
+        text in STOP_PHRASES
+        and [word.get("word") for word in words] == text.split()
+        and _borderline(words)
+    )
+
+
 # Competing phrases let the decoder reject similar speech instead of forcing Stop.
 STOP_NEAR_MATCHES = (
     "flight stop",
@@ -152,6 +162,7 @@ class _StopCandidate:
     """Require the exact partial to persist through a brief pause."""
 
     def __init__(self, verifier=None, claps=None, revision=None, draft_verifier=None):
+        self.rescorer = None
         self.verifier = verifier
         self.claps = claps
         self.revision = revision
@@ -161,6 +172,8 @@ class _StopCandidate:
         self.reset()
 
     def reset(self):
+        if self.rescorer is not None:
+            self.rescorer.clear()
         if self.verifier is not None:
             self.verifier.reset()
         self.last_partial = None
@@ -192,11 +205,14 @@ class AudioDiagnostics:
     exact_partial: bool = False
     low_confidence: bool = False
     near_match: bool = False
+    near_match_halt: bool = False
     other_result: bool = False
     ducked: bool = False
 
     def outcome(self):
         """Summarize observations without storing a transcript or inferring cause."""
+        if self.near_match_halt:
+            return "precautionary_near_match"
         if self.matched:
             return "accepted"
         if self.low_confidence:
@@ -232,6 +248,8 @@ class VoiceEvent:
     corroborated: bool = False
     precautionary: bool = False
     clap_stop: bool = False
+    noise_confirmed: bool = False
+    near_match_halt: bool = False
 
 
 class VoiceSession:
@@ -247,6 +265,8 @@ class VoiceSession:
         echo_suppression=True,
         spotter_model=None,
         sensitive_stop=False,
+        near_match_halt=False,
+        review_questions=False,
     ):
         if not -36 <= playback_gain_db <= 0:
             raise ValueError("Listening playback gain must be between -36 and 0 dB.")
@@ -255,6 +275,7 @@ class VoiceSession:
         self._spotter_model = spotter_model
         self._spotter = None
         self._hybrid = vocabulary == "hybrid"
+        self._review_questions = review_questions is True and self._hybrid
         self._hands_free = False
         self._hands_free_catalog = frozenset()
         if vocabulary in {"catalog", "hybrid"}:
@@ -293,6 +314,8 @@ class VoiceSession:
             raise ValueError(
                 "Sensitive Stop requires the catalog or hybrid vocabulary."
             )
+        self._validate_near_match_halt(near_match_halt)
+        self._near_match_halt = near_match_halt
         self._sensitive_stop = sensitive_stop
         self._clap_stop = False
         self._measure_audio = diagnostics
@@ -333,6 +356,23 @@ class VoiceSession:
                 self._boundary()
                 self._diagnostics = AudioDiagnostics()
 
+    def _validate_near_match_halt(self, enabled):
+        if not isinstance(enabled, bool):
+            raise TypeError("Near-match halt needs a boolean preference.")
+        if enabled and not self._grammar:
+            raise ValueError(
+                "Near-match halt requires the catalog or hybrid vocabulary."
+            )
+
+    def set_near_match_halt(self, enabled):
+        """Opt in to stopping an armed job on a complete confusable phrase."""
+        self._validate_near_match_halt(enabled)
+        with self._state:
+            if self._near_match_halt != enabled:
+                self._near_match_halt = enabled
+                self._boundary()
+                self._diagnostics = AudioDiagnostics()
+
     def set_hands_free(self, enabled):
         """Allow catalog drafts while idle and addressed replacement drafts while armed."""
         if not isinstance(enabled, bool):
@@ -360,6 +400,14 @@ class VoiceSession:
             self._target = stop_event
             self._boundary()
             self._diagnostics = AudioDiagnostics()
+
+    def disarm_finished(self, target):
+        """Return to idle unless a microphone stop/revision won the race."""
+        with self._state:
+            if target is self._target and target is not None and not target.is_set():
+                self._target = None
+                self._boundary()
+                self._diagnostics = AudioDiagnostics()
 
     def disarm(self):
         self.arm(None)
@@ -429,6 +477,25 @@ class VoiceSession:
                 consent=consent,
                 gain_db=self._playback_gain_db if listening else 0.0,
             )
+
+    def speak_text(self, text, *, consent=False, target=None):
+        """Speak a local response while its optional job still owns the microphone."""
+        with self._state:
+            if self._closed or (
+                target is not None and (target is not self._target or target.is_set())
+            ):
+                return
+            listening = (
+                self._capture_stop is not None and not self._capture_stop.is_set()
+            )
+            self._speech.speak_text(
+                text,
+                consent=consent,
+                gain_db=self._playback_gain_db if listening else 0.0,
+            )
+
+    def playback_pending(self):
+        return self._speech.pending()
 
     def playing(self):
         return self._speech.playing()
@@ -512,7 +579,12 @@ class VoiceSession:
                 for draft in self._hands_free_catalog
             )
             draft_verifier = DraftVerifier(self._model, rate, phrases)
-        return _StopCandidate(verifier, claps, revision, draft_verifier)
+        candidate = _StopCandidate(verifier, claps, revision, draft_verifier)
+        if armed and self._grammar:
+            from .stop_rescore import StopRescorer
+
+            candidate.rescorer = StopRescorer(self._model, rate, self._grammar)
+        return candidate
 
     def _stop_locked(self, generation, *, kind="stop", text="", **evidence):
         self._target.set()
@@ -554,6 +626,7 @@ class VoiceSession:
         *,
         partial=False,
         keyword=None,
+        noise_confirmed=False,
         endpoint=True,
     ):
         text = " ".join(result.get("text", "").split())
@@ -565,6 +638,7 @@ class VoiceSession:
             ):
                 return
             matched = False
+            near_halt = False
             if self._target is not None:
                 words = result.get("result", [])
                 exact = text in STOP_PHRASES and len(words) == 2
@@ -579,13 +653,29 @@ class VoiceSession:
                     and self._spotter is not None
                     and _borderline(words)
                 )
+                rescored = noise_confirmed and _rescorable(result)
                 # Optional, stop-only preference. A complete but uncertain
                 # command revokes pending work without authorizing a retry.
                 precautionary = (
-                    self._sensitive_stop and exact and not (primary or confirmed)
+                    self._sensitive_stop
+                    and exact
+                    and not (primary or confirmed or rescored)
                 )
-                if (
-                    primary or confirmed or precautionary
+                near_halt = (
+                    self._near_match_halt
+                    and endpoint
+                    and not partial
+                    and text in STOP_NEAR_MATCHES
+                    and [word.get("word") for word in words] == text.split()
+                    and all(word.get("conf", 0) >= 0.50 for word in words)
+                    and not self._target.is_set()
+                )
+                if near_halt:
+                    self._stop_locked(
+                        generation, precautionary=True, near_match_halt=True
+                    )
+                elif (
+                    primary or confirmed or rescored or precautionary
                 ) and not self._target.is_set():
                     matched = True
                     self._stop_locked(
@@ -593,6 +683,7 @@ class VoiceSession:
                         partial_stop=partial,
                         corroborated=not primary and confirmed,
                         precautionary=precautionary,
+                        noise_confirmed=rescored and not confirmed,
                     )
             else:
                 draft = None
@@ -606,7 +697,25 @@ class VoiceSession:
                         )
                     ):
                         command = text.removeprefix("please ")
-                        if command in self._hands_free_catalog:
+                        if (
+                            self._review_questions
+                            and text.startswith(
+                                (
+                                    "glide what ",
+                                    "glide where ",
+                                    "glide which ",
+                                    "glide how ",
+                                    "glide why ",
+                                    "glide when ",
+                                    "glide who ",
+                                )
+                            )
+                            and 4 <= len(text.split()) <= 48
+                            and len(text) <= 640
+                            and _confident_utterance(result)
+                        ):
+                            draft = text.removeprefix("glide ")
+                        elif command in self._hands_free_catalog:
                             draft = command
                         else:
                             draft = _addressed_draft(
@@ -639,6 +748,7 @@ class VoiceSession:
                         and not self._target.is_set()
                     ),
                     near_match=previous.near_match or text in STOP_NEAR_MATCHES,
+                    near_match_halt=previous.near_match_halt or near_halt,
                     other_result=previous.other_result
                     or text not in (*STOP_PHRASES, *STOP_NEAR_MATCHES),
                 )
@@ -739,6 +849,8 @@ class VoiceSession:
                         and not self._diagnostics.ducked
                     ):
                         self._diagnostics = replace(self._diagnostics, ducked=True)
+        if watch_partial and candidate.rescorer is not None:
+            candidate.rescorer.feed(data, level)
         if watch_partial and candidate.verifier is not None:
             candidate.verifier.accept(data)
         endpoint = recognizer.AcceptWaveform(data)
@@ -764,9 +876,21 @@ class VoiceSession:
             and candidate.verifier.finish()
         ):
             keyword = candidate.verifier.phrase
+        noise_confirmed = (
+            watch_partial
+            and candidate.rescorer is not None
+            and keyword is None
+            and _rescorable(result)
+            and candidate.rescorer.confirms(result["text"])
+        )
         candidate.reset()
         self._accept(
-            generation, result, stop_capture, partial=not endpoint, keyword=keyword
+            generation,
+            result,
+            stop_capture,
+            partial=not endpoint,
+            keyword=keyword,
+            noise_confirmed=bool(noise_confirmed),
         )
 
     def _listen(self, stop_capture):

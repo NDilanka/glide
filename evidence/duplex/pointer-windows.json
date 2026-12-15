@@ -1,0 +1,21 @@
+{
+  "source": "attended Windows session",
+  "trials": [
+    {
+      "cue": "pointer",
+      "observed": true,
+      "stop_received": true,
+      "cue_to_stop_ms": 279,
+      "delivery": {
+        "clicks": [
+          "launch-notes",
+          "note-coral"
+        ],
+        "final_outcome": "stopped",
+        "subsequent_actions": 0
+      },
+      "passed": true
+    }
+  ],
+  "verified": true
+}

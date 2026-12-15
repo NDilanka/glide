@@ -39,6 +39,14 @@ PANELS = {
         "Document workbench",
         "Review typing, scrolling and dragging in an isolated editor.",
     ),
+    "web": (
+        "Local web app",
+        "Choose a local test app and review actions against visible controls.",
+    ),
+    "conversation": (
+        "Live conversation",
+        "Ask about a shared window. Optional microphone and spoken replies.",
+    ),
 }
 
 
@@ -238,6 +246,13 @@ def panel_command(args, readiness, panel):
     if not readiness.available(panel):
         raise ValueError("This panel needs the local setup shown in the launcher.")
     command = [sys.executable, "-B"]
+    if panel == "web":
+        return [
+            *command,
+            "-m",
+            "native.web_control.driver",
+            *(["--edge"] if args.edge else []),
+        ]
     if panel == "workbench":
         return [
             *command,
@@ -254,7 +269,11 @@ def panel_command(args, readiness, panel):
             str(args.tessdata),
             *(["--edge"] if args.edge else []),
         ]
-    if panel == "reviewed":
+    if panel == "conversation":
+        command.extend(["-m", "duplex.room", "--tessdata", str(args.tessdata)])
+        if readiness.spoken_status:
+            command.append("--allow-speech")
+    elif panel == "reviewed":
         command.extend(
             [
                 str(ROOT / "language/panel.py"),
@@ -305,14 +324,14 @@ class Launcher:
         self.readiness = None
         root.title("Glide preview")
         root.resizable(False, False)
-        content = ttk.Frame(root, padding=24)
+        content = ttk.Frame(root, padding=15)
         content.pack(fill="both", expand=True)
         ttk.Label(
             content, text="Glide preview", font=("TkDefaultFont", 18, "bold")
         ).pack(anchor="w")
         self.buttons = {}
         for panel, (title, detail) in PANELS.items():
-            group = ttk.Frame(content, padding=(0, 16, 0, 0))
+            group = ttk.Frame(content, padding=(0, 8, 0, 0))
             group.pack(fill="x")
             button = ttk.Button(
                 group,

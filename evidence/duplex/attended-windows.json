@@ -1,0 +1,51 @@
+{
+  "source": "attended Windows session",
+  "trials": [
+    {
+      "cue": "pointer",
+      "observed": true,
+      "stop_received": true,
+      "cue_to_stop_ms": 5767,
+      "delivery": {
+        "clicks": [
+          "launch-notes",
+          "note-coral"
+        ],
+        "final_outcome": "timeout",
+        "subsequent_actions": 0
+      },
+      "passed": false
+    },
+    {
+      "cue": "space",
+      "observed": true,
+      "stop_received": true,
+      "cue_to_stop_ms": 920,
+      "delivery": {
+        "clicks": [
+          "launch-notes",
+          "note-coral"
+        ],
+        "final_outcome": "stopped",
+        "subsequent_actions": 0
+      },
+      "passed": true
+    },
+    {
+      "cue": "shortcut",
+      "observed": true,
+      "stop_received": true,
+      "cue_to_stop_ms": 1645,
+      "delivery": {
+        "clicks": [
+          "launch-notes",
+          "note-coral"
+        ],
+        "final_outcome": "stopped",
+        "subsequent_actions": 0
+      },
+      "passed": true
+    }
+  ],
+  "verified": false
+}
