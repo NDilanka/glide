@@ -1,0 +1,43 @@
+{
+  "platform": "Linux",
+  "unit": "ms",
+  "rows": [
+    {
+      "case": 1,
+      "session": 5980,
+      "cold": 6377
+    },
+    {
+      "case": 2,
+      "cold": 6606,
+      "session": 414
+    },
+    {
+      "case": 3,
+      "session": 630,
+      "cold": 6368
+    },
+    {
+      "case": 4,
+      "cold": 6792,
+      "session": 733
+    },
+    {
+      "case": 5,
+      "session": 468,
+      "cold": 6194
+    },
+    {
+      "case": 6,
+      "cold": 6467,
+      "session": 618
+    }
+  ],
+  "median_after_first": {
+    "session": 618,
+    "cold": 6467
+  },
+  "cancel_reaped": true,
+  "restart_verified": true,
+  "idle_expiry": true
+}

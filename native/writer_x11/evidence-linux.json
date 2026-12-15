@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "stale_process_denied_before_input": true,
+  "initial_document": "Unreviewed draft",
+  "reviewed_edit": "Reviewed draft",
+  "positive_chords": 16,
+  "stale_file_denied_before_input": true,
+  "revoked_before_input": true,
+  "focus_loss_and_return_denied": true,
+  "replay_denied": true,
+  "independent_stop_saved_prefix": "Par",
+  "pre_stop_chords": 4,
+  "saved_content_readback": "ODT content.xml",
+  "writer_version": "LibreOffice 24.2.7.2 420(Build:2)"
+}

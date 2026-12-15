@@ -42,12 +42,18 @@ def valid_action(action):
             and isinstance(target, str)
             and target in TARGETS[verb]
         )
+    if verb == "heading":
+        return set(action) == {"verb", "title", "text"} and all(
+            isinstance(action[key], str) and action[key].strip()
+            for key in ("title", "text")
+        )
     if verb in ("write", "pdf"):
         return set(action) == {"verb", "text"} and isinstance(action["text"], str)
     return (
-        verb == "sheet"
+        verb in ("sheet", "chart")
         and set(action) == {"verb", "items"}
         and valid_items(action["items"])
+        and (verb != "chart" or 1 <= len(action["items"]) <= 12)
     )
 
 
@@ -58,6 +64,13 @@ def valid_actions(actions):
 def office_matches(action, result):
     if result.get("verified") is not True:
         return False
+    if action["verb"] == "heading":
+        data = result.get("readback")
+        return (
+            result.get("app") == "writer"
+            and data == {"title": action["title"], "text": action["text"], "level": 1}
+            and type(data["level"]) is int
+        )
     if action["verb"] == "write":
         return result.get("app") == "writer" and result.get("readback") == {
             "text": action["text"]
@@ -73,6 +86,18 @@ def office_matches(action, result):
     if result.get("app") != "calc" or not isinstance(readback, dict):
         return False
     rows = readback.get("rows")
+    if action["verb"] == "chart":
+        last = len(items) + 1
+        return (
+            isinstance(rows, list)
+            and valid_items(rows[1:])
+            and readback == {
+                "chart": "bar",
+                "rows": [["Item", "Value"], *items],
+                "categories": f"Items!$A$2:$A${last}",
+                "values": f"Items!$B$2:$B${last}",
+            }
+        )
     return (
         isinstance(rows, list)
         and rows == [["Item", "Value"], *items, ["Total", total]]

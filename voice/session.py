@@ -16,6 +16,96 @@ from .speech import SpeechOutput
 STOP_COMMAND = "glide stop"
 STOP_PHRASES = (STOP_COMMAND, "glide cancel")
 PLAN_PREFIX = "glide plan "
+ADDRESSED_PREFIX = "glide please "
+REVISION_PREFIX = "glide change to "
+DRAFT_VERBS = frozenset(
+    [
+        "archive",
+        "pin",
+        "download",
+        "create",
+        "write",
+        "make",
+        "add",
+        "move",
+        "find",
+        "show",
+        "open",
+    ]
+)
+BLOCKED_WORDS = frozenset(
+    [
+        "not",
+        "never",
+        "no",
+        "don't",
+        "dont",
+        "cannot",
+        "can't",
+        "cancel",
+        "stop",
+        "approve",
+        "approval",
+        "allow",
+        "accept",
+        "confirm",
+        "execute",
+        "run",
+        "resume",
+        "yes",
+        "unless",
+        "if",
+        "or",
+        "and",
+        "but",
+        "then",
+        "instead",
+        "without",
+        "maybe",
+        "perhaps",
+        "said",
+        "says",
+        "saying",
+        "quoted",
+        "quote",
+        "should",
+        "would",
+        "could",
+    ]
+)
+
+
+def _addressed_draft(result, prefix, catalog):
+    text = result.get("text", "")
+    draft = text.removeprefix(prefix)
+    words = draft.split()
+    if (
+        draft == text
+        or not 2 <= len(words) <= 32
+        or words[0] not in DRAFT_VERBS
+        or (words[0] in {"archive", "pin", "download"} and draft not in catalog)
+        or BLOCKED_WORDS.intersection(words)
+        or any(word.endswith("n't") for word in words)
+        or words[-1] in {"a", "an", "the", "to", "with", "and", "about", "into", "for"}
+    ):
+        return None
+    return draft
+
+
+def _confident_utterance(result):
+    words = result.get("result", ())
+    return (
+        bool(words)
+        and [word.get("word") for word in words] == result.get("text", "").split()
+        and all(
+            word.get("conf", 0)
+            >= (0.50 if word["word"] in {"a", "an", "the"} else 0.70)
+            for word in words
+        )
+        and sum(word["conf"] for word in words) / len(words) >= 0.85
+    )
+
+
 STOP_WORD_CONFIDENCE = 0.80
 CONFIRMED_WORD_FLOOR = 0.55
 CONFIRMED_ANCHOR = 0.90
@@ -61,8 +151,13 @@ def _level_dbfs(data):
 class _StopCandidate:
     """Require the exact partial to persist through a brief pause."""
 
-    def __init__(self, verifier=None):
+    def __init__(self, verifier=None, claps=None, revision=None, draft_verifier=None):
         self.verifier = verifier
+        self.claps = claps
+        self.revision = revision
+        self.draft_verifier = draft_verifier
+        self.draft_ready = False
+        self.draft_quiet_ms = 0
         self.reset()
 
     def reset(self):
@@ -136,6 +231,7 @@ class VoiceEvent:
     partial_stop: bool = False
     corroborated: bool = False
     precautionary: bool = False
+    clap_stop: bool = False
 
 
 class VoiceSession:
@@ -158,16 +254,19 @@ class VoiceSession:
         self._playback_gain_db = playback_gain_db
         self._spotter_model = spotter_model
         self._spotter = None
-        if vocabulary == "catalog":
+        self._hybrid = vocabulary == "hybrid"
+        self._hands_free = False
+        self._hands_free_catalog = frozenset()
+        if vocabulary in {"catalog", "hybrid"}:
             from language.planner import CATALOG
 
-            self._catalog_drafts = frozenset(
+            catalog_drafts = frozenset(
                 f"{action} {target}"
                 for action, targets in CATALOG.items()
                 for target in targets
             )
             draft_phrases = tuple(
-                PLAN_PREFIX + draft for draft in sorted(self._catalog_drafts)
+                PLAN_PREFIX + draft for draft in sorted(catalog_drafts)
             )
             # Include confusable nouns as competing decodes. Give the command
             # the combined prior of the two added noun phrases plus its own.
@@ -179,23 +278,29 @@ class VoiceSession:
                 *STOP_NEAR_MATCHES,
                 "[unk]",
             )
+            self._catalog_drafts = None if self._hybrid else catalog_drafts
+            self._hands_free_catalog = catalog_drafts
         elif vocabulary == "open":
             if spotter_model:
                 raise ValueError(
-                    "Keyword confirmation requires the catalog vocabulary."
+                    "Keyword confirmation requires the catalog or hybrid vocabulary."
                 )
             self._catalog_drafts = None
             self._grammar = None
         else:
-            raise ValueError("Voice vocabulary must be open or catalog.")
+            raise ValueError("Voice vocabulary must be open, catalog or hybrid.")
         if sensitive_stop and not self._grammar:
-            raise ValueError("Sensitive Stop requires the catalog vocabulary.")
+            raise ValueError(
+                "Sensitive Stop requires the catalog or hybrid vocabulary."
+            )
         self._sensitive_stop = sensitive_stop
+        self._clap_stop = False
         self._measure_audio = diagnostics
         self._diagnostics = AudioDiagnostics()
         self.events = queue.SimpleQueue()
         self._state = threading.Lock()
         self._generation = 0
+        self._audio_since = time.perf_counter()
         self._target = None
         self._capture = None
         self._capture_stop = None
@@ -206,6 +311,12 @@ class VoiceSession:
         self._reference = SpeakerReference(enabled=False) if echo_suppression else None
         self._speech = SpeechOutput(self.events, VoiceEvent, self._reference)
 
+    def _boundary(self):
+        # Called under _state. A callback delivered after this instant can contain
+        # samples acquired before it. Reject the entire crossing block.
+        self._generation += 1
+        self._audio_since = time.perf_counter()
+
     def is_current(self, event):
         with self._state:
             return not self._closed and event.generation == self._generation
@@ -214,16 +325,40 @@ class VoiceSession:
         """Change the stop-only preference without applying it to old audio."""
         with self._state:
             if enabled and not self._grammar:
-                raise ValueError("Sensitive Stop requires the catalog vocabulary.")
+                raise ValueError(
+                    "Sensitive Stop requires the catalog or hybrid vocabulary."
+                )
             if self._sensitive_stop != enabled:
                 self._sensitive_stop = enabled
-                self._generation += 1
+                self._boundary()
+                self._diagnostics = AudioDiagnostics()
+
+    def set_hands_free(self, enabled):
+        """Allow catalog drafts while idle and addressed replacement drafts while armed."""
+        if not isinstance(enabled, bool):
+            raise TypeError("Hands-free needs a boolean preference.")
+        if enabled and not self._hybrid:
+            raise ValueError("Hands-free needs the hybrid voice vocabulary.")
+        with self._state:
+            if self._hands_free != enabled:
+                self._hands_free = enabled
+                self._boundary()
+                self._diagnostics = AudioDiagnostics()
+
+    def set_clap_stop(self, enabled):
+        """Allow a pair of local clap-like impacts to interrupt an armed job."""
+        if not isinstance(enabled, bool):
+            raise TypeError("Clap Stop needs a boolean preference.")
+        with self._state:
+            if self._clap_stop != enabled:
+                self._clap_stop = enabled
+                self._boundary()
                 self._diagnostics = AudioDiagnostics()
 
     def arm(self, stop_event):
         with self._state:
             self._target = stop_event
-            self._generation += 1
+            self._boundary()
             self._diagnostics = AudioDiagnostics()
 
     def disarm(self):
@@ -270,6 +405,7 @@ class VoiceSession:
                 raise RuntimeError(
                     "The voice session is closed or its microphone is still active."
                 )
+            self._boundary()
             self._capture_stop = threading.Event()
             self._echo_available = False
             self._filtered_frames = 0
@@ -303,7 +439,7 @@ class VoiceSession:
     def disable_input(self):
         """Revoke microphone consent and invalidate queued dictation."""
         with self._state:
-            self._generation += 1
+            self._boundary()
             if self._capture_stop is not None:
                 self._capture_stop.set()
             if self._reference is not None:
@@ -313,14 +449,14 @@ class VoiceSession:
         with self._state:
             self._closed = True
             self._target = None
-            self._generation += 1
+            self._boundary()
             if self._capture_stop is not None:
                 self._capture_stop.set()
             if self._reference is not None:
                 self._reference.enable(False)
         self._speech.silence()
 
-    def _recognizer(self, rate):
+    def _recognizer(self, rate, *, armed=None):
         if self.model_path is None or not self.model_path.is_dir():
             raise ValueError("Choose an extracted local Vosk speech model directory.")
         from vosk import KaldiRecognizer, Model, SetLogLevel
@@ -334,25 +470,91 @@ class VoiceSession:
                     model.vosk_model_find_word(word) < 0 for word in words
                 ):
                     raise ValueError(
-                        "Catalog voice requires a grammar-capable US English Vosk model."
+                        "The Stop grammar requires a grammar-capable US English Vosk model."
                     )
             self._model = model
-        args = (json.dumps(self._grammar),) if self._grammar else ()
+        if armed is None:
+            with self._state:
+                armed = self._target is not None
+        grammar = self._grammar if armed or not self._hybrid else None
+        args = (json.dumps(grammar),) if grammar else ()
         recognizer = KaldiRecognizer(self._model, rate, *args)
         recognizer.SetWords(True)
         return recognizer
 
-    def _candidate(self, rate):
-        if not self._spotter_model:
-            return _StopCandidate()
-        if self._spotter is None:
-            from .spotter import StopSpotter
+    def _candidate(self, rate, *, armed=True):
+        claps = verifier = None
+        if self._clap_stop and armed:
+            from .claps import ClapPair
 
-            self._spotter = StopSpotter(self._spotter_model)
-        return _StopCandidate(self._spotter.stream(rate))
+            claps = ClapPair(rate)
+        if self._spotter_model and (armed or not self._hybrid):
+            if self._spotter is None:
+                from .spotter import StopSpotter
+
+                self._spotter = StopSpotter(self._spotter_model)
+            verifier = self._spotter.stream(rate)
+        revision = (
+            self._recognizer(rate, armed=False) if self._hands_free and armed else None
+        )
+        draft_verifier = None
+        if self._hands_free:
+            from .draft_verifier import DraftVerifier
+
+            prefixes = (
+                (REVISION_PREFIX,)
+                if armed
+                else ("", "please ", PLAN_PREFIX, ADDRESSED_PREFIX)
+            )
+            phrases = frozenset(
+                prefix + draft
+                for prefix in prefixes
+                for draft in self._hands_free_catalog
+            )
+            draft_verifier = DraftVerifier(self._model, rate, phrases)
+        return _StopCandidate(verifier, claps, revision, draft_verifier)
+
+    def _stop_locked(self, generation, *, kind="stop", text="", **evidence):
+        self._target.set()
+        speech_started_at = self._speech.silence()
+        self.events.put(
+            VoiceEvent(
+                kind,
+                text=text,
+                target=self._target,
+                generation=generation,
+                speech_interrupted=speech_started_at is not None,
+                speech_started_at=speech_started_at,
+                **evidence,
+            )
+        )
+
+    def _accept_revision(self, generation, result, stop_capture):
+        draft = _addressed_draft(result, REVISION_PREFIX, self._hands_free_catalog)
+        if not draft or not (
+            _confident_utterance(result) or result.get("catalog_agreement")
+        ):
+            return
+        with self._state:
+            if (
+                self._hands_free
+                and not self._closed
+                and generation == self._generation
+                and self._target is not None
+                and not self._target.is_set()
+                and (stop_capture is None or not stop_capture.is_set())
+            ):
+                self._stop_locked(generation, kind="revision", text=draft)
 
     def _accept(
-        self, generation, result, stop_capture=None, *, partial=False, keyword=None
+        self,
+        generation,
+        result,
+        stop_capture=None,
+        *,
+        partial=False,
+        keyword=None,
+        endpoint=True,
     ):
         text = " ".join(result.get("text", "").split())
         with self._state:
@@ -386,23 +588,40 @@ class VoiceSession:
                     primary or confirmed or precautionary
                 ) and not self._target.is_set():
                     matched = True
-                    self._target.set()
-                    speech_started_at = self._speech.silence()
-                    self.events.put(
-                        VoiceEvent(
-                            "stop",
-                            target=self._target,
-                            generation=generation,
-                            speech_interrupted=speech_started_at is not None,
-                            speech_started_at=speech_started_at,
-                            partial_stop=partial,
-                            corroborated=not primary and confirmed,
-                            precautionary=precautionary,
-                        )
+                    self._stop_locked(
+                        generation,
+                        partial_stop=partial,
+                        corroborated=not primary and confirmed,
+                        precautionary=precautionary,
                     )
-            elif text.startswith(PLAN_PREFIX):
-                draft = text[len(PLAN_PREFIX) :]
-                if self._catalog_drafts is None or draft in self._catalog_drafts:
+            else:
+                draft = None
+                if self._hands_free:
+                    if (
+                        endpoint
+                        and not partial
+                        and (
+                            _confident_utterance(result)
+                            or result.get("catalog_agreement")
+                        )
+                    ):
+                        command = text.removeprefix("please ")
+                        if command in self._hands_free_catalog:
+                            draft = command
+                        else:
+                            draft = _addressed_draft(
+                                result, ADDRESSED_PREFIX, self._hands_free_catalog
+                            ) or _addressed_draft(
+                                result, PLAN_PREFIX, self._hands_free_catalog
+                            )
+                elif text.startswith(PLAN_PREFIX):
+                    requested = text[len(PLAN_PREFIX) :]
+                    if (
+                        self._catalog_drafts is None
+                        or requested in self._catalog_drafts
+                    ):
+                        draft = requested
+                if draft:
                     matched = True
                     self.events.put(
                         VoiceEvent("dictation", draft, generation=generation)
@@ -425,9 +644,34 @@ class VoiceSession:
                 )
 
     def _consume(
-        self, recognizer, candidate, generation, data, stop_capture=None, *, raw=None
+        self,
+        recognizer,
+        candidate,
+        generation,
+        data,
+        stop_capture=None,
+        *,
+        raw=None,
+        captured_at=None,
     ):
         target = self._target
+        if candidate.claps is not None and target is not None and not target.is_set():
+            if self._speech.blocks_claps(captured_at):
+                candidate.claps.reset()
+            elif candidate.claps.accept(data, captured_at):
+                with self._state:
+                    if (
+                        self._clap_stop
+                        and not self._closed
+                        and generation == self._generation
+                        and target is self._target
+                        and not target.is_set()
+                        and (stop_capture is None or not stop_capture.is_set())
+                        and not self._speech.blocks_claps(captured_at)
+                    ):
+                        self._stop_locked(generation, clap_stop=True)
+                        if self._measure_audio:
+                            self._diagnostics = replace(self._diagnostics, matched=True)
         watch_partial = self._grammar and target is not None and not target.is_set()
         level = (
             _level_dbfs(data) if self._measure_audio or watch_partial else SILENCE_DBFS
@@ -439,6 +683,46 @@ class VoiceSession:
                 level,
                 candidate,
             )
+        # Rearm the optional draft decoder only after continuous quiet. A
+        # discontinuity could otherwise turn "do not [gap] archive atlas" into a draft.
+        if self._hands_free:
+            blocked = self._speech.blocks_claps(captured_at)
+            draft_decoder = candidate.revision if target is not None else recognizer
+            if blocked and candidate.draft_ready and draft_decoder is not None:
+                draft_decoder.Reset()
+            if blocked:
+                if candidate.draft_verifier:
+                    candidate.draft_verifier.clear()
+                candidate.draft_ready = False
+                candidate.draft_quiet_ms = 0
+            elif not candidate.draft_ready:
+                quiet = _level_dbfs(data) <= -45
+                candidate.draft_quiet_ms = (
+                    candidate.draft_quiet_ms + FRAME_MS if quiet else 0
+                )
+                candidate.draft_ready = candidate.draft_quiet_ms >= 350
+            if (
+                candidate.draft_ready
+                and candidate.draft_verifier
+                and (target is None or not target.is_set())
+            ):
+                verifier = candidate.draft_verifier
+                verifier.feed(data, verifier.leading and _level_dbfs(data) <= -55)
+            if target is None and not candidate.draft_ready:
+                return
+            if (
+                target is not None
+                and candidate.revision
+                and candidate.draft_ready
+                and not target.is_set()
+                and candidate.revision.AcceptWaveform(data)
+            ):
+                result = json.loads(candidate.revision.Result())
+                if candidate.draft_verifier:
+                    result["catalog_agreement"] = candidate.draft_verifier.finish(
+                        result, _confident_utterance(result)
+                    )
+                self._accept_revision(generation, result, stop_capture)
         if watch_partial and stop_capture is not None:
             # Lower only our own active reply. This cannot stop or authorize work.
             candidate.loud_ms = candidate.loud_ms + FRAME_MS if level >= -40 else 0
@@ -465,6 +749,10 @@ class VoiceSession:
         result = json.loads(
             recognizer.Result() if endpoint else recognizer.FinalResult()
         )
+        if endpoint and target is None and candidate.draft_verifier:
+            result["catalog_agreement"] = candidate.draft_verifier.finish(
+                result, _confident_utterance(result)
+            )
         if not endpoint:
             recognizer.Reset()
         words = result.get("result", [])
@@ -483,13 +771,15 @@ class VoiceSession:
 
     def _listen(self, stop_capture):
         audio = queue.Queue(maxsize=16)
-        discontinuity = threading.Event()
         try:
             import sounddevice
 
             rate = int(sounddevice.query_devices(kind="input")["default_samplerate"])
-            recognizer = self._recognizer(rate)
-            candidate = self._candidate(rate)
+            with self._state:
+                segment = self._generation
+                armed = self._target is not None
+            recognizer = self._recognizer(rate, armed=armed)
+            candidate = self._candidate(rate, armed=armed)
             suppressor = None
             if self._reference is not None:
                 try:
@@ -498,19 +788,31 @@ class VoiceSession:
                     if exc.name != "numpy":
                         raise
 
+            def gap():
+                with self._state:
+                    if not stop_capture.is_set():
+                        self._boundary()
+                        if self._measure_audio:
+                            self._diagnostics = replace(
+                                self._diagnostics, gaps=self._diagnostics.gaps + 1
+                            )
+
             def capture(data, frames, timing, status):
                 if status:
-                    discontinuity.set()
+                    gap()
                     return
-                at = time.perf_counter()
+                now = time.perf_counter()
+                at = now - frames / rate
                 if timing is not None and timing.inputBufferAdcTime:
-                    at += timing.inputBufferAdcTime - timing.currentTime
-                else:
-                    at -= frames / rate
+                    at = min(at, now + timing.inputBufferAdcTime - timing.currentTime)
+                with self._state:
+                    if stop_capture.is_set() or at < self._audio_since:
+                        return
+                    generation = self._generation
                 try:
-                    audio.put_nowait((self._generation, bytes(data), at))
+                    audio.put_nowait((generation, bytes(data), at))
                 except queue.Full:
-                    discontinuity.set()
+                    gap()
 
             if stop_capture.is_set():
                 return
@@ -528,35 +830,23 @@ class VoiceSession:
                         self._reference.enable(True)
                         self._echo_available = True
                     self.events.put(VoiceEvent("ready", generation=self._generation))
-                segment = None
                 while not stop_capture.is_set():
                     if not stream.active:
                         raise RuntimeError("The microphone stream ended.")
-                    if discontinuity.is_set():
-                        discontinuity.clear()
-                        if self._measure_audio:
-                            with self._state:
-                                self._diagnostics = replace(
-                                    self._diagnostics, gaps=self._diagnostics.gaps + 1
-                                )
-                        # Discard queued audio after a gap rather than joining separate words.
-                        while True:
-                            try:
-                                audio.get_nowait()
-                            except queue.Empty:
-                                break
-                        recognizer.Reset()
-                        candidate.reset()
-                        segment = None
                     try:
                         generation, data, at = audio.get(timeout=0.10)
                     except queue.Empty:
                         continue
-                    if generation != self._generation:
-                        continue
+                    with self._state:
+                        if generation != self._generation:
+                            continue
+                        armed = self._target is not None
                     if segment != generation:
-                        recognizer.Reset()
-                        candidate.reset()
+                        if self._hybrid:
+                            recognizer = self._recognizer(rate, armed=armed)
+                        else:
+                            recognizer.Reset()
+                        candidate = self._candidate(rate, armed=armed)
                         segment = generation
                     filtered = (
                         suppressor.filter(data, at) if suppressor is not None else data
@@ -571,10 +861,12 @@ class VoiceSession:
                         filtered,
                         stop_capture,
                         raw=data if filtered is not data else None,
+                        captured_at=at,
                     )
         except Exception as exc:  # noqa: BLE001 - report native audio and Vosk worker errors
             with self._state:
                 if not stop_capture.is_set():
+                    self._boundary()
                     self.events.put(
                         VoiceEvent("error", str(exc), generation=self._generation)
                     )
@@ -593,13 +885,16 @@ class VoiceSession:
                     "WAV replay requires a session with no active microphone."
                 )
             generation = self._generation
+            armed = self._target is not None
         source = str(path) if isinstance(path, Path) else path
         with wave.open(source, "rb") as audio:
             if audio.getnchannels() != 1 or audio.getsampwidth() != 2:
                 raise ValueError("Expected 16-bit mono PCM WAV audio.")
             rate = audio.getframerate()
-            recognizer = self._recognizer(rate)
-            candidate = self._candidate(rate)
+            recognizer = self._recognizer(rate, armed=armed)
+            candidate = self._candidate(rate, armed=armed)
             while data := audio.readframes(max(1, rate // 20)):
                 self._consume(recognizer, candidate, generation, data)
-            self._accept(generation, json.loads(recognizer.FinalResult()))
+            self._accept(
+                generation, json.loads(recognizer.FinalResult()), endpoint=False
+            )

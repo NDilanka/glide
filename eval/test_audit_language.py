@@ -43,6 +43,15 @@ def sim():
 
 
 class AuditTests(unittest.TestCase):
+    def test_chart_needs_exact_series_and_cells(self):
+        actions = [{"verb": "chart", "items": [["A", 1]]}]
+        exact = dict(chart="bar", rows=[["Item", "Value"], ["A", 1]],
+                     categories="Items!$A$2:$A$2", values="Items!$B$2:$B$2")
+        for edit in ({}, {"values": "Items!$B$2:$B$3"}, {"chart": "line"},
+                     {"rows": [["Item", "Value"], ["A", True]]}):
+            row = dict(app="calc", verified=True, errors=[], readback=exact | edit)
+            self.assertEqual(audit([case(actions)], report(actions, [row]))["ok"], not edit)
+
     def test_pdf_requires_calc_and_text(self):
         actions = [{"verb": "pdf", "text": "Résumé   & summary"}]
         result = writer("Résumé & summary")

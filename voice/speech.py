@@ -225,6 +225,7 @@ class SpeechOutput:
         self._event_factory = event_factory
         self._lock = threading.Lock()
         self._playback = None
+        self._last_output_end = float("-inf")
         self._reference = reference
 
     def speak(self, status, *, consent=False, gain_db=0.0):
@@ -259,6 +260,10 @@ class SpeechOutput:
                     self._events.put(self._event_factory("speech_error", str(exc)))
         finally:
             with self._lock:
+                if playback.dac_window is not None:
+                    self._last_output_end = max(
+                        self._last_output_end, playback.dac_window[1]
+                    )
                 if self._playback is playback:
                     self._playback = None
 
@@ -270,6 +275,8 @@ class SpeechOutput:
         now = time.perf_counter()
         playback.cancelled.set()
         window = playback.dac_window
+        if window is not None:
+            self._last_output_end = max(self._last_output_end, window[1])
         if playback.process is not None and playback.process.poll() is None:
             playback.process.kill()
         if window is not None and window[0] <= now < window[1]:
@@ -284,6 +291,16 @@ class SpeechOutput:
                 return False
             current.duck_until = time.perf_counter() + 0.8
             return True
+
+    def blocks_claps(self, captured_at):
+        # Late microphone blocks can arrive after a finished output was cleared.
+        with self._lock:
+            end = self._last_output_end
+            if self._playback is not None and self._playback.dac_window is not None:
+                end = max(end, self._playback.dac_window[1])
+            return (
+                time.perf_counter() if captured_at is None else captured_at
+            ) <= end + 0.35
 
     def playing(self):
         with self._lock:

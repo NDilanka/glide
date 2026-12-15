@@ -1,0 +1,3 @@
+PASS: scroll-step reference refusal, step note and task-edit invalidation.
+PASS: anchored circle and arrow, note, editable checklist, passive pointer handling, ink and dismissal.
+PASS: step isolation, stale gesture cancellation, unchanged screenshot hashes and one-use replay.

@@ -1,0 +1,21 @@
+[
+  {
+    "mutations": 0,
+    "outcome": "revoked",
+    "independent_docx_readback": true,
+    "word_process_exited": true
+  },
+  {
+    "mutations": 0,
+    "outcome": "stale-document",
+    "independent_docx_readback": true,
+    "word_process_exited": true
+  },
+  {
+    "mutations": 1,
+    "outcome": "applied",
+    "artifact": ".docx",
+    "independent_docx_readback": true,
+    "word_process_exited": true
+  }
+]

@@ -3,6 +3,7 @@
 import argparse
 import io
 import queue
+import sys
 import threading
 import tkinter as tk
 from contextlib import closing, nullcontext
@@ -12,6 +13,7 @@ from tkinter import ttk
 from PIL import Image, ImageTk
 from playwright.sync_api import sync_playwright
 
+from .annotations import ReviewAnnotations
 from .preview import Task, trial
 from .stream import Model
 from .vision import Vision
@@ -97,6 +99,7 @@ class Studio:
             text="The replay runs on a fresh copy. Neither copy keeps your changes.",
             fill="#b9daca",
         )
+        self.annotations = ReviewAnnotations(content, self.frame, DISPLAY_SIZE)
         self.review_controls = tk.Frame(content, bg="#eaf0ec")
         self.review_controls.grid(
             row=4, column=0, columnspan=2, sticky="ew", pady=(0, 8)
@@ -129,6 +132,11 @@ class Studio:
             button.pack(
                 side="right" if button is self.cancel_button else "left", padx=4
             )
+        if sys.platform == "win32":
+            from native.stop_choice import StopChoice
+
+            self.key_choice = StopChoice(controls, self.status, self.hotkey_target)
+            self.key_choice.pack(side="right")
         tk.Label(
             content,
             textvariable=self.status,
@@ -167,6 +175,13 @@ class Studio:
                 command=lambda: self.voice.set_sensitive_stop(
                     self.sensitive_stop.get()
                 ),
+            ).pack(side="left", padx=4)
+            self.clap_stop = tk.BooleanVar(root, value=False)
+            ttk.Checkbutton(
+                voice_controls,
+                text="Stop on two claps",
+                variable=self.clap_stop,
+                command=lambda: self.voice.set_clap_stop(self.clap_stop.get()),
             ).pack(side="left", padx=4)
             tk.Label(
                 voice_controls,
@@ -211,6 +226,7 @@ class Studio:
         self.refresh()
 
     def clear_review(self):
+        self.annotations.reset()
         self.clear_read(release=False)
         self.review_index = 0
         self.review_controls.grid_remove()
@@ -238,6 +254,8 @@ class Studio:
                 self.frame.create_rectangle(
                     *rect, outline=color, width=stroke, tags=("review-target",)
                 )
+            return rect
+        return None
 
     def review_step(self, offset):
         preview = self.preview
@@ -249,6 +267,7 @@ class Studio:
         self.review_prev.configure(state="normal" if index else "disabled")
         self.review_next.configure(state="normal" if index < total else "disabled")
         if index == total:
+            self.annotations.hide()
             self.review_label.configure(text="Preview result")
             self.show_frame(preview.result_png)
         else:
@@ -256,7 +275,8 @@ class Studio:
                 text=f"Step {index + 1} of {total} · {preview.steps[index][0]}"
             )
             step = preview.review[index]
-            self.show_frame(step.png, step.box)
+            rect = self.show_frame(step.png, step.box)
+            self.annotations.show(preview, index, rect)
             if self.reader is not None and step.text_label and step.box:
                 self.read_controls.grid()
                 self.read_button.state(["!disabled"])
@@ -382,12 +402,21 @@ class Studio:
                 is (self.stop or (self.read_request[0] if self.read_request else None))
                 and self.voice.is_current(event)
             ):
-                if event.precautionary:
+                if getattr(event, "clap_stop", False):
+                    self.voice_status.set("Two claps detected · Work stopped")
+                elif event.precautionary:
                     self.voice_status.set("Uncertain voice match · Work stopped")
                 if self.read_request:
                     self.read_status.set("Voice Stop heard. Stopping…")
                 else:
                     self.status.set("Voice Stop heard. Stopping…")
+
+    def hotkey_target(self):
+        stop, read = self.stop, self.read_request
+        if stop is not None:
+            self.manual_stop = True
+            return stop
+        return read[0] if read else None
 
     def cancel(self):
         if self.read_request and not self.read_request[0].is_set():

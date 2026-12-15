@@ -1,5 +1,7 @@
 # Glide
 
+**Development branch · launch on hold.** The links to alpha.2 below describe the public build. The [development guide](LAUNCHER.md) covers four entry points. Read the [test results](evidence/alpha3/README.md) and [remaining qualification work](PARITY.md) before trying this checkout.
+
 **Plan desktop actions in plain English, review them, and check the result.** Glide is an MIT-licensed, local-first computer-use runtime for Windows and Linux. This alpha runs on a CPU and needs no API key.
 
 > Pin Coral, then create a document containing “Field notes are ready.”
@@ -12,7 +14,7 @@ The recording shortens waiting time. Notes runs in a disposable simulator. Libre
 
 ## What's in alpha.2
 
-Open the [preview launcher](LAUNCHER.md) to choose between two modes.
+The published preview launcher offers two modes.
 
 - **Reviewed workflows** plans up to four operations. Review the proposed targets and contents, then approve a single run. [Planner settings](language/README.md) lets you switch between the installed model and a local streaming endpoint.
 - **Live lab** explores disposable apps and lets you review annotated screenshots before a one-use replay. Try [finding an offscreen dossier](live/SCROLL.md) or [reading a highlighted button with a local visual model](live/REVIEW_READER.md).

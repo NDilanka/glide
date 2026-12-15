@@ -1,0 +1,16 @@
+{
+  "platform": "Windows",
+  "browser": "Edge",
+  "source": "generated canvas video stream",
+  "unique_match": true,
+  "duplicate_refused": true,
+  "changed_view_discarded": true,
+  "stop_discards_late_reply": true,
+  "whole_display_refused": true,
+  "unchanged_skipped": true,
+  "cropped_pixels_only": true,
+  "outside_region_ignored": true,
+  "preview_coordinates_verified": true,
+  "selection_discards_late_reply": true,
+  "resize_requires_new_scope": true
+}

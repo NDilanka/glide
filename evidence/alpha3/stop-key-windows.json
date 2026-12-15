@@ -1,0 +1,8 @@
+{
+  "shortcut": "Ctrl+Alt+Shift+F10",
+  "registered": true,
+  "duplicate_denied": true,
+  "own_queue_callback": true,
+  "released_and_reacquired": true,
+  "physical_input_tested": false
+}

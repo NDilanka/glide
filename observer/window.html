@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Glide · Find on screen</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:30px 6%;max-width:1240px;background:#eff4f1;color:#17342e;font:16px/1.45 system-ui}
+header,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:30px;letter-spacing:-.8px;margin:0}
+button,input{border:1px solid #b5c7bd;background:white;color:inherit;font:inherit;padding:10px 16px;border-radius:7px}
+button{font-weight:600;cursor:pointer}input{flex:1;min-width:200px}button:disabled{opacity:.45;cursor:auto}
+#start{background:#155b47;color:white}#stop{background:#922c34;color:white}#state{font-weight:600;color:#356354}
+#preview{width:100%;position:relative;box-shadow:0 0 0 1px #a9bfb4;border-radius:10px;overflow:hidden;background:#122c27}
+#preview:has(video:not([data-live])){display:none}
+video{display:block;width:100%;height:auto;pointer-events:none}#preview{touch-action:none;cursor:crosshair;user-select:none}
+#mark,#area{pointer-events:none;position:absolute}#mark{border:3px solid #ffb01b;box-shadow:0 0 0 2px #271804;border-radius:6px}
+#area{border:2px dashed #d6f0ff;box-shadow:0 0 0 1px #153c55}
+#scope{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}#scope[hidden]{display:none}
+#result{min-height:1.5em}small{color:#426459}
+</style>
+<header><h1>Find on screen</h1><span id="state">Sharing off</span></header>
+<p>Choose one window or tab. Glide looks for the words you type and highlights them here. Nothing is clicked.</p>
+<form id="form"><input id="query" aria-label="Words to find" maxlength="96" placeholder="Words to find, e.g. Export as PDF" autocomplete="off" spellcheck="false" required>
+<button id="start" type="submit">Choose window</button><button id="stop" type="button" disabled>Stop · Esc</button></form>
+<p role="status" id="result">Only share non-sensitive content. Entire displays are refused.</p>
+<div id="scope" hidden><span id="scope-label">Drag in the preview to limit the scan.</span><button id="whole" type="button">Scan whole preview</button></div>
+<div id="preview"><video muted playsinline></video><div hidden id="area" aria-hidden="true"></div><div hidden id="mark" aria-hidden="true"></div></div>
+<p><small>Local English OCR · No audio · No files saved by Glide. Stop sharing before switching to private content.</small></p>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const video=document.querySelector("video"), query=el("query"), mark=el("mark"), start=el("start"), stop=el("stop");
+const preview=el("preview"), area=el("area"), whole=el("whole");
+const frame=document.createElement("canvas"), ctx=frame.getContext("2d",{willReadFrequently:true});
+let stream=null, epoch=0, timer, busy=false, version=0, last=null;
+let region=null, drag=null, geometry=null, paused=false;
+function say(text){el("result").textContent=text}
+function clear(){mark.hidden=true;last=null;frame.width=frame.height=1}
+function invalidate(){version++;clear()}
+function outline(element, box){
+  const [left,top,right,bottom]=box;
+  Object.assign(element.style,{left:`${left*100}%`,top:`${top*100}%`,width:`${(right-left)*100}%`,height:`${(bottom-top)*100}%`});
+  element.hidden=false;
+}
+function points(a,b){return [Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]}
+function releaseDrag(){
+  const pointer=drag?.pointer;
+  drag=null;
+  if(pointer!==undefined && preview.hasPointerCapture(pointer))preview.releasePointerCapture(pointer);
+}
+function renderScope(){
+  if(drag)outline(area,points(drag.start,drag.end));
+  else if(region)outline(area,region);
+  else area.hidden=true;
+  whole.disabled=!region&&!paused&&!drag;
+  el("scope-label").textContent=paused?"Scan paused. Drag a new area or choose the whole preview.":
+      region?"Scanning the outlined area. Drag to change it.":"Drag in the preview to limit the scan.";
+}
+function halt(message){
+  epoch++; clearTimeout(timer); invalidate();
+  releaseDrag();region=null;geometry=null;paused=false;renderScope();el("scope").hidden=true;
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null; video.srcObject=null; delete video.dataset.live;
+  start.disabled=false;stop.disabled=true;el("state").textContent="Sharing off";say(message)
+}
+function currentSource(){
+ const t=stream?.getVideoTracks()[0];
+ return t && t.readyState==="live" && ["browser","window"].includes(t.getSettings().displaySurface)
+}
+function synchronizeGeometry(){
+  if(!video.hasAttribute("data-live"))return false;
+  const rect=video.getBoundingClientRect();
+  const next={w:video.videoWidth,h:video.videoHeight,width:rect.width,height:rect.height};
+  if(!next.w||!next.h||!next.width||!next.height)return false;
+  if(geometry && Object.keys(next).some(key=>geometry[key]!==next[key])){
+    const hadArea=Boolean(region||drag||paused);
+    releaseDrag();region=null;paused=hadArea;invalidate();renderScope();
+    say(hadArea?"The preview resized. Choose a new scan area.":"The preview resized. Checking again…");
+  }
+  geometry=next;
+  return true;
+}
+video.addEventListener("resize",synchronizeGeometry);
+new ResizeObserver(synchronizeGeometry).observe(video);
+function point(event){
+  const rect=video.getBoundingClientRect(), clamp=value=>Math.max(0,Math.min(1,value));
+  return [clamp((event.clientX-rect.left)/rect.width),clamp((event.clientY-rect.top)/rect.height)];
+}
+preview.onpointerdown=event=>{
+  if(event.button!==0||!event.isPrimary||!currentSource()||!synchronizeGeometry())return;
+  event.preventDefault();
+  releaseDrag();region=null;paused=true;invalidate();
+  const start=point(event);
+  drag={pointer:event.pointerId,start,end:start};
+  preview.setPointerCapture(event.pointerId);renderScope();say("Selecting a scan area…");
+};
+preview.onpointermove=event=>{
+  if(!synchronizeGeometry()||drag?.pointer!==event.pointerId)return;
+  drag.end=point(event);renderScope();
+};
+preview.onpointerup=event=>{
+  if(!synchronizeGeometry()||drag?.pointer!==event.pointerId)return;
+  const box=points(drag.start,point(event));
+  releaseDrag();invalidate();
+  if((box[2]-box[0])*Math.min(geometry.width,geometry.w)>=12 &&
+     (box[3]-box[1])*Math.min(geometry.height,geometry.h)>=12){
+    region=box;paused=false;say("Looking inside the selected area…");
+  }else say("Drag a larger scan area or choose the whole preview.");
+  renderScope();
+};
+function cancelDrag(event){
+  if(drag?.pointer!==event.pointerId)return;
+  releaseDrag();invalidate();renderScope();say("Scan paused. Choose a scan area.");
+}
+preview.onpointercancel=cancelDrag;
+preview.onlostpointercapture=cancelDrag;
+whole.onclick=()=>{
+  if(!currentSource())return;
+  releaseDrag();region=null;paused=false;invalidate();renderScope();say("Looking across the whole preview…");
+};
+const end=()=>halt("Stopped. Choose a window to start again.");
+stop.onclick=end;
+window.addEventListener("keydown",e=>{if(e.key==="Escape")end()});
+window.addEventListener("pagehide",end);
+query.oninput=()=>{invalidate();if(stream&&!paused)say("Looking for the new text…")};
+function capture(){
+  if(!synchronizeGeometry()||paused||video.readyState<2)return null;
+  const {w:fullWidth,h:fullHeight}=geometry, box=region||[0,0,1,1];
+  const x=Math.ceil(box[0]*fullWidth),y=Math.ceil(box[1]*fullHeight);
+  const width=Math.floor(box[2]*fullWidth)-x,height=Math.floor(box[3]*fullHeight)-y;
+  if(width<3||height<3)return null;
+  const scale=Math.min(1,1440/width,900/height);
+  frame.width=Math.max(1,Math.round(width*scale));frame.height=Math.max(1,Math.round(height*scale));
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(video,x,y,width,height,0,0,frame.width,frame.height);
+  return {x,y,width,height,fullWidth,fullHeight};
+}
+function same(a,b){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}
+async function scan(id){
+ if(id!==epoch)return;
+ if(!currentSource())return end();
+ const text=query.value.trim(), track=stream.getVideoTracks()[0];
+ try{
+   if(busy||!synchronizeGeometry()||paused)return;
+   if(!text || track.muted){clear();say(!text?"Enter words to find.":"Waiting for the shared window…");return}
+   const crop=capture(), stamp=version;
+   if(!crop)return;
+   const w=frame.width,h=frame.height, pixels=ctx.getImageData(0,0,w,h).data;
+   if(last && last.w===w && last.h===h && same(last.pixels,pixels))return;
+   mark.hidden=true;last=null;busy=true;
+   let matches;
+   try {matches=await window.findLocal(frame.toDataURL("image/png").split(",")[1],text)}
+   finally {busy=false}
+   if(id!==epoch||track.muted||!currentSource()||!synchronizeGeometry()||stamp!==version)return;
+   if(!capture()||stamp!==version||frame.width!==w||frame.height!==h||!same(pixels,ctx.getImageData(0,0,w,h).data)){
+     say("The view changed. Checking again…");return
+   }
+   last={w,h,pixels};
+   if(matches.length!==1){say(matches.length?"Several matches. Enter a longer phrase.":"No clear match yet. Watching for changes…");return}
+   const [x,y,r,b]=matches[0];
+   const xFull=value=>(crop.x+value*crop.width/w)/crop.fullWidth;
+   const yFull=value=>(crop.y+value*crop.height/h)/crop.fullHeight;
+   outline(mark,[xFull(Math.max(0,x-5)),yFull(Math.max(0,y-5)),xFull(Math.min(w,r+5)),yFull(Math.min(h,b+5))]);
+   say("Found one match. Highlighted in the preview.")
+ }catch{if(id===epoch)halt("Local reading failed. Check the OCR installation.")}
+ finally{if(id===epoch)timer=setTimeout(()=>scan(id),180)}
+}
+el("form").onsubmit=async e=>{
+ e.preventDefault();if(start.disabled||!query.value.trim())return;
+ const id=++epoch;start.disabled=true;stop.disabled=false;
+ try{
+   const selected=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"window"},audio:false,monitorTypeSurfaces:"exclude",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"});
+   if(id!==epoch){selected.getTracks().forEach(t=>t.stop());return}
+   stream=selected;
+   if(!currentSource()||stream.getTracks().length!==1)return halt("Choose a single window or tab. Sharing ended.");
+   const track=stream.getVideoTracks()[0];
+   track.onended=()=>{if(id===epoch)end()};
+   track.onmute=()=>{if(id===epoch){invalidate();say("Window unavailable.")}};
+   video.srcObject=stream; await video.play();
+   if(id!==epoch)return;
+   video.dataset.live="";el("scope").hidden=false;renderScope();synchronizeGeometry();
+   el("state").textContent="Sharing · Read only";say("Reading locally…");scan(id)
+ }catch{if(id===epoch)halt("Sharing did not start. Check screen sharing permissions and try again.")}
+};
+</script></html>

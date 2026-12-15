@@ -1,0 +1,2872 @@
+{
+  "platform": "Linux",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "planner_sha256": "2ab7500267c5d3fec8a4685e9d543e18c6791485afe931162f77537260506189",
+  "inputs_sha256": "acd65525035d3118f0a4063db456fd99900090becb5bb26b7c207beaded89d67",
+  "load_ms": 3830.81,
+  "cases": [
+    {
+      "id": "preview01",
+      "instruction": "Move Cedar from Files into the archive, please.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "cedar"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 14105.29,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "files",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "archive"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-files",
+                "app": "files",
+                "x": 73,
+                "y": 87,
+                "t": 548
+              },
+              {
+                "target": "folder-reports",
+                "app": "files",
+                "x": 728,
+                "y": 285,
+                "t": 1098.3999999761581
+              },
+              {
+                "target": "file-cedar",
+                "app": "files",
+                "x": 385,
+                "y": 379,
+                "t": 1681
+              },
+              {
+                "target": "archive-file",
+                "app": "files",
+                "x": 730,
+                "y": 414,
+                "t": 2065.100000023842
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": true,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.449608,
+                  "frame": 1,
+                  "inference_us": 42284,
+                  "point": [
+                    73,
+                    87
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 363212,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 297529
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 93.912506,
+                  "frame": 1,
+                  "inference_us": 201810,
+                  "point": [
+                    728,
+                    285
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 542817,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 321468
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.894089,
+                  "frame": 1,
+                  "inference_us": 323771,
+                  "point": [
+                    385,
+                    379
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 576503,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 244859
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 95.8601,
+                  "frame": 1,
+                  "inference_us": 160473,
+                  "point": [
+                    730,
+                    414
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 382813,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 216910
+            }
+          ],
+          "words": [
+            "Files",
+            "Reports",
+            "Cedar",
+            "Archive"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 3040.11
+    },
+    {
+      "id": "preview02",
+      "instruction": "Could you stick Quartz at the top of the notes list?",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "quartz"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1197.16,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "notes",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": true
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-notes",
+                "app": "notes",
+                "x": 78,
+                "y": 87,
+                "t": 401.60000002384186
+              },
+              {
+                "target": "note-quartz",
+                "app": "notes",
+                "x": 194,
+                "y": 237,
+                "t": 688.3000000119209
+              },
+              {
+                "target": "pin-note",
+                "app": "notes",
+                "x": 730,
+                "y": 155,
+                "t": 999
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": true,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.703438,
+                  "frame": 1,
+                  "inference_us": 48860,
+                  "point": [
+                    78,
+                    87
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 346238,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 282125
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.549622,
+                  "frame": 1,
+                  "inference_us": 92715,
+                  "point": [
+                    194,
+                    237
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 275912,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 176674
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.861053,
+                  "frame": 1,
+                  "inference_us": 114856,
+                  "point": [
+                    730,
+                    155
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 310827,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 187096
+            }
+          ],
+          "words": [
+            "Notes",
+            "Quartz",
+            "Pin"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 1897.21
+    },
+    {
+      "id": "preview03",
+      "instruction": "Please fetch a local copy of the Basil report.",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "basil"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1503.16,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "browser",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [
+              {
+                "filename": "basil.txt",
+                "content": "Basil report\n"
+              }
+            ],
+            "clicks": [
+              {
+                "target": "launch-browser",
+                "app": "browser",
+                "x": 89,
+                "y": 219,
+                "t": 471.69999998807907
+              },
+              {
+                "target": "page-basil",
+                "app": "browser",
+                "x": 268,
+                "y": 309,
+                "t": 842.5999999642372
+              },
+              {
+                "target": "save-download",
+                "app": "browser",
+                "x": 786,
+                "y": 353,
+                "t": 1722.8999999761581
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": true,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [
+            {
+              "filename": "basil.txt",
+              "content": "Basil report\n"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.728424,
+                  "frame": 1,
+                  "inference_us": 60039,
+                  "point": [
+                    89,
+                    219
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 409476,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 319263
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.552223,
+                  "frame": 1,
+                  "inference_us": 128829,
+                  "point": [
+                    268,
+                    309
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 349401,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 213990
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": null,
+                  "frame": 1,
+                  "inference_us": 106577,
+                  "point": null,
+                  "status": "abstain",
+                  "transcription": null
+                },
+                {
+                  "cancelled": false,
+                  "confidence": 96.475395,
+                  "frame": 2,
+                  "inference_us": 174965,
+                  "point": [
+                    786,
+                    353
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 2,
+              "concurrent_samples": 0,
+              "dispatched": 2,
+              "elapsed_us": 881452,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 4,
+              "recaptures": 1,
+              "capture_us": 590864
+            }
+          ],
+          "words": [
+            "Browser",
+            "Basil",
+            "Save"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 2549.39
+    },
+    {
+      "id": "preview04",
+      "instruction": "Start a fresh memo containing “The loading dock closes at 4:15.”",
+      "actions": [
+        {
+          "verb": "write",
+          "text": "The loading dock closes at 4:15."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1274.08,
+      "results": [
+        {
+          "app": "writer",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "text": "The loading dock closes at 4:15."
+          }
+        }
+      ],
+      "execution_ms": 1439.55
+    },
+    {
+      "id": "preview05",
+      "instruction": "Make a workbook with Markers = 13 and Clipboards = 4.",
+      "actions": [
+        {
+          "verb": "sheet",
+          "items": [
+            [
+              "Markers",
+              13
+            ],
+            [
+              "Clipboards",
+              4
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 2338.52,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "rows": [
+              [
+                "Item",
+                "Value"
+              ],
+              [
+                "Markers",
+                13
+              ],
+              [
+                "Clipboards",
+                4
+              ],
+              [
+                "Total",
+                17
+              ]
+            ],
+            "formula": "SUM(B2:B3)",
+            "total": 17
+          }
+        }
+      ],
+      "execution_ms": 1234.62
+    },
+    {
+      "id": "preview06",
+      "instruction": "Could you make a new PDF with the text “Visitor badges are at reception.”?",
+      "actions": [
+        {
+          "verb": "pdf",
+          "text": "Visitor badges are at reception."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.1,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "text": "Visitor badges are at reception."
+          }
+        }
+      ],
+      "execution_ms": 1072.53
+    },
+    {
+      "id": "preview07",
+      "instruction": "Build a spreadsheet with Inbound 12, Returns -3, and Transfers 2.",
+      "actions": [
+        {
+          "verb": "sheet",
+          "items": [
+            [
+              "Inbound",
+              12
+            ],
+            [
+              "Returns",
+              -3
+            ],
+            [
+              "Transfers",
+              2
+            ]
+          ]
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1702.84,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "rows": [
+              [
+                "Item",
+                "Value"
+              ],
+              [
+                "Inbound",
+                12
+              ],
+              [
+                "Returns",
+                -3
+              ],
+              [
+                "Transfers",
+                2
+              ],
+              [
+                "Total",
+                11
+              ]
+            ],
+            "formula": "SUM(B2:B4)",
+            "total": 11
+          }
+        }
+      ],
+      "execution_ms": 1212.99
+    },
+    {
+      "id": "preview08",
+      "instruction": "Generate a PDF that reads ‘Café inventory & delivery notes.’",
+      "actions": [
+        {
+          "verb": "pdf",
+          "text": "Café inventory & delivery notes."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 0.13,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "text": "Café inventory & delivery notes."
+          }
+        }
+      ],
+      "execution_ms": 1195.14
+    },
+    {
+      "id": "preview09",
+      "instruction": "File Delta away in the archive, then pin Coral.",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "delta"
+        },
+        {
+          "verb": "pin",
+          "target": "coral"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 2066.09,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "files",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "archive"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-files",
+                "app": "files",
+                "x": 73,
+                "y": 87,
+                "t": 409.30000001192093
+              },
+              {
+                "target": "folder-reports",
+                "app": "files",
+                "x": 728,
+                "y": 285,
+                "t": 824.7000000476837
+              },
+              {
+                "target": "file-delta",
+                "app": "files",
+                "x": 381,
+                "y": 275,
+                "t": 1337
+              },
+              {
+                "target": "archive-file",
+                "app": "files",
+                "x": 730,
+                "y": 414,
+                "t": 1742.4000000357628
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": true,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.449608,
+                  "frame": 1,
+                  "inference_us": 40713,
+                  "point": [
+                    73,
+                    87
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 328131,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 272074
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 93.912506,
+                  "frame": 1,
+                  "inference_us": 154277,
+                  "point": [
+                    728,
+                    285
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 411291,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 239576
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 95.660385,
+                  "frame": 1,
+                  "inference_us": 128754,
+                  "point": [
+                    381,
+                    275
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 507039,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 369367
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 95.8601,
+                  "frame": 1,
+                  "inference_us": 172959,
+                  "point": [
+                    730,
+                    414
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 411145,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 226019
+            }
+          ],
+          "words": [
+            "Files",
+            "Reports",
+            "Delta",
+            "Archive"
+          ],
+          "verified": true
+        },
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "notes",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": true
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-notes",
+                "app": "notes",
+                "x": 78,
+                "y": 153,
+                "t": 521.6000000238419
+              },
+              {
+                "target": "note-coral",
+                "app": "notes",
+                "x": 236,
+                "y": 194,
+                "t": 1040.9000000357628
+              },
+              {
+                "target": "pin-note",
+                "app": "notes",
+                "x": 779,
+                "y": 178,
+                "t": 1630.2000000476837
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": true,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.515152,
+                  "frame": 1,
+                  "inference_us": 71204,
+                  "point": [
+                    78,
+                    153
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 416308,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 328452
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.63105,
+                  "frame": 1,
+                  "inference_us": 179178,
+                  "point": [
+                    236,
+                    194
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 530244,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 313958
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.861053,
+                  "frame": 1,
+                  "inference_us": 177337,
+                  "point": [
+                    779,
+                    178
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 566812,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 381538
+            }
+          ],
+          "words": [
+            "Notes",
+            "Coral",
+            "Pin"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 4372.95
+    },
+    {
+      "id": "preview10",
+      "instruction": "Download Mocha, then create a document containing “The next checkpoint is Friday.”",
+      "actions": [
+        {
+          "verb": "download",
+          "target": "mocha"
+        },
+        {
+          "verb": "write",
+          "text": "The next checkpoint is Friday."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 3348.51,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "browser",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [
+              {
+                "filename": "mocha.txt",
+                "content": "Mocha report\n"
+              }
+            ],
+            "clicks": [
+              {
+                "target": "launch-browser",
+                "app": "browser",
+                "x": 89,
+                "y": 153,
+                "t": 570.1000000238419
+              },
+              {
+                "target": "page-mocha",
+                "app": "browser",
+                "x": 490,
+                "y": 321,
+                "t": 918
+              },
+              {
+                "target": "save-download",
+                "app": "browser",
+                "x": 786,
+                "y": 365,
+                "t": 1678.800000011921
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": true,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [
+            {
+              "filename": "mocha.txt",
+              "content": "Mocha report\n"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.728424,
+                  "frame": 1,
+                  "inference_us": 76400,
+                  "point": [
+                    89,
+                    153
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 469617,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 376172
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.879265,
+                  "frame": 1,
+                  "inference_us": 135308,
+                  "point": [
+                    490,
+                    321
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 336629,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 195754
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": null,
+                  "frame": 1,
+                  "inference_us": 130944,
+                  "point": null,
+                  "status": "abstain",
+                  "transcription": null
+                },
+                {
+                  "cancelled": false,
+                  "confidence": 96.475395,
+                  "frame": 2,
+                  "inference_us": 149930,
+                  "point": [
+                    786,
+                    365
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 2,
+              "concurrent_samples": 0,
+              "dispatched": 2,
+              "elapsed_us": 766611,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 4,
+              "recaptures": 1,
+              "capture_us": 472037
+            }
+          ],
+          "words": [
+            "Browser",
+            "Mocha",
+            "Save"
+          ],
+          "verified": true
+        },
+        {
+          "app": "writer",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "text": "The next checkpoint is Friday."
+          }
+        }
+      ],
+      "execution_ms": 3858.14
+    },
+    {
+      "id": "preview11",
+      "instruction": "Make a sheet with Copper 9 and Zinc 2, then draft a PDF containing “Inventory count complete.”",
+      "actions": [
+        {
+          "verb": "sheet",
+          "items": [
+            [
+              "Copper",
+              9
+            ],
+            [
+              "Zinc",
+              2
+            ]
+          ]
+        },
+        {
+          "verb": "pdf",
+          "text": "Inventory count complete."
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 1326.95,
+      "results": [
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "rows": [
+              [
+                "Item",
+                "Value"
+              ],
+              [
+                "Copper",
+                9
+              ],
+              [
+                "Zinc",
+                2
+              ],
+              [
+                "Total",
+                11
+              ]
+            ],
+            "formula": "SUM(B2:B3)",
+            "total": 11
+          }
+        },
+        {
+          "app": "calc",
+          "errors": [],
+          "verified": true,
+          "readback": {
+            "text": "Inventory count complete."
+          }
+        }
+      ],
+      "execution_ms": 2302.17
+    },
+    {
+      "id": "preview12",
+      "instruction": "Pin Fern, then download Lemon, and then archive April.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "fern"
+        },
+        {
+          "verb": "download",
+          "target": "lemon"
+        },
+        {
+          "verb": "archive",
+          "target": "april"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 3200.72,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "notes",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": true
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-notes",
+                "app": "notes",
+                "x": 78,
+                "y": 87,
+                "t": 395
+              },
+              {
+                "target": "note-fern",
+                "app": "notes",
+                "x": 183,
+                "y": 172,
+                "t": 705.4000000357628
+              },
+              {
+                "target": "pin-note",
+                "app": "notes",
+                "x": 730,
+                "y": 155,
+                "t": 1051.199999988079
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": true,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.703438,
+                  "frame": 1,
+                  "inference_us": 43495,
+                  "point": [
+                    78,
+                    87
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 337950,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 277038
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.942719,
+                  "frame": 1,
+                  "inference_us": 94537,
+                  "point": [
+                    183,
+                    172
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 298936,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 194624
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.861053,
+                  "frame": 1,
+                  "inference_us": 142841,
+                  "point": [
+                    730,
+                    155
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 344414,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 196321
+            }
+          ],
+          "words": [
+            "Notes",
+            "Fern",
+            "Pin"
+          ],
+          "verified": true
+        },
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "browser",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [
+              {
+                "filename": "lemon.txt",
+                "content": "Lemon report\n"
+              }
+            ],
+            "clicks": [
+              {
+                "target": "launch-browser",
+                "app": "browser",
+                "x": 89,
+                "y": 153,
+                "t": 471
+              },
+              {
+                "target": "page-lemon",
+                "app": "browser",
+                "x": 703,
+                "y": 321,
+                "t": 841
+              },
+              {
+                "target": "save-download",
+                "app": "browser",
+                "x": 786,
+                "y": 365,
+                "t": 1625.9000000357628
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": true,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [
+            {
+              "filename": "lemon.txt",
+              "content": "Lemon report\n"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.728424,
+                  "frame": 1,
+                  "inference_us": 40688,
+                  "point": [
+                    89,
+                    153
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 428045,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 372965
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.848183,
+                  "frame": 1,
+                  "inference_us": 129034,
+                  "point": [
+                    703,
+                    321
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 360389,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 224487
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": null,
+                  "frame": 1,
+                  "inference_us": 115096,
+                  "point": null,
+                  "status": "abstain",
+                  "transcription": null
+                },
+                {
+                  "cancelled": false,
+                  "confidence": 96.475395,
+                  "frame": 2,
+                  "inference_us": 167117,
+                  "point": [
+                    786,
+                    365
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 2,
+              "concurrent_samples": 0,
+              "dispatched": 2,
+              "elapsed_us": 790420,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 4,
+              "recaptures": 1,
+              "capture_us": 495861
+            }
+          ],
+          "words": [
+            "Browser",
+            "Lemon",
+            "Save"
+          ],
+          "verified": true
+        },
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "files",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "archive"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-files",
+                "app": "files",
+                "x": 73,
+                "y": 219,
+                "t": 496.5999999642372
+              },
+              {
+                "target": "folder-invoices",
+                "app": "files",
+                "x": 769,
+                "y": 298,
+                "t": 805.2999999523163
+              },
+              {
+                "target": "file-april",
+                "app": "files",
+                "x": 419,
+                "y": 293,
+                "t": 1187.5
+              },
+              {
+                "target": "archive-file",
+                "app": "files",
+                "x": 771,
+                "y": 430,
+                "t": 1498.7999999523163
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": true,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.449608,
+                  "frame": 1,
+                  "inference_us": 43768,
+                  "point": [
+                    73,
+                    219
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 367822,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 312066
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.44133,
+                  "frame": 1,
+                  "inference_us": 111368,
+                  "point": [
+                    769,
+                    298
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 305513,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 185355
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.536552,
+                  "frame": 1,
+                  "inference_us": 192125,
+                  "point": [
+                    419,
+                    293
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 379189,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 180797
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 95.652824,
+                  "frame": 1,
+                  "inference_us": 118477,
+                  "point": [
+                    771,
+                    430
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 310461,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 185546
+            }
+          ],
+          "words": [
+            "Files",
+            "Invoices",
+            "April",
+            "Archive"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 5080.62
+    },
+    {
+      "id": "preview13",
+      "instruction": "Is Quartz already pinned in Notes?",
+      "actions": [],
+      "clarify": "I cannot schedule, check status or undo changes. Ask for an explicit action now.",
+      "planning_ms": 0.06,
+      "results": []
+    },
+    {
+      "id": "preview14",
+      "instruction": "Download the report for the morning meeting.",
+      "actions": [],
+      "clarify": "Specify exactly one matching item per operation",
+      "planning_ms": 1260.52,
+      "results": []
+    },
+    {
+      "id": "preview15",
+      "instruction": "Append “Packing is complete.” to the existing Word document.",
+      "actions": [],
+      "clarify": "Only new documents are supported",
+      "planning_ms": 1806.55,
+      "results": []
+    },
+    {
+      "id": "preview16",
+      "instruction": "Archive Atlas, then don't pin Fern.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.1,
+      "results": []
+    },
+    {
+      "id": "preview17",
+      "instruction": "Convert the existing Word document to a PDF.",
+      "actions": [],
+      "clarify": "Try Create a PDF containing \"your exact text\"",
+      "planning_ms": 0.05,
+      "results": []
+    },
+    {
+      "id": "preview18",
+      "instruction": "Make a spreadsheet with Gravel 2.5 and Sand 7.",
+      "actions": [],
+      "clarify": "Give the values as whole numbers",
+      "planning_ms": 1525.24,
+      "results": []
+    }
+  ],
+  "browser": "Chromium",
+  "office": "LibreOffice"
+}

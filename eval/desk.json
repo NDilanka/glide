@@ -1,0 +1,98 @@
+[
+  {
+    "id": "desk01",
+    "instruction": "Start a fresh Word document titled \"Porch Light Rota\". Its only line of body text should be \"Leave the side light on until the last volunteer gets back.\"",
+    "expected": [{"verb": "heading", "title": "Porch Light Rota", "text": "Leave the side light on until the last volunteer gets back."}],
+    "category": "heading"
+  },
+  {
+    "id": "desk02",
+    "instruction": "Could you put this into a new Word document? Use \"Rain Plan\" for the title and \"Meet under the bandstand if the lawn is wet.\" as the single line below it.",
+    "expected": [{"verb": "heading", "title": "Rain Plan", "text": "Meet under the bandstand if the lawn is wet."}],
+    "category": "heading"
+  },
+  {
+    "id": "desk03",
+    "instruction": "I need a new Word doc for the tool shed. Call it \"Borrowed Tools\" and put exactly \"Write your name beside anything you take home.\" in the body.",
+    "expected": [{"verb": "heading", "title": "Borrowed Tools", "text": "Write your name beside anything you take home."}],
+    "category": "heading"
+  },
+  {
+    "id": "desk04",
+    "instruction": "Make a new horizontal bar chart of our seed packets, in this order: Basil has 14, Dill has 6, and Thyme has 9.",
+    "expected": [{"verb": "chart", "items": [["Basil", 14], ["Dill", 6], ["Thyme", 9]]}],
+    "category": "chart"
+  },
+  {
+    "id": "desk05",
+    "instruction": "I'd like a new bar chart with the bars running left to right. Use these two labels and counts: Checked in (18), Still out (4).",
+    "expected": [{"verb": "chart", "items": [["Checked in", 18], ["Still out", 4]]}],
+    "category": "chart"
+  },
+  {
+    "id": "desk06",
+    "instruction": "Show the four booth totals in a fresh horizontal bar chart. Set North to 12, East to 8, South to 15, and West to 10, in that sequence.",
+    "expected": [{"verb": "chart", "items": [["North", 12], ["East", 8], ["South", 15], ["West", 10]]}],
+    "category": "chart"
+  },
+  {
+    "id": "desk07",
+    "instruction": "First pin the note called Coral. After that, create a new Word document titled \"Front Desk Swap\" with one body line, \"Nadia is covering the first half of Tuesday.\"",
+    "expected": [{"verb": "pin", "target": "coral"}, {"verb": "heading", "title": "Front Desk Swap", "text": "Nadia is covering the first half of Tuesday."}],
+    "category": "multi"
+  },
+  {
+    "id": "desk08",
+    "instruction": "Archive the Atlas file, then make a new horizontal bar chart showing Returned at 11 and Pending at 3, in that order.",
+    "expected": [{"verb": "archive", "target": "atlas"}, {"verb": "chart", "items": [["Returned", 11], ["Pending", 3]]}],
+    "category": "multi"
+  },
+  {
+    "id": "desk09",
+    "instruction": "Make a new Word doc titled \"Keys for Saturday\" with the single body line \"The spare set is in the blue drawer.\" Then pin the Fern note and archive the Delta file.",
+    "expected": [{"verb": "heading", "title": "Keys for Saturday", "text": "The spare set is in the blue drawer."}, {"verb": "pin", "target": "fern"}, {"verb": "archive", "target": "delta"}],
+    "category": "multi"
+  },
+  {
+    "id": "desk10",
+    "instruction": "Could you move the Atlas file into the archive for me?",
+    "expected": [{"verb": "archive", "target": "atlas"}],
+    "category": "archive"
+  },
+  {
+    "id": "desk11",
+    "instruction": "Please put a pin on the Quartz note so I can get to it quickly.",
+    "expected": [{"verb": "pin", "target": "quartz"}],
+    "category": "pin"
+  },
+  {
+    "id": "desk12",
+    "instruction": "Turn the snack counts into a pie chart, with Pretzels at 7 and Crackers at 5.",
+    "expected": [],
+    "category": "clarify"
+  },
+  {
+    "id": "desk13",
+    "instruction": "Email the Fern note to Jamie before the meeting.",
+    "expected": [],
+    "category": "clarify"
+  },
+  {
+    "id": "desk14",
+    "instruction": "Please leave Coral exactly as it is. Don't pin it.",
+    "expected": [],
+    "category": "clarify"
+  },
+  {
+    "id": "desk15",
+    "instruction": "Make a new horizontal bar chart for Tea and Coffee. I have the Tea count, 6, but I'm still waiting on the Coffee count.",
+    "expected": [],
+    "category": "clarify"
+  },
+  {
+    "id": "desk16",
+    "instruction": "Rename the Delta file to Winter Receipts.",
+    "expected": [],
+    "category": "clarify"
+  }
+]

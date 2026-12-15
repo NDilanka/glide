@@ -1,0 +1,4 @@
+PASS: Windows queue message stopped a pending Live lab action before delivery.
+PASS: Voice Stop cancelled preview and replay before delivery (193 and 125 ms WAV processing).
+PASS: Opt-in and revocation. Draft and replay approval stayed manual.
+PASS: The voice session closed with the lab.

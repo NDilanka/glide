@@ -87,7 +87,7 @@ import tesserocr
 with tesserocr.PyTessBaseAPI(path=sys.argv[1], lang="eng"):
     pass
 PY
-"$panel_python" -m playwright install --only-shell --no-remove chromium ||
+"$panel_python" -m playwright install --no-remove chromium ||
     die "Could not install Playwright Chromium. Check network access and Chromium system libraries."
 cargo build --manifest-path "$runtime_dir/Cargo.toml" --release --locked -p glide-core --example browser_loop ||
     die "Could not build the controller. Use a stable Rust toolchain with Edition 2024 support and a system linker."

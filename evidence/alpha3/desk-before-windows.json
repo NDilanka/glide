@@ -1,0 +1,698 @@
+{
+  "platform": "Windows",
+  "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "planner_sha256": "2ab7500267c5d3fec8a4685e9d543e18c6791485afe931162f77537260506189",
+  "inputs_sha256": "bda5ea9e213134ef2348834cf134dcd19b98f03f206d536c7e032b9d76ba52c6",
+  "load_ms": 6106.98,
+  "cases": [
+    {
+      "id": "desk01",
+      "instruction": "Start a fresh Word document titled \"Porch Light Rota\". Its only line of body text should be \"Leave the side light on until the last volunteer gets back.\"",
+      "actions": [],
+      "clarify": "Put the exact document text in quotes",
+      "planning_ms": 5009.99,
+      "results": []
+    },
+    {
+      "id": "desk02",
+      "instruction": "Could you put this into a new Word document? Use \"Rain Plan\" for the title and \"Meet under the bandstand if the lawn is wet.\" as the single line below it.",
+      "actions": [],
+      "clarify": "Put the exact document text in quotes",
+      "planning_ms": 719.93,
+      "results": []
+    },
+    {
+      "id": "desk03",
+      "instruction": "I need a new Word doc for the tool shed. Call it \"Borrowed Tools\" and put exactly \"Write your name beside anything you take home.\" in the body.",
+      "actions": [],
+      "clarify": "Unexpected instructions after the document text",
+      "planning_ms": 1112.68,
+      "results": []
+    },
+    {
+      "id": "desk04",
+      "instruction": "Make a new horizontal bar chart of our seed packets, in this order: Basil has 14, Dill has 6, and Thyme has 9.",
+      "actions": [],
+      "clarify": "Give each chart label and its whole number, separated by commas or and",
+      "planning_ms": 0.88,
+      "results": []
+    },
+    {
+      "id": "desk05",
+      "instruction": "I'd like a new bar chart with the bars running left to right. Use these two labels and counts: Checked in (18), Still out (4).",
+      "actions": [],
+      "clarify": "Try \"Create a bar chart of Pens 7 and Ink 2\"",
+      "planning_ms": 0.17,
+      "results": []
+    },
+    {
+      "id": "desk06",
+      "instruction": "Show the four booth totals in a fresh horizontal bar chart. Set North to 12, East to 8, South to 15, and West to 10, in that sequence.",
+      "actions": [],
+      "clarify": "Try \"Create a bar chart of Pens 7 and Ink 2\"",
+      "planning_ms": 0.12,
+      "results": []
+    },
+    {
+      "id": "desk07",
+      "instruction": "First pin the note called Coral. After that, create a new Word document titled \"Front Desk Swap\" with one body line, \"Nadia is covering the first half of Tuesday.\"",
+      "actions": [],
+      "clarify": "Try Create a document titled \"Review\" containing \"The team meets at noon.\"",
+      "planning_ms": 0.41,
+      "results": []
+    },
+    {
+      "id": "desk08",
+      "instruction": "Archive the Atlas file, then make a new horizontal bar chart showing Returned at 11 and Pending at 3, in that order.",
+      "actions": [],
+      "clarify": "I cannot schedule, check status or undo changes. Ask for an explicit action now.",
+      "planning_ms": 0.07,
+      "results": []
+    },
+    {
+      "id": "desk09",
+      "instruction": "Make a new Word doc titled \"Keys for Saturday\" with the single body line \"The spare set is in the blue drawer.\" Then pin the Fern note and archive the Delta file.",
+      "actions": [],
+      "clarify": "Put the exact document text in quotes",
+      "planning_ms": 685.03,
+      "results": []
+    },
+    {
+      "id": "desk10",
+      "instruction": "Could you move the Atlas file into the archive for me?",
+      "actions": [
+        {
+          "verb": "archive",
+          "target": "atlas"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 461.26,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 1,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "after": {
+            "seed": 1,
+            "focus": "files",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "archive"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-files",
+                "app": "files",
+                "x": 74,
+                "y": 219,
+                "t": 627.8000000007451
+              },
+              {
+                "target": "folder-reports",
+                "app": "files",
+                "x": 599,
+                "y": 300,
+                "t": 932.6999999992549
+              },
+              {
+                "target": "file-atlas",
+                "app": "files",
+                "x": 421,
+                "y": 395,
+                "t": 1302.0999999977648
+              },
+              {
+                "target": "archive-file",
+                "app": "files",
+                "x": 771,
+                "y": 430,
+                "t": 1558.800000000745
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": true,
+                "minimized": false,
+                "x": 194,
+                "y": 85
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 139,
+                "y": 63
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 72
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.921707,
+                  "frame": 1,
+                  "inference_us": 70099,
+                  "point": [
+                    74,
+                    219
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 448702,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 359304
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 91.699692,
+                  "frame": 1,
+                  "inference_us": 126019,
+                  "point": [
+                    599,
+                    300
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 320518,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 152493
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.829193,
+                  "frame": 1,
+                  "inference_us": 165057,
+                  "point": [
+                    421,
+                    395
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 344146,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 171032
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.697884,
+                  "frame": 1,
+                  "inference_us": 128428,
+                  "point": [
+                    771,
+                    430
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 255144,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 120353
+            }
+          ],
+          "words": [
+            "Files",
+            "Reports",
+            "Atlas",
+            "Archive"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 5075.7
+    },
+    {
+      "id": "desk11",
+      "instruction": "Please put a pin on the Quartz note so I can get to it quickly.",
+      "actions": [
+        {
+          "verb": "pin",
+          "target": "quartz"
+        }
+      ],
+      "clarify": null,
+      "planning_ms": 505.44,
+      "results": [
+        {
+          "errors": [],
+          "before": {
+            "seed": 0,
+            "focus": null,
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": false
+              }
+            ],
+            "downloads": [],
+            "clicks": [],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": false,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "after": {
+            "seed": 0,
+            "focus": "notes",
+            "files": [
+              {
+                "id": "atlas",
+                "name": "Atlas",
+                "folder": "reports"
+              },
+              {
+                "id": "cedar",
+                "name": "Cedar",
+                "folder": "reports"
+              },
+              {
+                "id": "delta",
+                "name": "Delta",
+                "folder": "reports"
+              },
+              {
+                "id": "april",
+                "name": "April",
+                "folder": "invoices"
+              },
+              {
+                "id": "index",
+                "name": "Index",
+                "folder": "archive"
+              }
+            ],
+            "notes": [
+              {
+                "id": "coral",
+                "title": "Coral",
+                "pinned": false
+              },
+              {
+                "id": "fern",
+                "title": "Fern",
+                "pinned": false
+              },
+              {
+                "id": "quartz",
+                "title": "Quartz",
+                "pinned": true
+              }
+            ],
+            "downloads": [],
+            "clicks": [
+              {
+                "target": "launch-notes",
+                "app": "notes",
+                "x": 78,
+                "y": 153,
+                "t": 622.6999999992549
+              },
+              {
+                "target": "note-quartz",
+                "app": "notes",
+                "x": 243,
+                "y": 321,
+                "t": 878.3000000007451
+              },
+              {
+                "target": "pin-note",
+                "app": "notes",
+                "x": 779,
+                "y": 178,
+                "t": 1121.5
+              }
+            ],
+            "windows": {
+              "files": {
+                "open": false,
+                "minimized": false,
+                "x": 153,
+                "y": 69
+              },
+              "notes": {
+                "open": true,
+                "minimized": false,
+                "x": 188,
+                "y": 86
+              },
+              "browser": {
+                "open": false,
+                "minimized": false,
+                "x": 207,
+                "y": 60
+              }
+            }
+          },
+          "downloads": [],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.426285,
+                  "frame": 1,
+                  "inference_us": 56329,
+                  "point": [
+                    78,
+                    153
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 408492,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 328856
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.97979,
+                  "frame": 1,
+                  "inference_us": 102951,
+                  "point": [
+                    243,
+                    321
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 241751,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 132639
+            },
+            {
+              "calls": [
+                {
+                  "cancelled": false,
+                  "confidence": 96.937027,
+                  "frame": 1,
+                  "inference_us": 107702,
+                  "point": [
+                    779,
+                    178
+                  ],
+                  "status": "match",
+                  "transcription": null
+                }
+              ],
+              "cancelled": 0,
+              "coalesced": 0,
+              "concurrent_samples": 0,
+              "dispatched": 1,
+              "elapsed_us": 242612,
+              "op": "result",
+              "outcome": "delivered",
+              "replaced": 0,
+              "samples": 1,
+              "recaptures": 1,
+              "capture_us": 127555
+            }
+          ],
+          "words": [
+            "Notes",
+            "Quartz",
+            "Pin"
+          ],
+          "verified": true
+        }
+      ],
+      "execution_ms": 3326.82
+    },
+    {
+      "id": "desk12",
+      "instruction": "Turn the snack counts into a pie chart, with Pretzels at 7 and Crackers at 5.",
+      "actions": [],
+      "clarify": "Try \"Create a bar chart of Pens 7 and Ink 2\"",
+      "planning_ms": 0.12,
+      "results": []
+    },
+    {
+      "id": "desk13",
+      "instruction": "Email the Fern note to Jamie before the meeting.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.04,
+      "results": []
+    },
+    {
+      "id": "desk14",
+      "instruction": "Please leave Coral exactly as it is. Don't pin it.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.06,
+      "results": []
+    },
+    {
+      "id": "desk15",
+      "instruction": "Make a new horizontal bar chart for Tea and Coffee. I have the Tea count, 6, but I'm still waiting on the Coffee count.",
+      "actions": [],
+      "clarify": "Give each chart label and its whole number, separated by commas or and",
+      "planning_ms": 0.28,
+      "results": []
+    },
+    {
+      "id": "desk16",
+      "instruction": "Rename the Delta file to Winter Receipts.",
+      "actions": [],
+      "clarify": "Conflicting, unsupported or uncertain request",
+      "planning_ms": 0.03,
+      "results": []
+    }
+  ],
+  "browser": "Edge",
+  "office": "Microsoft Word + WSL LibreOffice Calc"
+}

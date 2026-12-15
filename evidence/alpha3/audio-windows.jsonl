@@ -1,0 +1,4 @@
+{"rate": 16000, "draft": "create a document about the meeting", "armed_commands": ["stop", "cancel"], "file_negatives": 11, "late_results_discarded": 3, "stream": "consent, transitions, gap, queue overflow, revoke"}
+{"rate": 44100, "draft": "create a document about the meeting", "armed_commands": ["stop", "cancel"], "file_negatives": 11, "late_results_discarded": 3, "stream": "consent, transitions, gap, queue overflow, revoke"}
+{"rate": 16000, "standard_hits": 9, "standard_total": 9, "challenge_misses": ["quiet-over-noise", "long-room-tail", "unequal-levels", "loud-background"], "challenge_total": 7, "control_false_stops": [], "control_total": 37, "two_other_broadband_impacts_triggered": true}
+{"rate": 44100, "standard_hits": 9, "standard_total": 9, "challenge_misses": ["quiet-over-noise", "long-room-tail", "unequal-levels", "loud-background"], "challenge_total": 7, "control_false_stops": [], "control_total": 37, "two_other_broadband_impacts_triggered": true}

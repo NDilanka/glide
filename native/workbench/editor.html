@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Glide document workbench</title>
+<style>
+*{box-sizing:border-box}body{margin:22px auto;width:760px;background:#eef2ef;color:#213c35;font:15px system-ui,sans-serif}h1{margin:0 0 4px;font-size:25px}p{margin:7px 0 14px}#work{position:relative;width:760px;height:220px;background:white;border:1px solid #929f99}#paper{position:absolute;left:12px;top:12px;width:460px;height:192px;overflow:auto;border:1px solid #b3bfb8}#editor{padding:16px;min-height:440px;white-space:pre-wrap;overflow-wrap:anywhere;outline-color:#28725b}#cards{position:absolute;left:494px;top:13px;width:248px}.card{height:55px;padding:15px 14px;background:#e7f1e9;margin-bottom:6px;user-select:none;cursor:grab;border:1px solid #a1b5a8}textarea{width:100%;font:13px ui-monospace,monospace;min-height:105px}label{display:block;margin:12px 0 5px}button{padding:7px 11px;margin:7px 5px 0 0}#stop{background:#803d39;color:white}#readback{white-space:pre-wrap;font-size:13px;max-height:95px;overflow:auto}#status{min-height:22px}
+</style>
+<h1>Document workbench</h1>
+<p>Review actions against this editor and its task list. Escape stops a run.</p>
+<section id="work" aria-label="Authorized document workspace">
+<div id="paper"><div id="editor" role="textbox" aria-label="Document text" contenteditable="plaintext-only" spellcheck="false">Draft for review.</div></div>
+<div id="cards" aria-label="Task order"><div class="card">Draft</div><div class="card">Review</div><div class="card">Done</div></div>
+</section>
+<div style="display:flex;gap:22px">
+<div><label for="mode">Plan format</label><select id="mode"><option value="english">English request</option><option value="json">Expert JSON</option></select></div>
+<div><label for="pace">Input pace</label><select id="pace"><option value="65">Slow · 65 ms</option><option value="18" selected>Standard · 18 ms</option><option value="5">Fast · 5 ms</option></select></div>
+</div>
+<div id="natural"><label for="request">Request</label><textarea id="request" spellcheck="false">Set text to "Ready for review.", then move Done before Draft, then scroll down 100 pixels.</textarea></div>
+<div id="expert" hidden><label for="plan">Actions and expected result</label><textarea id="plan" spellcheck="false"></textarea></div>
+<button id="review">Review actions</button><button id="run" disabled>Run reviewed actions</button><button id="stop">Stop · Esc</button>
+<p id="status" role="status">Edit the plan or select Review actions.</p><pre id="readback"></pre>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const work=byId("work"), editor=byId("editor"), paper=byId("paper"), cards=byId("cards");
+let epoch=0, phase="idle", expected=null, dragged=null, buffer="", nonce=crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
+const order=()=>Array.from(cards.children, x=>x.textContent);
+const rect=()=>{const b=work.getBoundingClientRect();return [b.left,b.top,b.width,b.height]};
+const focused=()=>document.visibilityState==="visible" && document.hasFocus();
+function state(){
+  const r=rect();
+  function center(el){const b=el.getBoundingClientRect();return [Math.round(b.left+b.width/2-r[0]),Math.round(b.top+b.height/2-r[1])]}
+  return {nonce,text:editor.innerText,order:order(),scroll:paper.scrollTop,rect:r,pace:Number(byId("pace").value),
+    slots:Array.from(cards.children,center),paper_at:center(paper),max_scroll:paper.scrollHeight-paper.clientHeight};
+}
+function status(msg){byId("status").textContent=msg}
+function invalidate(msg) {
+  if (phase==="running"){work.inert=true;byId("review").disabled=true}
+  epoch++; phase="stopped"; expected=dragged=null; buffer="";
+  byId("run").disabled=true; byId("readback").textContent=""; status(msg); window.workbenchEvent("stop",epoch);
+}
+function active(id){return id===epoch && phase==="running" && focused()}
+function absolute(p){const r=rect();return [r[0]+p[0],r[1]+p[1]]}
+function matchesPoint(e,p){const xy=absolute(p);return Math.abs(xy[0]-e.clientX)<=1 && Math.abs(xy[1]-e.clientY)<=1}
+function block(e){e.preventDefault();e.stopImmediatePropagation()}
+function gate(e){
+  if(!e.isTrusted)return;
+  if(e.type==="keydown" && e.key==="Escape"){invalidate("Stopped. Review a fresh plan to continue.");block(e);return}
+  if(e.target.closest && e.target.closest("#stop")){
+    if(phase==="running" && (e.type==="pointerdown" || e.type==="keydown"))invalidate("Stopped. Review a fresh plan to continue.");
+    return;
+  }
+  if(phase==="ready" && work.contains(e.target) && ["pointerdown","keydown","beforeinput","wheel"].includes(e.type)){
+    invalidate("Workspace changed. Review a fresh plan.");return;
+  }
+  if(phase!=="running")return;
+  let ok=expected && focused();
+  if(ok && ["pointerdown","pointerup","pointermove","wheel"].includes(e.type)){
+    ok=work.contains(e.target) && expected.event===e.type && matchesPoint(e,expected.p);
+    if(ok && e.type==="wheel")ok=e.deltaY===expected.dy;
+  } else if(ok && (e.type==="keydown" || e.type==="keyup")){
+    ok=e.target===editor && expected.event==="key" && ["Alt","Shift",expected.key].includes(e.key.length===1?e.key.toUpperCase():e.key);
+  } else if(ok && e.type==="beforeinput"){
+    ok=e.target===editor && expected.event==="type" && e.data===expected.text && e.inputType==="insertText";
+  }
+  if(!ok){invalidate("Unexpected input or focus change. Run stopped.");block(e)}
+  else if(expected.event!=="key" || (e.type==="keyup" && e.key==="Alt"))expected=null;
+}
+for(const name of ["pointerdown","pointerup","pointermove","wheel","keydown","keyup","beforeinput"])
+  document.addEventListener(name,gate,{capture:true,passive:false});
+window.addEventListener("blur",()=>{if(phase==="running"||phase==="ready")invalidate("Window focus lost. Review again.")});
+document.addEventListener("visibilitychange",()=>{if(!focused()&&(phase==="running"||phase==="ready"))invalidate("Window hidden. Review again.")});
+window.addEventListener("resize",()=>{if(phase==="running"||phase==="ready")invalidate("Window resized. Review again.")});
+for(const id of ["plan","request"])byId(id).addEventListener("input",()=>invalidate("Plan edited. Review again."));
+byId("pace").onchange=()=>invalidate("Pace changed. Review again.");
+byId("mode").onchange=()=>{
+  const english=byId("mode").value==="english";byId("natural").hidden=!english;byId("expert").hidden=english;
+  invalidate("Plan format changed. Review again.")
+};
+editor.addEventListener("keydown",e=>{
+  if(!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey)return;
+  const key=e.key.toUpperCase(); if(!["A","C","V"].includes(key))return;
+  e.preventDefault();
+  const selection=getSelection();
+  if(key==="A"){const r=document.createRange();r.selectNodeContents(editor);selection.removeAllRanges();selection.addRange(r);return}
+  if(!selection.rangeCount || !editor.contains(selection.anchorNode) || !editor.contains(selection.focusNode))return;
+  if(key==="C"){buffer=selection.toString();return}
+  const range=selection.getRangeAt(0);range.deleteContents();const text=document.createTextNode(buffer);
+  range.insertNode(text);range.setStartAfter(text);range.collapse(true);selection.removeAllRanges();selection.addRange(range)
+});
+cards.addEventListener("pointerdown",e=>{if(e.button===0)dragged=e.target.closest(".card")});
+document.addEventListener("pointerup",e=>{
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".card");
+  if(dragged && target && target!==dragged && cards.contains(target))cards.insertBefore(dragged,target);
+  dragged=null;
+});
+byId("review").onclick=e=>{
+  if(!e.isTrusted || phase==="running")return;
+  epoch++;phase="checking";work.inert=false;buffer="";byId("run").disabled=true;
+  window.workbenchEvent("review",epoch);
+};
+byId("run").onclick=e=>{
+  if(!e.isTrusted||phase!=="ready"||!focused())return;
+  phase="running";byId("run").disabled=true;status("Running reviewed actions…");window.workbenchEvent("run",epoch)
+};
+byId("stop").onclick=e=>{if(e.isTrusted)invalidate("Stopped. Review a fresh plan to continue.")};
+window.wb={
+  review:id=>id===epoch&&phase==="checking"?{state:state(),format:byId("mode").value,raw:byId(byId("mode").value==="english"?"request":"plan").value}:null,
+  ready:([id,msg,details])=>{if(id===epoch&&phase==="checking"){phase="ready";byId("run").disabled=false;status(msg);byId("readback").textContent=details}},
+  drained:()=>{byId("review").disabled=false;work.inert=false},
+  active, state,
+  progress:([id,message])=>{if(!active(id))return false;status(message);return true},
+  permit:([id,input])=>{if(!active(id))return false;expected=input;return true},
+  editorFocused:()=>document.activeElement===editor,
+  finish:([id,msg,details])=>{if(id!==epoch)return false;phase="idle";expected=dragged=null;buffer="";status(msg);byId("readback").textContent=details;return true},
+  abort:id=>{if(id===epoch)invalidate("Run stopped. Review a fresh plan.")}
+};
+</script>

@@ -1,0 +1,76 @@
+{
+    "panels": {
+        "reviewed": {
+            "title": "Glide",
+            "audio_controls": true
+        },
+        "live": {
+            "title": "Glide   /   Live lab",
+            "audio_controls": true
+        },
+        "observer": {
+            "platform": "Linux",
+            "browser": "Chromium",
+            "source": "generated canvas video stream",
+            "unique_match": true,
+            "duplicate_refused": true,
+            "changed_view_discarded": true,
+            "stop_discards_late_reply": true,
+            "whole_display_refused": true,
+            "unchanged_skipped": true,
+            "cropped_pixels_only": true,
+            "outside_region_ignored": true,
+            "preview_coordinates_verified": true,
+            "selection_discards_late_reply": true,
+            "resize_requires_new_scope": true
+        },
+        "workbench": {
+            "verified": true,
+            "pace_edit_invalidated": true,
+            "progress_verified": true,
+            "english_result": {
+                "text": "Agenda",
+                "order": [
+                    "Done",
+                    "Draft",
+                    "Review"
+                ],
+                "scroll": 100
+            },
+            "partial_english_refused": true,
+            "stale_workspace_denied": true,
+            "unexpected_key_cancelled_drag": true,
+            "held_button_released": true,
+            "operations": [
+                "move",
+                "click",
+                "select_all",
+                "type",
+                "select_all",
+                "copy",
+                "click",
+                "type",
+                "paste",
+                "drag",
+                "scroll"
+            ],
+            "result": {
+                "text": "Ready for review. Ready for review.",
+                "order": [
+                    "Done",
+                    "Draft",
+                    "Review"
+                ],
+                "scroll": 118
+            },
+            "edit_invalidated": true,
+            "replay_denied": true,
+            "stopped_mid_type": true,
+            "browser": "Chromium",
+            "headed": false,
+            "browser_version": "160.0.8195.19",
+            "network_attempts": 0
+        }
+    },
+    "setup": "Local planner model verified.\nVoice controls available. Microphone off. Keyword verifier ready."
+}

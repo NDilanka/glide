@@ -93,6 +93,22 @@ def check(args):
                 "Microphone defaulted to on",
             )
             start_input.assert_not_called()
+            if hasattr(ui, "key_choice"):
+                choice = ui.key_choice
+                require(not choice.enabled.get(), "Windows shortcut enabled by default")
+                choice.invoke()
+                binding = choice.binding
+                require(binding is not None, ui.status.get())
+                with hold_delivery(ui.plan) as (release, deliveries):
+                    binding._api.post_probe(binding._thread.native_id)
+                    require(ui.stop.wait(2), "Shortcut failed to set Stop")
+                    release.set()
+                    wait_until(lambda: ui.stop is None)
+                    require(not deliveries and ui.preview is None, "Late delivery")
+                    require(ui.status.get() == "Stopped.", ui.status.get())
+                choice.invoke()
+                require(choice.binding is None, "Shortcut stayed enabled")
+                print("PASS: Windows queue message stopped a pending Live lab action before delivery.")
             with hold_delivery(ui.plan) as (release, deliveries):
                 replay("stop")
                 require(not ui.stop.is_set(), "Voice stopped a preview without consent")

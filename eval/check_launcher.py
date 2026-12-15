@@ -1,4 +1,4 @@
-"""Open the actual chooser and both panel event loops with withdrawn Tk roots."""
+"""Exercise the chooser with withdrawn Tk roots and disposable browser checks."""
 
 import json
 import subprocess
@@ -66,12 +66,41 @@ def main():
 
     def open_hidden(settings, readiness, panel):
         command = launcher.panel_command(settings, readiness, panel)
+        if panel == "workbench":
+            assert command[2:4] == ["-m", "native.workbench.workbench"]
+            child = subprocess.Popen(
+                [*command, "--verify"],
+                cwd=launcher.ROOT,
+                env=launcher.environment(settings),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            opened[panel] = child
+            return child
+        if panel == "observer":
+            assert command[2:4] == ["-m", "observer.window"]
+            assert "--model" not in command and "--speech-model" not in command
+            command[3] = "observer.check"
+            child = subprocess.Popen(
+                command,
+                cwd=launcher.ROOT,
+                env=launcher.environment(settings),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            opened[panel] = child
+            return child
         start = command[2:]
         if start[0] == "-m":
             start = ["run-module", *start[1:]]
         child = subprocess.Popen(
-            [*command[:2], "-c", CHILD, *start], cwd=launcher.ROOT,
-            env=launcher.environment(settings), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            [*command[:2], "-c", CHILD, *start],
+            cwd=launcher.ROOT,
+            env=launcher.environment(settings),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
         )
         opened[panel] = child
@@ -84,7 +113,9 @@ def main():
             root.update()
             time.sleep(0.02)
         if window.readiness is None:
-            raise RuntimeError("Launcher did not finish checking the local installation")
+            raise RuntimeError(
+                "Launcher did not finish checking the local installation"
+            )
         assert not window.children, "The chooser launched a panel without a user action"
         with patch.object(launcher, "start_panel", side_effect=open_hidden):
             for panel, button in window.buttons.items():
@@ -97,12 +128,23 @@ def main():
             if child.returncode:
                 raise RuntimeError(f"{panel} could not open\n{stderr}")
             results[panel] = json.loads(stdout)
-            if panel == "live":
+            if panel == "workbench":
+                assert (
+                    results[panel]["verified"]
+                    and results[panel]["held_button_released"]
+                )
+            elif panel == "observer":
+                assert results[panel]["stop_discards_late_reply"]
+            elif panel == "live":
                 assert "Live lab" in results[panel]["title"]
             else:
                 assert results[panel]["title"] == "Glide"
         assert set(results) == set(launcher.PANELS), window.status.get()
-        print(json.dumps({"panels": results, "setup": window.setup.get()}, ensure_ascii=True))
+        print(
+            json.dumps(
+                {"panels": results, "setup": window.setup.get()}, ensure_ascii=True
+            )
+        )
     finally:
         for child in opened.values():
             if child.poll() is None:

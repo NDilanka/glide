@@ -1,0 +1,47 @@
+{
+  "platform": "Windows",
+  "hits": [
+    {
+      "label": "Garden path",
+      "wait_ms": 315,
+      "center_check": true,
+      "ocr_calls": [
+        {
+          "ms": 118,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "Meeting notes",
+      "wait_ms": 863,
+      "center_check": true,
+      "ocr_calls": [
+        {
+          "ms": 363,
+          "count": 0
+        },
+        {
+          "ms": 204,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "label": "Winter garden",
+      "wait_ms": 352,
+      "center_check": true,
+      "ocr_calls": [
+        {
+          "ms": 159,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "ended": true,
+  "picker_available": true,
+  "scope": "window",
+  "absent_refused": true,
+  "verified": true
+}

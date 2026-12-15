@@ -1,0 +1,21 @@
+{
+  "platform": "Windows",
+  "source": "synthetic WAV",
+  "draft": "create a document about the meeting",
+  "cancel": true,
+  "clarification": true,
+  "edited_plan": true,
+  "voice_approval_rejected": true,
+  "files_before_approval": 0,
+  "files_after_approval": 1,
+  "horizontal_bar_series": {
+    "labels": [
+      "Pens",
+      "Ink"
+    ],
+    "values": [
+      7.0,
+      2.0
+    ]
+  }
+}

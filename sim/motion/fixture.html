@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion tracking fixture</title>
+<style>
+  html, body { margin: 0; overflow: hidden; background: #131b2a; }
+  canvas { display: block; }
+</style>
+<canvas width="720" height="440" aria-label="Offline motion tracking field"></canvas>
+<script>
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const colors = { coral: '#ea526d', mint: '#33cb9d', amber: '#f5b43d' };
+  const radius = 16;
+  let trial, frame, active, rendered, events;
+
+  function bounce(time, velocity, offset, span) {
+    const phase = (time * velocity + offset) % (2 * span);
+    return span - Math.abs(span - phase);
+  }
+
+  function circle(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function paint(now) {
+    const age = Math.max(0, now - trial.started);
+    const time = age / 1000;
+    ctx.fillStyle = '#131b2a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#c6d1df';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Motion tracking field', 22, 32);
+    ctx.strokeStyle = '#405267';
+    ctx.strokeRect(44, 54, 632, 344);
+    Object.entries(colors).filter(([color]) => color !== trial.target).forEach(([color, hex], index) => {
+      circle(86 + bounce(time, 42 + index * 15, 132 + 150 * index, 540),
+             index ? 365 : 88, hex);
+    });
+    const visible = trial.disappear === null || age < trial.disappear;
+    const x = 88 + bounce(time, trial.speed * 0.94, (trial.seed * 113) % 530, 540);
+    const y = 126 + bounce(time, trial.speed * 0.34, (trial.seed * 67) % 190, 202);
+    if (trial.challenge === 'crossing') {
+      const other = Object.keys(colors).find(name => name !== trial.target);
+      circle(x + 28 * Math.sin(age / 110), y + 8, colors[other]);
+    }
+    if (trial.challenge === 'duplicate') circle(x + (x < 500 ? 50 : -50), y, colors[trial.target]);
+    if (visible) circle(x, y, colors[trial.target]);
+    rendered = { visible, x, y, frameAgeMs: age };
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (!active) return;
+    const age = performance.now() - trial.started;
+    const x = event.clientX, y = event.clientY;
+    const target = rendered;
+    events.push({ x, y, ageMs: age, target, trusted: event.isTrusted,
+      hit: event.isTrusted && event.button === 0 && target.visible &&
+           Math.hypot(x - target.x, y - target.y) <= radius });
+  });
+
+  window.motion = {
+    start({ target, speed, seed, disappear, challenge = null }) {
+      trial = { target, speed, seed, disappear, challenge, started: performance.now() };
+      events = [];
+      active = true;
+      paint(trial.started);
+      function update(now) {
+        if (!active) return;
+        paint(now);
+        frame = requestAnimationFrame(update);
+      }
+      frame = requestAnimationFrame(update);
+    },
+    finish() {
+      active = false;
+      cancelAnimationFrame(frame);
+      return { events, rendered, radius };
+    }
+  };
+</script>

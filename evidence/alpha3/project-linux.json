@@ -1,0 +1,57 @@
+{
+  "platform": "Linux",
+  "request": "Pin Coral, then create a document titled \"Field review\" containing \"Pens & ink are ready.\" then create a bar chart of Pens 7 and Ink 2, then create a PDF containing \"Approved inventory.\"",
+  "verified_actions": [
+    {
+      "verb": "pin",
+      "target": "coral"
+    },
+    {
+      "verb": "heading",
+      "title": "Field review",
+      "text": "Pens & ink are ready."
+    },
+    {
+      "verb": "chart",
+      "items": [
+        [
+          "Pens",
+          7
+        ],
+        [
+          "Ink",
+          2
+        ]
+      ]
+    },
+    {
+      "verb": "pdf",
+      "text": "Approved inventory."
+    }
+  ],
+  "chart": {
+    "rows": [
+      [
+        "Item",
+        "Value"
+      ],
+      [
+        "Pens",
+        7
+      ],
+      [
+        "Ink",
+        2
+      ]
+    ],
+    "chart": "bar",
+    "categories": "Items!$A$2:$A$3",
+    "values": "Items!$B$2:$B$3"
+  },
+  "saved_draft_roundtrip": true,
+  "invalidated_prior_plan": true,
+  "reset": true,
+  "single_use": true,
+  "files_before_review": 0,
+  "files_published": 3
+}

@@ -1,0 +1,8 @@
+{
+  "platform": "Linux",
+  "answer": "Archive Atlas then pin Fern",
+  "visible_partial_updates": 5,
+  "cancelled_during_stream": true,
+  "execution_enabled_from_answer": false,
+  "fresh_plan": true
+}

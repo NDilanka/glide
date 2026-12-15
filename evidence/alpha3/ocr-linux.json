@@ -1,0 +1,316 @@
+{
+  "platform": "Linux",
+  "font": "DejaVuSans.ttf",
+  "repeats": 5,
+  "engine": "tesseract 5.5.4",
+  "eng_traineddata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "cases": [
+    {
+      "case": "heading",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 1,
+      "observed_matches": {
+        "original_rgb": 1,
+        "production": 1,
+        "gray_trial": 1
+      },
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 139.41,
+        "production": 130.51,
+        "gray_trial": 78.13
+      },
+      "samples_ms": {
+        "original_rgb": [
+          139.41,
+          130.75,
+          133.66,
+          143.07,
+          158.01
+        ],
+        "production": [
+          99.1,
+          132.44,
+          130.51,
+          115.25,
+          132.35
+        ],
+        "gray_trial": [
+          60.05,
+          64.09,
+          78.64,
+          78.13,
+          84.38
+        ]
+      }
+    },
+    {
+      "case": "small_clutter",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 1,
+      "observed_matches": {
+        "original_rgb": 1,
+        "production": 1,
+        "gray_trial": 1
+      },
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 307.09,
+        "production": 292.71,
+        "gray_trial": 236.11
+      },
+      "samples_ms": {
+        "original_rgb": [
+          307.09,
+          349.52,
+          259.59,
+          262.5,
+          343.23
+        ],
+        "production": [
+          300.23,
+          368.95,
+          263.27,
+          267.62,
+          292.71
+        ],
+        "gray_trial": [
+          236.11,
+          250.92,
+          198.93,
+          214.61,
+          300.91
+        ]
+      }
+    },
+    {
+      "case": "duplicate",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 2,
+      "observed_matches": {
+        "original_rgb": 2,
+        "production": 2,
+        "gray_trial": 2
+      },
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 372.42,
+        "production": 328.4,
+        "gray_trial": 250.46
+      },
+      "samples_ms": {
+        "original_rgb": [
+          376.85,
+          299.71,
+          307.51,
+          410.45,
+          372.42
+        ],
+        "production": [
+          320.91,
+          344.92,
+          328.4,
+          362.14,
+          301.81
+        ],
+        "gray_trial": [
+          279.0,
+          250.46,
+          247.19,
+          259.15,
+          220.7
+        ]
+      }
+    },
+    {
+      "case": "absent",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 0,
+      "observed_matches": {
+        "original_rgb": 0,
+        "production": 0,
+        "gray_trial": 0
+      },
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 276.19,
+        "production": 243.44,
+        "gray_trial": 230.28
+      },
+      "samples_ms": {
+        "original_rgb": [
+          251.29,
+          254.28,
+          471.84,
+          276.19,
+          280.48
+        ],
+        "production": [
+          242.23,
+          234.32,
+          378.3,
+          243.44,
+          260.96
+        ],
+        "gray_trial": [
+          245.58,
+          195.28,
+          230.28,
+          223.89,
+          250.58
+        ]
+      }
+    },
+    {
+      "case": "selected_crop",
+      "size": [
+        360,
+        190
+      ],
+      "expected_matches": 1,
+      "observed_matches": {
+        "original_rgb": 1,
+        "production": 1,
+        "gray_trial": 1
+      },
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 8.73,
+        "production": 8.24,
+        "gray_trial": 6.96
+      },
+      "samples_ms": {
+        "original_rgb": [
+          8.73,
+          8.59,
+          8.84,
+          8.86,
+          8.39
+        ],
+        "production": [
+          8.22,
+          8.38,
+          8.24,
+          8.33,
+          8.22
+        ],
+        "gray_trial": [
+          7.31,
+          6.96,
+          6.93,
+          7.07,
+          6.73
+        ]
+      }
+    },
+    {
+      "case": "color_duplicate",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 2,
+      "observed_matches": {
+        "original_rgb": 2,
+        "production": 2,
+        "gray_trial": 1
+      },
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": false
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": false
+      },
+      "median_ms": {
+        "original_rgb": 114.55,
+        "production": 93.51,
+        "gray_trial": 59.19
+      },
+      "samples_ms": {
+        "original_rgb": [
+          111.58,
+          109.18,
+          114.55,
+          120.4,
+          133.56
+        ],
+        "production": [
+          84.11,
+          96.02,
+          90.23,
+          124.04,
+          93.51
+        ],
+        "gray_trial": [
+          50.12,
+          59.19,
+          122.2,
+          63.26,
+          59.05
+        ]
+      }
+    }
+  ],
+  "passed": true
+}

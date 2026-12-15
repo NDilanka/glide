@@ -70,4 +70,6 @@ In Windows Command Prompt from the extracted bundle, after setup, use the follow
 .glide-venv\Scripts\python.exe eval\audit_language.py effects.json --heldout eval\qualification.json
 ```
 
-The suite keeps model weights resident across prompts. Timing excludes model startup and includes fast local rejections. The interactive panel starts a separate model process for each Plan click, so its latency can be substantially higher. The separate [panel check](../language/check_panel.py) exercises Stop during planning, edit invalidation, explicit approval, three effects and file readback on a hidden Tk window. [Simulator latency](../sim/README.md) excludes language planning.
+The suite keeps model weights resident across prompts. Timing excludes model startup and includes fast local rejections. The development panel reuses a local model worker for up to 60 idle seconds. See [paired panel timings](../evidence/alpha3/README.md) for the cost of starting a fresh process. The [panel check](../language/check_panel.py) exercises Stop during planning, edit invalidation, explicit approval, three effects and file readback on a hidden Tk window. [Simulator latency](../sim/README.md) excludes language planning.
+
+Run `python3 eval/audit_development.py` from the repository root to verify the development records against the prompt sets, expected effects and fixture results. This audits saved reports. It does not rerun models or access the desktop.

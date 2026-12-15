@@ -1,0 +1,17 @@
+{
+  "platform": "Windows",
+  "hits": [
+    {
+      "label": "Project ready",
+      "wait_ms": 3871
+    },
+    {
+      "label": "Meeting notes",
+      "wait_ms": 2826
+    }
+  ],
+  "ended": true,
+  "picker_available": true,
+  "scope": "window",
+  "verified": true
+}

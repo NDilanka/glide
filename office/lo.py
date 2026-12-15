@@ -12,6 +12,13 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
+if __package__:
+    from .chart import ChartError, read_chart
+    from .chart import write_input as write_chart_input
+else:
+    from chart import ChartError, read_chart
+    from chart import write_input as write_chart_input
+
 ODF = {
     "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
     "style": "urn:oasis:names:tc:opendocument:xmlns:style:1.0",
@@ -42,6 +49,12 @@ def _plain_text(value):
 
 
 def _action_data(action, app):
+    if app == "writer" and action.get("verb") == "heading":
+        if set(action) != {"verb", "title", "text"}:
+            raise OfficeError("A heading document needs a title and a body.")
+        from native.word_heading import validate_text
+        validate_text(action["title"], action["text"])
+        return (action["title"], action["text"])
     if (
         app == "calc"
         and action.get("verb") == "pdf"
@@ -63,11 +76,15 @@ def _action_data(action, app):
             raise OfficeError("Writer requires plain Unicode text supported by XML.")
         return action["text"]
     if app == "calc" and set(action) == {"verb", "items"}:
+        chart = action["verb"] == "chart"
         if type(action["items"]) is not list or len(action["items"]) > 1_048_574:
             raise OfficeError(
                 "Calc requires a list of item rows that fits in one worksheet."
             )
+        if chart and not 1 <= len(action["items"]) <= 12:
+            raise OfficeError("A chart requires 1–12 rows.")
         items = []
+        labels = set()
         total = 0
         for item in action["items"]:
             if type(item) is not list or len(item) != 2:
@@ -85,6 +102,16 @@ def _action_data(action, app):
                 raise OfficeError(
                     "A Calc value exceeds the supported range for exact integers."
                 )
+            if chart:
+                if (
+                    not re.fullmatch(r"[^=+@\-\s][^\r\n]{0,47}", name)
+                    or not name.isprintable()
+                    or name.strip() != name
+                    or name.casefold() in labels
+                    or abs(value) > 10**8
+                ):
+                    raise OfficeError("Unsupported chart label or value.")
+                labels.add(name.casefold())
             total += value
             items.append((name, value))
         if abs(total) > MAX_EXACT_INTEGER:
@@ -93,7 +120,7 @@ def _action_data(action, app):
             )
         return items
     raise OfficeError(
-        "Use exactly a write or PDF action with text, or a sheet action with items."
+        "Use exactly a write or PDF action with text, or a sheet or chart action with items."
     )
 
 
@@ -191,7 +218,19 @@ def _write_source(path, app, data, *, pdf=False):
             "office:version": "1.3",
         },
     )
-    if pdf:
+    if app == "writer" and isinstance(data, tuple):
+        styles = ET.SubElement(document, "office:styles")
+        style = ET.SubElement(styles, "style:style", {
+            "style:name": "Heading_20_1", "style:display-name": "Heading 1",
+            "style:family": "paragraph", "style:default-outline-level": "1",
+        })
+        ET.SubElement(style, "style:text-properties", {"fo:font-size": "18pt", "fo:font-weight": "bold"})
+        body = ET.SubElement(ET.SubElement(document, "office:body"), "office:text")
+        _append_text(ET.SubElement(body, "text:h", {
+            "text:style-name": "Heading_20_1", "text:outline-level": "1",
+        }), data[0])
+        _append_text(ET.SubElement(body, "text:p"), data[1])
+    elif pdf:
         _write_pdf_sheet(document, data)
     elif app == "writer":
         _write_paragraphs(document, data)
@@ -380,7 +419,7 @@ def _sheet_cells(archive):
     return cells
 
 
-def _read_back(path, app, data):
+def _read_back(path, app, data, *, chart=False):
     with ZipFile(path) as archive:
         for part in archive.namelist():
             if part.startswith("xl/externalLinks/"):
@@ -390,11 +429,39 @@ def _read_back(path, app, data):
                 if any(item.get("TargetMode") == "External" for item in relationships):
                     raise OfficeError("The Office output contains external references.")
         if app == "writer":
+            if isinstance(data, tuple):
+                from native.word_heading import read_back
+                read_back(path, *data, formatted=True)
+                return {"title": data[0], "text": data[1], "level": 1}
             text = _word_text(archive)
             if text != data:
                 raise OfficeError("Writer readback did not match the requested text.")
             return {"text": text}
         cells = _sheet_cells(archive)
+        if chart:
+            rows = [("Item", "Value"), *data]
+            expected = {
+                f"{column}{row}": (value, None)
+                for row, pair in enumerate(rows, 1)
+                for column, value in zip("AB", pair, strict=True)
+            }
+            worksheets = [
+                part
+                for part in archive.namelist()
+                if re.fullmatch(r"xl/worksheets/[^/]+\.xml", part)
+            ]
+            if cells != expected or worksheets != ["xl/worksheets/sheet1.xml"]:
+                raise OfficeError(
+                    "Chart workbook cells did not match the requested rows."
+                )
+            if "xl/sharedStrings.xml" in archive.namelist():
+                strings = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+                used = {"Item", "Value", *(label for label, _ in data)}
+                if {
+                    _sheet_text(item) for item in strings.findall(f"{{{SHEET}}}si")
+                } != used:
+                    raise OfficeError("Chart workbook contains unexpected text.")
+            return {"rows": [list(row) for row in rows], **read_chart(archive, data)}
     expected = [("Item", "Value"), *data, ("Total", sum(value for _, value in data))]
     first, last = _sum_range(data)
     formula = f"SUM({first}:{last})"
@@ -458,7 +525,7 @@ def run_office(action: dict, *, execute=False, stop=None, output_dir=None) -> di
     """Preview or execute a plain-data action. Stop may be a callback or an Event."""
     verb = action.get("verb") if type(action) is dict else None
     app = (
-        {"write": "writer", "pdf": "calc", "sheet": "calc"}.get(verb)
+        {"write": "writer", "heading": "writer", "pdf": "calc", "sheet": "calc", "chart": "calc"}.get(verb)
         if type(verb) is str
         else None
     )
@@ -492,10 +559,16 @@ def run_office(action: dict, *, execute=False, stop=None, output_dir=None) -> di
             extension, export_filter = FILTERS[app]
             if extractor is not None:
                 export_filter = PDF_FILTER
-            name = "document" if verb == "pdf" else app
-            source = directory / f"{name}.{extension}"
-            artifact = source.with_suffix("." + export_filter.split(":", 1)[0])
-            _write_source(source, app, data, pdf=verb == "pdf")
+            if verb == "chart":
+                artifact = directory / "chart.xlsx"
+                source = directory / "input" / artifact.name
+                source.parent.mkdir()
+                write_chart_input(source, data)
+            else:
+                name = "document" if verb == "pdf" else app
+                source = directory / f"{name}.{extension}"
+                artifact = source.with_suffix("." + export_filter.split(":", 1)[0])
+                _write_source(source, app, data, pdf=verb == "pdf")
             _convert(executable, source, directory, export_filter, stop)
             if not artifact.is_file():
                 raise OfficeError("LibreOffice did not produce the expected artifact.")
@@ -503,13 +576,13 @@ def run_office(action: dict, *, execute=False, stop=None, output_dir=None) -> di
             readback = (
                 _read_pdf(artifact, data, extractor)
                 if extractor is not None
-                else _read_back(artifact, app, data)
+                else _read_back(artifact, app, data, chart=verb == "chart")
             )
             _check_stop(stop)
             if destination is not None:
                 report["artifact"] = _publish(artifact, destination, stop)
             report.update(verified=True, readback=readback)
-    except OfficeError as error:
+    except (OfficeError, ChartError) as error:
         report["errors"].append(str(error))
     except OSError as error:
         report["errors"].append(

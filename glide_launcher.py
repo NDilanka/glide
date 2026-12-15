@@ -31,6 +31,14 @@ PANELS = {
         "Live lab",
         "Explore disposable apps, review annotated steps and approve one replay.",
     ),
+    "observer": (
+        "Find on screen",
+        "Highlight text in a window or tab you choose. Local OCR with no input control.",
+    ),
+    "workbench": (
+        "Document workbench",
+        "Review typing, scrolling and dragging in an isolated editor.",
+    ),
 }
 
 
@@ -143,7 +151,11 @@ class Readiness:
     spotter: bool
 
     def available(self, panel):
-        return not self.errors and (panel == "live" or self.controller)
+        return (
+            panel in PANELS
+            and not self.errors
+            and (panel != "reviewed" or self.controller)
+        )
 
 
 def inspect(args):
@@ -226,6 +238,22 @@ def panel_command(args, readiness, panel):
     if not readiness.available(panel):
         raise ValueError("This panel needs the local setup shown in the launcher.")
     command = [sys.executable, "-B"]
+    if panel == "workbench":
+        return [
+            *command,
+            "-m",
+            "native.workbench.workbench",
+            *(["--edge"] if args.edge else []),
+        ]
+    if panel == "observer":
+        return [
+            *command,
+            "-m",
+            "observer.window",
+            "--tessdata",
+            str(args.tessdata),
+            *(["--edge"] if args.edge else []),
+        ]
     if panel == "reviewed":
         command.extend(
             [
@@ -343,7 +371,7 @@ class Launcher:
                 lines.append(voice)
             else:
                 lines.append(
-                    "Optional voice unavailable. Both panels support keyboard and mouse."
+                    "Optional voice unavailable. All panels support keyboard and mouse."
                 )
             lines.extend(ready.errors)
             if not ready.controller:

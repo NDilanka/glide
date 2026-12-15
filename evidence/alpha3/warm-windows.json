@@ -1,0 +1,43 @@
+{
+  "platform": "Windows",
+  "unit": "ms",
+  "rows": [
+    {
+      "case": 1,
+      "session": 11595,
+      "cold": 7977
+    },
+    {
+      "case": 2,
+      "cold": 8019,
+      "session": 1043
+    },
+    {
+      "case": 3,
+      "session": 568,
+      "cold": 8504
+    },
+    {
+      "case": 4,
+      "cold": 9029,
+      "session": 1650
+    },
+    {
+      "case": 5,
+      "session": 396,
+      "cold": 7468
+    },
+    {
+      "case": 6,
+      "cold": 8298,
+      "session": 1402
+    }
+  ],
+  "median_after_first": {
+    "session": 1043,
+    "cold": 8298
+  },
+  "cancel_reaped": true,
+  "restart_verified": true,
+  "idle_expiry": true
+}

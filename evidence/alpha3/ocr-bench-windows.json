@@ -1,0 +1,210 @@
+{
+  "platform": "Windows",
+  "font": "arial.ttf",
+  "repeats": 3,
+  "engine": "tesseract 5.5.4",
+  "eng_traineddata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "cases": [
+    {
+      "case": "heading",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 1,
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 95.48,
+        "production": 76.15,
+        "gray_trial": 51.23
+      },
+      "samples_ms": {
+        "original_rgb": [
+          90.97,
+          124.6,
+          95.48
+        ],
+        "production": [
+          67.9,
+          86.57,
+          76.15
+        ],
+        "gray_trial": [
+          39.93,
+          58.97,
+          51.23
+        ]
+      }
+    },
+    {
+      "case": "small_clutter",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 1,
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 241.14,
+        "production": 194.9,
+        "gray_trial": 155.36
+      },
+      "samples_ms": {
+        "original_rgb": [
+          241.14,
+          227.91,
+          241.65
+        ],
+        "production": [
+          192.36,
+          194.9,
+          207.76
+        ],
+        "gray_trial": [
+          160.0,
+          151.83,
+          155.36
+        ]
+      }
+    },
+    {
+      "case": "duplicate",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 2,
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 247.94,
+        "production": 254.03,
+        "gray_trial": 213.09
+      },
+      "samples_ms": {
+        "original_rgb": [
+          222.11,
+          258.32,
+          247.94
+        ],
+        "production": [
+          276.48,
+          215.62,
+          254.03
+        ],
+        "gray_trial": [
+          169.44,
+          213.09,
+          240.26
+        ]
+      }
+    },
+    {
+      "case": "absent",
+      "size": [
+        1440,
+        900
+      ],
+      "expected_matches": 0,
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 224.27,
+        "production": 206.23,
+        "gray_trial": 167.51
+      },
+      "samples_ms": {
+        "original_rgb": [
+          224.27,
+          212.02,
+          250.27
+        ],
+        "production": [
+          206.23,
+          195.24,
+          258.94
+        ],
+        "gray_trial": [
+          155.82,
+          167.51,
+          186.24
+        ]
+      }
+    },
+    {
+      "case": "selected_crop",
+      "size": [
+        360,
+        190
+      ],
+      "expected_matches": 1,
+      "correct": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "exact_baseline_boxes": {
+        "original_rgb": true,
+        "production": true,
+        "gray_trial": true
+      },
+      "median_ms": {
+        "original_rgb": 11.62,
+        "production": 9.12,
+        "gray_trial": 7.45
+      },
+      "samples_ms": {
+        "original_rgb": [
+          11.62,
+          10.11,
+          13.27
+        ],
+        "production": [
+          8.93,
+          9.12,
+          9.89
+        ],
+        "gray_trial": [
+          8.88,
+          6.86,
+          7.45
+        ]
+      }
+    }
+  ],
+  "passed": true
+}

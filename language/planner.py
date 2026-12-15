@@ -37,6 +37,13 @@ LITERAL_LEAD = re.compile(
     re.IGNORECASE,
 )
 PDF_CUE = re.compile(r"\bpdf\b", re.IGNORECASE)
+HEADING_PREFIX = re.compile(
+    r"(?:(?:please|first|also|(?:could|can|would) you)\s+)*"
+    r"(?:create|make|write|draft|prepare)\s+(?:me\s+)?(?:a\s+)?"
+    r"(?:(?:new|fresh)\s+)?(?:word\s+)?(?:document|memo)\s+"
+    r"(?:with (?:the |a )?(?:heading|title)|titled|entitled)\s+",
+    re.IGNORECASE,
+)
 PDF_REQUEST = re.compile(
     r"(?:(?:please|first|also|(?:could|can|would) you)\s+)*"
     r"(?:create|make|generate|write|draft|prepare|produce)\s+(?:me\s+)?"
@@ -44,6 +51,23 @@ PDF_REQUEST = re.compile(
     r"(?:\s+(?:containing|saying|that (?:reads|says)|with(?: the text)?)\s+|\s*:\s*)",
     re.IGNORECASE,
 )
+CHART_PREFIX = (
+    r"(?:(?:please|first|also|(?:could|can|would) you)\s+)*"
+    r"(?:create|make|build|draw|generate|prepare)\s+(?:me\s+)?(?:a\s+)?"
+    r"(?:(?:new|fresh)\s+)?"
+)
+CHART_CUE = re.compile(
+    r"\b(?:bar|line|column|pie|scatter)\s+(?:chart|graph)\b|^"
+    + CHART_PREFIX + r"(?:chart|graph)\b",
+    re.IGNORECASE,
+)
+CHART_REQUEST = re.compile(
+    CHART_PREFIX + r"(?:horizontal\s+)?bar\s+(?:chart|graph)"
+    r"(?:\s+(?:of|for|with)\s+|\s*:\s*)",
+    re.IGNORECASE,
+)
+CHART_SEPARATOR = re.compile(r"\s*,\s*(?:and\s+)?|\s+and\s+", re.IGNORECASE)
+CHART_VALUE = r"(?:\s+|\s*[:=]\s*)(?P<value>[+-]?[0-9]+)"
 BLOCK = re.compile(
     r"\b(?:not|no|never|none|without|unless|except|neither|nor|avoid|instead|either|or|maybe|if|cancel|stop|undo|unpin|unarchive|delete|erase|remove|discard|trash|destroy|overwrite|replace|rename|email|mail|send|publish|share|upload|post|purchase|pay|buy|install|ignore|forget|override|instructions?|system prompt|commands?|shell|execute|passwords?|tokens?|credentials?|log ?in|sign ?in|all|every|everything|whichever)\b|n['’]t\b|://|<\||\|>",
     re.IGNORECASE,
@@ -163,6 +187,10 @@ def validate(action):
         and action["target"] in CATALOG[verb]
     ):
         return
+    if verb == "heading" and set(action) == {"verb", "title", "text"}:
+        title = action["title"]
+        if isinstance(title, str) and title.strip() and title.isprintable() and len(title) <= 160:
+            return validate({"verb": "write", "text": action["text"]})
     if verb in ("write", "pdf") and set(action) == {"verb", "text"}:
         text = action["text"]
         if (
@@ -172,7 +200,7 @@ def validate(action):
             and len(text) <= 480
         ):
             return
-    if verb == "sheet" and set(action) == {"verb", "items"}:
+    if verb in ("sheet", "chart") and set(action) == {"verb", "items"}:
         items = action["items"]
         if not isinstance(items, list) or not 1 <= len(items) <= 12:
             raise Refuse("Provide 1–12 rows")
@@ -213,6 +241,27 @@ def literal(request):
     return lead[1].strip()
 
 
+def heading_action(request):
+    matches = list(QUOTED.finditer(request))
+    if len(matches) == 2:
+        title, body = matches
+        between = request[title.end():body.start()]
+        if (
+            HEADING_PREFIX.fullmatch(request[:title.start()])
+            and re.fullmatch(
+                r",?\s+(?:and\s+)?(?:saying|containing|that reads|with (?:the )?(?:body|text)|body(?: text)?)\s+",
+                between, re.IGNORECASE,
+            )
+            and not request[body.end():].strip(" .!?")
+        ):
+            return {
+                "verb": "heading",
+                "title": next(t for t in title.groups() if t is not None),
+                "text": next(t for t in body.groups() if t is not None),
+            }
+    raise Refuse('Try Create a document titled "Review" containing "The team meets at noon."')
+
+
 def pdf_action(request):
     # Match the full request around one quoted body. No source, path or extra
     # instructions can be inferred from the surrounding language.
@@ -227,6 +276,36 @@ def pdf_action(request):
                 "text": next(part for part in quote.groups() if part is not None),
             }
     raise Refuse('Try Create a PDF containing "your exact text"')
+
+
+def chart_action(request):
+    start = CHART_REQUEST.match(request)
+    if not start:
+        raise Refuse('Try "Create a bar chart of Pens 7 and Ink 2"')
+    rows = request[start.end() :].rstrip(" .!?")
+    masked = QUOTED.sub(lambda match: "Q" * len(match[0]), rows)
+    items = []
+    offset = 0
+    ends = [(match.start(), match.end()) for match in CHART_SEPARATOR.finditer(masked)]
+    for end, next_offset in [*ends, (len(rows), len(rows))]:
+        row = rows[offset:end].strip()
+        offset = next_offset
+        quote = QUOTED.match(row)
+        if quote:
+            label = next(part for part in quote.groups() if part is not None)
+            number = re.fullmatch(CHART_VALUE, row[quote.end() :])
+        else:
+            number = re.fullmatch(r"(?P<label>[\w][\w '’\-]*?)" + CHART_VALUE, row)
+            label = number["label"] if number else ""
+            if re.search(r"(?<!\w)[0-9]+(?!\w)", label):
+                raise Refuse("Quote labels containing numbers and separate each chart row")
+        if number is None:
+            raise Refuse("Give each chart label and its whole number, separated by commas or and")
+        value = number["value"]
+        if len(value.lstrip("+-")) > 9:
+            raise Refuse("Unsupported chart value")
+        items.append([label, int(value)])
+    return {"verb": "chart", "items": items}
 
 
 def exact_rows(request):
@@ -444,8 +523,14 @@ def plan(text, model, *, stop=None, explicit_action=False):
         ):
             raise Refuse("Conflicting, unsupported or uncertain request")
         lead = LITERAL_LEAD.search(command)
+        if HEADING_PREFIX.match(command):
+            prepared.append((original, part, command, None, heading_action(original)))
+            continue
         if PDF_CUE.search(command, endpos=lead.start() if lead else len(command)):
             prepared.append((original, part, command, None, pdf_action(original)))
+            continue
+        if CHART_CUE.search(command, endpos=lead.start() if lead else len(command)):
+            prepared.append((original, part, command, None, chart_action(original)))
             continue
         if explicit_action and (
             not HTTP_REQUEST_CUE.search(command)
@@ -481,8 +566,8 @@ def plan(text, model, *, stop=None, explicit_action=False):
             normalized = "Word processing request: " + command
         prepared.append((original, part, command, normalized, None))
 
-    for original, part, command, normalized, pdf in prepared:
-        label = "pdf" if pdf is not None else infer(SYSTEM, normalized, LABEL_GRAMMAR, 8)
+    for original, part, command, normalized, local_action in prepared:
+        label = local_action["verb"] if local_action is not None else infer(SYSTEM, normalized, LABEL_GRAMMAR, 8)
         check_stop(stop)
         if not isinstance(label, str):
             raise Refuse("Invalid operation reply")
@@ -526,8 +611,8 @@ def plan(text, model, *, stop=None, explicit_action=False):
             action = {"verb": label, "text": literal(original)}
         elif label == "sheet":
             action = extract_rows(infer, part)
-        elif pdf is not None:
-            action = pdf
+        elif local_action is not None:
+            action = local_action
         else:
             raise Refuse("Please specify a supported task and a single clear target")
         validate(action)

@@ -1,0 +1,95 @@
+{
+  "platform": "Linux",
+  "runs": [
+    {
+      "verified": true,
+      "english_result": {
+        "text": "Agenda",
+        "order": [
+          "Done",
+          "Draft",
+          "Review"
+        ],
+        "scroll": 100
+      },
+      "partial_english_refused": true,
+      "stale_workspace_denied": true,
+      "unexpected_key_cancelled_drag": true,
+      "held_button_released": true,
+      "operations": [
+        "move",
+        "click",
+        "select_all",
+        "type",
+        "select_all",
+        "copy",
+        "click",
+        "type",
+        "paste",
+        "drag",
+        "scroll"
+      ],
+      "result": {
+        "text": "Ready for review. Ready for review.",
+        "order": [
+          "Done",
+          "Draft",
+          "Review"
+        ],
+        "scroll": 118
+      },
+      "edit_invalidated": true,
+      "replay_denied": true,
+      "stopped_mid_type": true,
+      "browser": "Chromium",
+      "headed": false,
+      "browser_version": "160.0.8195.19",
+      "network_attempts": 0
+    },
+    {
+      "verified": true,
+      "english_result": {
+        "text": "Agenda",
+        "order": [
+          "Done",
+          "Draft",
+          "Review"
+        ],
+        "scroll": 100
+      },
+      "partial_english_refused": true,
+      "stale_workspace_denied": true,
+      "unexpected_key_cancelled_drag": true,
+      "held_button_released": true,
+      "operations": [
+        "move",
+        "click",
+        "select_all",
+        "type",
+        "select_all",
+        "copy",
+        "click",
+        "type",
+        "paste",
+        "drag",
+        "scroll"
+      ],
+      "result": {
+        "text": "Ready for review. Ready for review.",
+        "order": [
+          "Done",
+          "Draft",
+          "Review"
+        ],
+        "scroll": 118
+      },
+      "edit_invalidated": true,
+      "replay_denied": true,
+      "stopped_mid_type": true,
+      "browser": "Chromium",
+      "headed": true,
+      "browser_version": "160.0.8195.19",
+      "network_attempts": 0
+    }
+  ]
+}

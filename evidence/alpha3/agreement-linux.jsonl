@@ -1,0 +1,9 @@
+{"speaker": "awb", "correct": 4, "missed": 4, "wrong_text_or_kind": 0, "negative_controls": 4, "false_positives": 0, "false_positive_cases": []}
+{"speaker": "slt", "correct": 3, "missed": 5, "wrong_text_or_kind": 0, "negative_controls": 4, "false_positives": 0, "false_positive_cases": []}
+{"speaker": "kal", "correct": 0, "missed": 8, "wrong_text_or_kind": 0, "negative_controls": 4, "false_positives": 0, "false_positive_cases": []}
+{"speaker": "rms", "correct": 3, "missed": 5, "wrong_text_or_kind": 0, "negative_controls": 4, "false_positives": 0, "false_positive_cases": []}
+{"rate": 16000, "idle": 2, "replacement": 1, "uncertain_catalog_and_near_pair": "passed", "strict_stop": 1, "negative_audio": 16, "false_positives": 0, "boundaries": ["mode off", "job handoff", "gap suffix", "EOF", "own output", "revoke"], "live_callback": "overrun, preference change, recovery"}
+{"rate": 44100, "idle": 2, "replacement": 1, "uncertain_catalog_and_near_pair": "passed", "strict_stop": 1, "negative_audio": 16, "false_positives": 0, "boundaries": ["mode off", "job handoff", "gap suffix", "EOF", "own output", "revoke"], "live_callback": "overrun, preference change, recovery"}
+{"speaker": "kal16", "correct": 2, "missed": 1, "wrong_text_or_kind": 0, "negative_controls": 18, "false_positives": 0, "false_positive_cases": []}
+{"speaker": "slt", "correct": 1, "missed": 2, "wrong_text_or_kind": 0, "negative_controls": 18, "false_positives": 0, "false_positive_cases": []}
+{"speaker": "awb", "correct": 3, "missed": 0, "wrong_text_or_kind": 0, "negative_controls": 18, "false_positives": 0, "false_positive_cases": []}

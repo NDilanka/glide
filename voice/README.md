@@ -2,6 +2,8 @@
 
 Enable the microphone in the panel to start listening. Say **Glide plan archive Atlas** while the panel is idle to enter a draft, then review and submit it with the existing controls. Say **Glide stop** or **Glide cancel** as a complete utterance to interrupt a job that's already running. The Stop button and Esc remain available. Enable spoken status separately to hear brief messages such as “Working.”
 
+An optional [two-clap Stop](CLAP_STOP.md) can interrupt an armed job during a pause in Glide playback.
+
 The microphone and spoken status default to off. The speech engine reads an explicitly configured local model directory. Audio is processed in memory without writing recordings or sending them to a service. Recognized requests go into the editable instruction field. Only the existing panel approval control can authorize a run. When a job starts or finishes, the voice session discards pending recognition from the previous state.
 
 ## Install the optional dependencies
@@ -29,6 +31,19 @@ python -m voice.check --model /path/to/vosk-model-small-en-us-0.15 --catalog --r
 The check streams bundled synthetic WAV files through Vosk while a cooperative test job waits on the same kind of stop event used by the panel. It verifies that a standalone command cancels the armed job, including a fixture with “Working” mixed at 10% amplitude. Spoken approval, background conversation, and a longer utterance starting with “Glide stop” leave the job running. The optional output check renders each local status message to a temporary WAV and passes it back through recognition to check for false activation. The tests open neither capture nor output hardware. Regenerate the fixtures with `bash voice/fixtures/generate.sh` and an FFmpeg build with libflite.
 
 The default mode uses finalized utterances. Catalog mode restricts the draft vocabulary to the planner's sample archive, pin, and download targets. Say “Glide plan” followed by the verb and target, then pause. Catalog mode can also recognize Stop from a stable partial when the phrase is followed by a brief pause and the recognizer confirms both words. The catalog check accepts Stop over a status sample mixed at 20% amplitude and rejects similar phrases mixed with a status sample at 25% amplitude. These are file mixes. Room noise or louder playback can mask a command, and a recording of the exact phrase can trigger Stop. WAV processing time is elapsed time for a file processed without realtime pacing.
+
+### Hybrid dictation and Stop
+
+With the hybrid vocabulary, enable the microphone and say **Glide plan create a document about the meeting** while idle. The complete, recognized “Glide plan” prefix opens an editable draft. Review the text in the panel and use its controls to proceed. While a job is armed, only the existing Stop gate can act. Say **Glide stop** or **Glide cancel**. Open-ended dictation resumes when the panel returns to idle.
+
+Hosts select `VoiceSession(model_path, vocabulary="hybrid")`. The armed decoder uses the catalog grammar, near-match competitors and confidence checks. The change of decoder preserves the local Vosk model in memory. Arming, disarming, replacing a job, revoking capture or detecting a capture gap invalidates earlier recognition results. The capture callback drops a block whose samples straddle a transition. At each hybrid boundary the listener builds a fresh decoder before feeding the next valid block. Use `is_current(event)` before inserting a queued draft into the panel.
+
+```sh
+python -m voice.check_hybrid --model /path/to/vosk-model-small-en-us-0.15
+```
+
+The check uses WAV recordings and a synthetic microphone stream at 16 kHz and 44.1 kHz. It tests out-of-catalog dictation, armed Stop and Cancel, explicit microphone consent, a split utterance across a gap, queue overflow, and delayed decoder results crossing authority changes. It opens no audio devices. The document fixture uses the AWB synthetic voice. In a separate four-voice trial at 16 kHz, the unrestricted decoder misheard “Glide plan” as “flight plan” or “like plan” for three voices on this document phrase; those readings produce no draft. Physical microphone performance still requires attended testing.
+
 
 ## Verify an attended microphone and speaker
 

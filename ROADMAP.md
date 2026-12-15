@@ -4,7 +4,7 @@
 
 ## Tested development scope
 
-The [current measurements](evidence/next/README.md) cover a shared launcher, six reviewed operations, visual preview and replay, streaming model selection, optional speech, a review-only SDK and a scoped native Windows workflow. The [earlier live measurements](evidence/live/README.md) and [instruction evaluations](eval/README.md) retain previous failures and conditions.
+The [development results](evidence/alpha3/README.md) cover eight reviewed operations, native document workflows, window OCR, a disposable editor, local replies, model reuse and motion prediction. The [qualification matrix](PARITY.md) separates these tests from open goals. The [public alpha measurements](evidence/next/README.md), [earlier live measurements](evidence/live/README.md) and [instruction evaluations](eval/README.md) retain previous failures and conditions.
 
 The [X11 fixture](fixture/README.md) now has a separate Stop window, guarded typing and vertical scrolling. [Wayland capture](native/platforms/README.md) is limited to a private headless compositor. The [Rust-supervised Windows test](native/WINDOWS_SUPERVISOR.md) uses a disposable WPF application and samples the foreground and pointer around dispatch. Desktop-wide physical takeover, general application control, macOS, physical Linux sessions, hosted model qualification and reliable live speech remain open.
 

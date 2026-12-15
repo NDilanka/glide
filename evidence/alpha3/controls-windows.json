@@ -1,0 +1,13 @@
+{
+  "platform": "Windows",
+  "source": "synthetic local WAVs",
+  "preload_only": true,
+  "floating_stop": true,
+  "shortcut_message": true,
+  "idle_draft": "download lemon",
+  "original_cancelled": true,
+  "revision": "archive atlas",
+  "replanned_manually": true,
+  "mute_discards_queued_revision": true,
+  "dispatches": 0
+}

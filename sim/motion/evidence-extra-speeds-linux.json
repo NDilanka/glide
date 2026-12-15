@@ -1,0 +1,1092 @@
+{
+  "platform": "Linux",
+  "browser": "Chromium",
+  "browser_version": "160.0.8195.19",
+  "decision_ms": 120,
+  "sample_ms": 15,
+  "user_pace_ms": 120,
+  "summary": {
+    "serial": {
+      "hits": 0,
+      "moving_trials": 9,
+      "delivered": 9,
+      "start_to_pointerdown_ms": {
+        "count": 9,
+        "min": 179.1,
+        "p50": 203,
+        "p95": 222,
+        "max": 222
+      },
+      "trial_wall_ms": {
+        "count": 9,
+        "min": 226.19,
+        "p50": 250.64,
+        "p95": 282.69,
+        "max": 282.69
+      }
+    },
+    "paced": {
+      "hits": 9,
+      "moving_trials": 9,
+      "delivered": 9,
+      "start_to_pointerdown_ms": {
+        "count": 9,
+        "min": 208.2,
+        "p50": 217.1,
+        "p95": 238.2,
+        "max": 238.2
+      },
+      "trial_wall_ms": {
+        "count": 9,
+        "min": 250.15,
+        "p50": 265.93,
+        "p95": 287.09,
+        "max": 287.09
+      }
+    },
+    "predictive": {
+      "hits": 9,
+      "moving_trials": 9,
+      "delivered": 9,
+      "start_to_pointerdown_ms": {
+        "count": 9,
+        "min": 206.7,
+        "p50": 219.3,
+        "p95": 242.9,
+        "max": 242.9
+      },
+      "trial_wall_ms": {
+        "count": 9,
+        "min": 250.86,
+        "p50": 267.91,
+        "p95": 325.84,
+        "max": 325.84
+      },
+      "decisions": {
+        "bounded-lead": 9
+      },
+      "final_capture_to_ack_ms": {
+        "count": 9,
+        "min": 34.48,
+        "p50": 36.02,
+        "p95": 54.51,
+        "max": 54.51
+      }
+    }
+  },
+  "rows": [
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 215.39999997615814,
+      "aim_age_ms": 185.7636910281144,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 205,
+          "y": 194,
+          "ageMs": 215.39999997615814,
+          "target": {
+            "visible": true,
+            "x": 233.15552000179287,
+            "y": 204.6307200006485,
+            "frameAgeMs": 213.80000001192093
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 282.68599801231176
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 213.80000001192093,
+      "aim_age_ms": 19.450924010016024,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 230,
+          "y": 203,
+          "ageMs": 213.80000001192093,
+          "target": {
+            "visible": true,
+            "x": 230.5385600071716,
+            "y": 203.684160002594,
+            "frameAgeMs": 196.4000000476837
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 265.4176549986005
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 3.162,
+      "latency_ms": 219.30000001192093,
+      "aim_age_ms": 20.107734017074108,
+      "click_ack_ms": 2.8227309812791646,
+      "final_capture_to_ack_ms": 36.251144018024206,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 234,
+          "y": 205,
+          "ageMs": 219.30000001192093,
+          "target": {
+            "visible": true,
+            "x": 233.7270399964142,
+            "y": 204.83743999870302,
+            "frameAgeMs": 217.59999997615813
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 267.90810097008944
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 222,
+      "aim_age_ms": 195.6263500615023,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 206,
+          "y": 195,
+          "ageMs": 222,
+          "target": {
+            "visible": true,
+            "x": 233.98272000358583,
+            "y": 204.92992000129698,
+            "frameAgeMs": 219.30000002384185
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 266.4584729936905
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 217.10000002384186,
+      "aim_age_ms": 20.184990542475134,
+      "samples": 6,
+      "pointer_events": [
+        {
+          "x": 230,
+          "y": 203,
+          "ageMs": 217.10000002384186,
+          "target": {
+            "visible": true,
+            "x": 233.4262400017929,
+            "y": 204.7286400006485,
+            "frameAgeMs": 215.60000001192094
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 266.3542489754036
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 3.162,
+      "latency_ms": 217.4000000357628,
+      "aim_age_ms": 19.557839957997203,
+      "click_ack_ms": 2.215315995272249,
+      "final_capture_to_ack_ms": 34.479772963095456,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 234,
+          "y": 204,
+          "ageMs": 217.4000000357628,
+          "target": {
+            "visible": true,
+            "x": 231.06496000358584,
+            "y": 203.874560001297,
+            "frameAgeMs": 199.90000002384187
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 264.74622800014913
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 203,
+      "aim_age_ms": 177.245105500333,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 206,
+          "y": 194,
+          "ageMs": 203,
+          "target": {
+            "visible": true,
+            "x": 231.21535999462128,
+            "y": 203.9289599980545,
+            "frameAgeMs": 200.89999996423722
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 250.63794298330322
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 222.69999998807907,
+      "aim_age_ms": 19.49677849188447,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 231,
+          "y": 204,
+          "ageMs": 222.69999998807907,
+          "target": {
+            "visible": true,
+            "x": 234.08799999999997,
+            "y": 204.96800000000002,
+            "frameAgeMs": 220
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 269.36418301193044
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 160,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 3.162,
+      "latency_ms": 219.5,
+      "aim_age_ms": 20.603893499355763,
+      "click_ack_ms": 2.5952389696612954,
+      "final_capture_to_ack_ms": 36.01614397484809,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 234,
+          "y": 205,
+          "ageMs": 219.5,
+          "target": {
+            "visible": true,
+            "x": 233.5916800017929,
+            "y": 204.7884800006485,
+            "frameAgeMs": 216.7000000119209
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 301.9450909923762
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 195.39999997615814,
+      "aim_age_ms": 174.5512864436023,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 209,
+          "y": 196,
+          "ageMs": 195.39999997615814,
+          "target": {
+            "visible": true,
+            "x": 265.56672000403404,
+            "y": 216.35392000145913,
+            "frameAgeMs": 190.80000001192093
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 248.45365603687242
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 214,
+      "aim_age_ms": 19.565850496292114,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 267,
+          "y": 217,
+          "ageMs": 214,
+          "target": {
+            "visible": true,
+            "x": 267.6986399878979,
+            "y": 217.12503999562264,
+            "frameAgeMs": 197.0999999642372
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 261.44766801735386
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 6.325,
+      "latency_ms": 242.89999997615814,
+      "aim_age_ms": 23.856891435571015,
+      "click_ack_ms": 3.421729023102671,
+      "final_capture_to_ack_ms": 40.677401004359126,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 281,
+          "y": 222,
+          "ageMs": 242.89999997615814,
+          "target": {
+            "visible": true,
+            "x": 275.58335999596596,
+            "y": 219.97695999854088,
+            "frameAgeMs": 220.39999998807906
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 291.1343179875985
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 179.0999999642372,
+      "aim_age_ms": 165.32939800526947,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 205,
+          "y": 194,
+          "ageMs": 179.0999999642372,
+          "target": {
+            "visible": true,
+            "x": 255.85463999596595,
+            "y": 212.84103999854088,
+            "frameAgeMs": 162.09999998807908
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 226.19203600334004
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 238.19999998807907,
+      "aim_age_ms": 18.94483994692564,
+      "samples": 6,
+      "pointer_events": [
+        {
+          "x": 275,
+          "y": 220,
+          "ageMs": 238.19999998807907,
+          "target": {
+            "visible": true,
+            "x": 275.68487999596596,
+            "y": 220.01367999854088,
+            "frameAgeMs": 220.69999998807907
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 287.085011950694
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 6.325,
+      "latency_ms": 239.89999997615814,
+      "aim_age_ms": 20.24885400896892,
+      "click_ack_ms": 21.4479950373061,
+      "final_capture_to_ack_ms": 54.50872302753851,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 275,
+          "y": 219,
+          "ageMs": 239.89999997615814,
+          "target": {
+            "visible": true,
+            "x": 274.83887999596595,
+            "y": 219.70767999854087,
+            "frameAgeMs": 218.19999998807907
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 325.84319601301104
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 202.5999999642372,
+      "aim_age_ms": 176.90149048576131,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 213,
+          "y": 197,
+          "ageMs": 202.5999999642372,
+          "target": {
+            "visible": true,
+            "x": 264.0777599878979,
+            "y": 215.81535999562266,
+            "frameAgeMs": 186.39999996423722
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 251.8783489940688
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 208.20000004768372,
+      "aim_age_ms": 20.189174509141594,
+      "samples": 6,
+      "pointer_events": [
+        {
+          "x": 265,
+          "y": 216,
+          "ageMs": 208.20000004768372,
+          "target": {
+            "visible": true,
+            "x": 265.63440001613617,
+            "y": 216.37840000583648,
+            "frameAgeMs": 191.00000004768373
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 251.46487000165507
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 360,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 6.325,
+      "latency_ms": 224.89999997615814,
+      "aim_age_ms": 20.820453064516187,
+      "click_ack_ms": 2.643889980390668,
+      "final_capture_to_ack_ms": 35.435390018392354,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 275,
+          "y": 219,
+          "ageMs": 224.89999997615814,
+          "target": {
+            "visible": true,
+            "x": 275.34648,
+            "y": 219.89128,
+            "frameAgeMs": 219.7
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 273.6124449875206
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 206.60000002384186,
+      "aim_age_ms": 185.8475359622389,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 214,
+          "y": 198,
+          "ageMs": 206.60000002384186,
+          "target": {
+            "visible": true,
+            "x": 308.9496000268936,
+            "y": 232.04560000972748,
+            "frameAgeMs": 191.4000000476837
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 259.37925500329584
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 219.5,
+      "aim_age_ms": 19.629807502496988,
+      "samples": 6,
+      "pointer_events": [
+        {
+          "x": 315,
+          "y": 234,
+          "ageMs": 219.5,
+          "target": {
+            "visible": true,
+            "x": 315.7740000067234,
+            "y": 234.51400000243189,
+            "frameAgeMs": 203.50000001192092
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 265.92906296718866
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 6.325,
+      "latency_ms": 207.19999998807907,
+      "aim_age_ms": 19.67606699327007,
+      "click_ack_ms": 1.953303988557309,
+      "final_capture_to_ack_ms": 34.81861198088154,
+      "samples": 6,
+      "pointer_events": [
+        {
+          "x": 314,
+          "y": 234,
+          "ageMs": 207.19999998807907,
+          "target": {
+            "visible": true,
+            "x": 308.6111999932766,
+            "y": 231.92319999756813,
+            "frameAgeMs": 190.79999998807907
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 251.52826303383335
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 203.69999998807907,
+      "aim_age_ms": 176.67640198487788,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 221,
+          "y": 200,
+          "ageMs": 203.69999998807907,
+          "target": {
+            "visible": true,
+            "x": 306.5243999932766,
+            "y": 231.16839999756814,
+            "frameAgeMs": 187.09999998807908
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 248.6409000121057
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 233.89999997615814,
+      "aim_age_ms": 27.611407509539276,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 314,
+          "y": 234,
+          "ageMs": 233.89999997615814,
+          "target": {
+            "visible": true,
+            "x": 324.0083999865532,
+            "y": 237.49239999513628,
+            "frameAgeMs": 218.09999997615813
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 284.24601803999394
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "mint",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 6.325,
+      "latency_ms": 206.69999998807907,
+      "aim_age_ms": 20.012129505630583,
+      "click_ack_ms": 2.1204749937169254,
+      "final_capture_to_ack_ms": 35.4812879813835,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 313,
+          "y": 233,
+          "ageMs": 206.69999998807907,
+          "target": {
+            "visible": true,
+            "x": 307.9343999932766,
+            "y": 231.67839999756814,
+            "frameAgeMs": 189.59999998807908
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 250.855830963701
+    },
+    {
+      "mode": "serial",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "miss",
+      "latency_ms": 187.5,
+      "aim_age_ms": 169.6022159885615,
+      "samples": 2,
+      "pointer_events": [
+        {
+          "x": 212,
+          "y": 197,
+          "ageMs": 187.5,
+          "target": {
+            "visible": true,
+            "x": 297.5004,
+            "y": 227.9044,
+            "frameAgeMs": 171.1
+          },
+          "trusted": true,
+          "hit": false
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 231.10316501697525
+    },
+    {
+      "mode": "paced",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "hit",
+      "latency_ms": 208.60000002384186,
+      "aim_age_ms": 20.230751018971205,
+      "samples": 6,
+      "pointer_events": [
+        {
+          "x": 309,
+          "y": 232,
+          "ageMs": 208.60000002384186,
+          "target": {
+            "visible": true,
+            "x": 309.288,
+            "y": 232.168,
+            "frameAgeMs": 192
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 250.1474290038459
+    },
+    {
+      "mode": "predictive",
+      "scenario": "moving",
+      "speed_px_s": 600,
+      "target": "amber",
+      "seed": 1,
+      "outcome": "hit",
+      "decision": "bounded-lead",
+      "lead_px": 6.325,
+      "latency_ms": 210.39999997615814,
+      "aim_age_ms": 20.365930977277458,
+      "click_ack_ms": 3.5745110362768173,
+      "final_capture_to_ack_ms": 37.198520032688975,
+      "samples": 5,
+      "pointer_events": [
+        {
+          "x": 314,
+          "y": 234,
+          "ageMs": 210.39999997615814,
+          "target": {
+            "visible": true,
+            "x": 318.0864000067234,
+            "y": 235.35040000243188,
+            "frameAgeMs": 207.60000001192094
+          },
+          "trusted": true,
+          "hit": true
+        }
+      ],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 255.133198981639
+    },
+    {
+      "mode": "serial",
+      "scenario": "disappear",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "disappeared",
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "samples": 2,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 226.8586769932881
+    },
+    {
+      "mode": "serial",
+      "scenario": "cancel",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "cancelled",
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "samples": 1,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 96.03404602967203
+    },
+    {
+      "mode": "paced",
+      "scenario": "disappear",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "disappeared",
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "samples": 6,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 253.60912195174024
+    },
+    {
+      "mode": "paced",
+      "scenario": "cancel",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "cancelled",
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "samples": 2,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 115.81124603981152
+    },
+    {
+      "mode": "predictive",
+      "scenario": "disappear",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "disappeared",
+      "decision": "target-unconfirmed",
+      "lead_px": 0.0,
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "click_ack_ms": null,
+      "final_capture_to_ack_ms": null,
+      "samples": 5,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 251.0319779976271
+    },
+    {
+      "mode": "predictive",
+      "scenario": "crossing",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "withheld",
+      "decision": "ambiguous-track",
+      "lead_px": 0.0,
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "click_ack_ms": null,
+      "final_capture_to_ack_ms": null,
+      "samples": 5,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 267.3178589902818
+    },
+    {
+      "mode": "predictive",
+      "scenario": "duplicate",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "withheld",
+      "decision": "target-unconfirmed",
+      "lead_px": 0.0,
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "click_ack_ms": null,
+      "final_capture_to_ack_ms": null,
+      "samples": 6,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 248.8481549662538
+    },
+    {
+      "mode": "predictive",
+      "scenario": "stop-initial",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "cancelled",
+      "decision": "stopped",
+      "lead_px": 0.0,
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "click_ack_ms": null,
+      "final_capture_to_ack_ms": null,
+      "samples": 0,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 50.84884900134057
+    },
+    {
+      "mode": "predictive",
+      "scenario": "stop-pace",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "cancelled",
+      "decision": "stopped",
+      "lead_px": 0.0,
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "click_ack_ms": null,
+      "final_capture_to_ack_ms": null,
+      "samples": 1,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 109.33582799043506
+    },
+    {
+      "mode": "predictive",
+      "scenario": "stop-confirm",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "cancelled",
+      "decision": "stopped",
+      "lead_px": 0.0,
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "click_ack_ms": null,
+      "final_capture_to_ack_ms": null,
+      "samples": 5,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 247.65695200767368
+    },
+    {
+      "mode": "predictive",
+      "scenario": "stop-dispatch",
+      "speed_px_s": 600,
+      "target": "coral",
+      "seed": 1,
+      "outcome": "cancelled",
+      "decision": "stopped",
+      "lead_px": 0.0,
+      "latency_ms": null,
+      "aim_age_ms": null,
+      "click_ack_ms": null,
+      "final_capture_to_ack_ms": null,
+      "samples": 5,
+      "pointer_events": [],
+      "network_attempts": 0,
+      "errors": [],
+      "trial_wall_ms": 295.1579380314797
+    }
+  ],
+  "guards_passed": true
+}

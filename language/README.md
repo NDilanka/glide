@@ -10,12 +10,22 @@ Glide takes a short English request and displays a proposed action list for revi
 | `pin` | Coral, Fern or Quartz |
 | `download` | Lemon, Mocha or Basil |
 | `write` | One line of supplied text, up to 480 printable characters. Use quotes to mark exact content. |
+| `heading` | A quoted title and body for a new DOCX. On Windows the [Word adapter](../native/WORD_HEADING.md) applies Heading 1. |
+| `chart` | A [horizontal bar chart](../office/CHART.md) with named items and integer values in a new XLSX. |
 | `sheet` | Up to twelve distinct labels and plain signed integers. Quote labels containing conjunctions. The fixed columns are Item and Value. The last row contains a SUM. |
 | `pdf` | One line of quoted text, up to 480 printable characters. LibreOffice Calc exports it as a fresh one-page PDF. |
 
 Use up to four distinct operations in 640 printable characters. Start with requests such as “Archive Atlas, then pin Fern” or “Make a spreadsheet with Pens 7 and Ink 2”. Each simulated action runs in a new offline context. There is no shared filesystem or state between different simulated actions. The office outputs are independent real files. These tasks do not support implicit dependencies like “put that download into the spreadsheet.”
 
 Enter `Create a PDF containing "Ready for review."` and select **Plan**. Review the quoted text and output folder, then select **Run approved plan**. The result shows the path to `document.pdf` inside a new `Glide-*` folder. The PDF workflow requires LibreOffice Calc and `pdftotext` from Poppler (`poppler-utils` on Debian or Ubuntu). On Windows, use the default WSL distribution for both dependencies.
+
+## Development controls
+
+Try `Pin Coral, then create a document titled "Field review" containing "Pens & ink are ready." then create a bar chart of Pens 7 and Ink 2, then create a PDF containing "Approved inventory."` The pin runs in the simulator. The other three steps write separate verified files. Close Word first on Windows.
+
+**Saved drafts** stores only the instructions you explicitly save in a [local plaintext database](DRAFTS.md). Loading a draft requires a new plan. **Ask locally** streams a single text reply and clears any earlier plan. Even an answer that looks like an instruction cannot enable Run.
+
+The installed model stays loaded for up to 60 idle seconds. Enable **Load model as I type** to start loading the weights early. Typing starts no actions. Pass `--cold-planner` to the panel to disable reuse. With optional speech installed, switch vocabulary with the microphone off. [Hands-free drafts](../voice/HANDS_FREE.md) are experimental and always need review.
 
 ## Choose a planner in the review panel
 

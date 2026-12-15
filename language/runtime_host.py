@@ -114,6 +114,10 @@ def propose(text, model, planner_python, stop, *, provider_args=None, fallback_m
         response = _child([*worker, *args], text, stop, 120)
     if stop.is_set():
         raise InterruptedError("Stopped")
+    return checked_proposal(response)
+
+
+def checked_proposal(response):
     if not isinstance(response, dict) or set(response) != {"actions", "clarify"}:
         raise Refuse("Malformed plan")
     if response["actions"] == [] and isinstance(response["clarify"], str):
@@ -131,6 +135,18 @@ def _office(action, stop, output_dir):
         base.mkdir(parents=True, exist_ok=True)
         destination = base / ("Glide-" + uuid.uuid4().hex[:12])
     if os.name == "nt":
+        if action["verb"] == "heading":
+            from native.word_heading import work
+
+            row = {"app": "writer", "backend": "Microsoft Word COM", "errors": [], "verified": False}
+            try:
+                result = work("apply", action["title"], action["text"], destination, stop=stop)
+                if "artifact" in result:
+                    row["artifact"] = result["artifact"]
+                row.update(verified=True, readback={"title": action["title"], "text": action["text"], "level": 1})
+            except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired):
+                row["errors"].append("Stopped." if stop.is_set() else "Could not verify the heading. Check that Word is installed and closed.")
+            return row
         if action["verb"] == "write":
             from office.native_word import run_word
 
