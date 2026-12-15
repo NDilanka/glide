@@ -46,6 +46,6 @@ The three simulated operations each use a fresh desktop with ten named targets i
 
 ## Evidence and development
 
-In the last blind test before correcting two spreadsheet cases, Glide matched **22 of 24** English requests on each platform. The score includes six correct refusals. The benchmark executed only exact matches and verified 19 actions across 16 successful workflows per platform. [See the earlier misses, regression results and scoring rules](eval/README.md).
+In the last blind test before correcting two spreadsheet cases, Glide matched **22 of 24** English requests on each platform. The score includes six correct refusals. The benchmark executed only exact matches and verified 19 actions across 16 successful workflows per platform. After the fixes, both hosts passed the same 96 known regression cases, including 63 workflows and 33 refusals. [See the earlier misses, regression results and scoring rules](eval/README.md).
 
 [Build and test](DEVELOPMENT.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Desktop lab](sim/README.md) · [Third-party notices](THIRD_PARTY.md) · [MIT license](LICENSE)

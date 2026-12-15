@@ -20,6 +20,20 @@ After the spreadsheet fixes the [80 known prompts](regression.json) matched 80/8
 
 The [release suite](qualification.json) adds 16 boundary cases for deferral, status questions, negation, unsupported actions, exact literal text and quoted labels. Generate a new holdout before making claims about generalization. The desktop tasks have fixed routes, the simulator resets per action, and tasks with the same wording may follow different routes on new models.
 
+### Alpha qualification
+
+Both [Linux](../evidence/natural/alpha-linux.json) and [Windows](../evidence/natural/alpha-windows.json) matched 96/96 expected outcomes on the same known regression set. This includes 33 refusals. All 63 actionable workflows completed on each host. Counts per system follow.
+
+| Route | Verified operations | What was inspected |
+| --- | ---: | --- |
+| Simulated Files / Notes / Browser | 16 / 16 / 15 | State changes, click receipts and downloaded bytes |
+| New DOCX | 14 | Exact text in DOCX XML from Microsoft Word on Windows or LibreOffice Writer on Linux |
+| New XLSX | 12 | Labels, integer values, formula and cached sum from LibreOffice Calc on Linux or WSL |
+
+The Windows controller was built natively for testing. The downloaded Windows release is a separate GNU cross-build. The benchmark starts with a warm model and the normal launcher starts a new model process, so the planning-time fields should not be quoted as interactive response latency.
+
+The [Linux panel](../evidence/natural/panel-linux.json) and [Windows panel](../evidence/natural/panel-windows.json) checks submitted the same three-step request through Tk. They stopped one planning attempt, edited another to invalidate approval, approved the complete plan once, and independently read the DOCX and XLSX from temporary storage. The workbook contained 7 pens, 2 ink units and a total of 9.
+
 ## Verify saved reports without a model
 
 Run from the repository root with Python 3.12 or newer.
@@ -29,6 +43,8 @@ python3 eval/audit_language.py evidence/natural/blind-linux.json --heldout eval/
 python3 eval/audit_language.py evidence/natural/blind-windows.json --heldout eval/final.json
 python3 eval/audit_language.py evidence/natural/rc-linux.json --heldout eval/regression.json
 python3 eval/audit_language.py evidence/natural/rc-windows.json --heldout eval/regression.json
+python3 eval/audit_language.py evidence/natural/alpha-linux.json --heldout eval/qualification.json
+python3 eval/audit_language.py evidence/natural/alpha-windows.json --heldout eval/qualification.json
 python3 -m unittest discover -s eval
 ```
 
