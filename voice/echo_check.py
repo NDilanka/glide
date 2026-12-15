@@ -19,6 +19,10 @@ FRAME = RATE // 20
 PATHS = ((37, 0.42, 0.05), (94, 0.70, 0.10), (176, 0.93, 0.16))
 
 
+# Use different noise seeds and one extra sample of delay in the harder run.
+STRESS_PATHS = ((23, 0.28, 0.06), (113, 0.55, 0.11), (202, 0.83, 0.19))
+
+
 def samples(name):
     with wave.open(str(FIXTURES / f"{name}.wav"), "rb") as audio:
         return np.frombuffer(audio.readframes(audio.getnframes()), dtype="<i2").astype(
@@ -35,15 +39,19 @@ def wav(pcm):
     return result
 
 
-def compare(session, source, reference, delay_ms, gain, reflection, seed):
+def compare(
+    session, source, reference, delay_ms, gain, reflection, seed, *, stress=False
+):
     count = max(len(reference), len(source)) + RATE
     recorder = np.zeros(count, dtype=np.float32)
     recorder[RATE // 2 : RATE // 2 + len(source)] += source
-    delay = delay_ms * RATE // 1000
+    delay = delay_ms * RATE // 1000 + int(stress)
     recorder[delay : delay + len(reference)] += gain * reference
-    bounce = delay + 13 * RATE // 1000
+    bounce = delay + (21 if stress else 13) * RATE // 1000
     recorder[bounce : bounce + len(reference)] += reflection * reference
-    recorder += np.random.default_rng(seed).normal(0, 25, count)
+    recorder += np.random.default_rng(seed + (40 if stress else 0)).normal(
+        0, 65 if stress else 25, count
+    )
     recorder = np.clip(np.rint(recorder), -32768, 32767).astype(np.int16)
     speaker = SpeakerReference()
     filter_ = EchoSuppressor(speaker, RATE)
@@ -70,7 +78,15 @@ def compare(session, source, reference, delay_ms, gain, reflection, seed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument(
+        "--stress", action="store_true", help="Use alternate echo paths with more noise"
+    )
     args = parser.parse_args()
+    paths = STRESS_PATHS if args.stress else PATHS
+    if args.stress:
+        print(
+            "Stress run. Add one sample to each delay. Reflection at +21 ms, noise SD 65."
+        )
     session = VoiceSession(args.model, vocabulary="catalog")
     reference = samples("echo-reference")
     silence = np.zeros(0, dtype=np.float32)
@@ -90,9 +106,16 @@ def main():
         "Input                   Delay   Gain   Raw        Filtered   Filtered frames"
     )
     for name, voice, playback, intended in inputs:
-        for index, (delay, gain, reflection) in enumerate(PATHS):
+        for index, (delay, gain, reflection) in enumerate(paths):
             results, active = compare(
-                session, voice, playback, delay, gain, reflection, index
+                session,
+                voice,
+                playback,
+                delay,
+                gain,
+                reflection,
+                index,
+                stress=args.stress,
             )
             labels = ["Stop" if result else "—" for result in results]
             print(

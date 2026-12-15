@@ -1,0 +1,22 @@
+Stress run. Add one sample to each delay. Reflection at +21 ms, noise SD 65.
+Input                   Delay   Gain   Raw        Filtered   Filtered frames
+Stop speaker A           23ms  0.28   —          Stop       75
+Stop speaker A          113ms  0.55   —          Stop       72
+Stop speaker A          202ms  0.83   —          Stop       72
+Stop speaker B           23ms  0.28   —          —          75
+Stop speaker B          113ms  0.55   —          —          71
+Stop speaker B          202ms  0.83   —          Stop       72
+Near phrase              23ms  0.28   —          —          74
+Near phrase             113ms  0.55   —          —          70
+Near phrase             202ms  0.83   —          —          72
+Longer phrase            23ms  0.28   —          —          75
+Longer phrase           113ms  0.55   —          —          72
+Longer phrase           202ms  0.83   —          —          72
+Status only              23ms  0.28   —          —          73
+Status only             113ms  0.55   —          —          71
+Status only             202ms  0.83   —          —          72
+Injected self-Stop       23ms  0.28   —          —          16
+Injected self-Stop      113ms  0.55   Stop       —          17
+Injected self-Stop      202ms  0.83   Stop       —          17
+Misses of 6 first attempts   raw 6   filtered 2
+False Stops in 12 controls   raw 2   filtered 0

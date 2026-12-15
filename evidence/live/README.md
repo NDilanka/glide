@@ -18,7 +18,15 @@ The transfer scorer uses an external reviewer with the expected actions. Ambiguo
 
 ## Speech reliability
 
-The [synthetic comparison](echo-linux.txt) used two recorded synthetic voices, three simulated echo paths and twelve negative controls. The filter reduced missed first attempts from six to three out of six, and false activations from three to zero out of twelve. All three false activations without filtering were copies of the command played by the synthetic speaker.
+The Linux experiment used two synthetic voices. Each run mixed three simulated echo paths per voice. Negative controls included similar phrases and playback of the command with no user speech.
+
+| Run | Stops detected without filtering | With filtering | False Stops without filtering | With filtering |
+| --- | --- | --- | --- | --- |
+| [Initial filter](echo-first.txt) | 0/6 | 3/6 | 3/12 | 0/12 |
+| [Updated filter, same cases](echo-linux.txt) | 0/6 | 6/6 | 3/12 | 0/12 |
+| [Updated filter, alternate delays and more noise](echo-stress-linux.txt) | 0/6 | 4/6 | 2/12 | 0/12 |
+
+The first two runs used the recordings and settings used to tune the filter. The third reused those voices at different delays and gains with a later reflection and new noise. Both misses were on the same synthetic voice. No test with a physical microphone has yet evaluated this revision.
 
 An attended Windows test recognized the draft and interrupted the spoken response during active device playback on the second attempt. The first command was missed. An earlier test stopped the task after the reply ended. Two timeouts had uncertain timing. A later three-trial protocol with playback-reference filtering returned only one completed trial, without a registered interruption. That incomplete run cannot estimate first-attempt reliability. Keep manual Stop available. No participant audio, transcripts or device identifiers are included.
 

@@ -8,6 +8,8 @@ _MAX_DELAY_SECONDS = 0.240
 _CLOCK_TOLERANCE_SECONDS = 0.025
 _LOCK_CORRELATION = 0.57
 _TRACK_CORRELATION = 0.34
+_CONFIDENT = 0.92
+_HOLD_SECONDS = 0.8
 
 
 class SpeakerReference:
@@ -68,7 +70,7 @@ def _correlations(np, reference, spoken):
 
 
 class EchoSuppressor:
-    """Match one delayed speaker path, then subtract its least-squares fit."""
+    """Estimate the direct playback path and an optional weaker reflection."""
 
     def __init__(self, reference, rate):
         import numpy as np
@@ -76,10 +78,15 @@ class EchoSuppressor:
         self._np = np
         self._reference = reference
         self._rate = rate
+        self.filtered_frames = 0
+        self._reset()
+
+    def _reset(self):
         self._delay_samples = None
         self._gain = None
         self._reflection = None
-        self.filtered_frames = 0
+        self._stable = 0
+        self._matched_at = None
 
     def _subtract(self, mic, reference, delay, template, gain):
         np = self._np
@@ -112,9 +119,69 @@ class EchoSuppressor:
                     residual = residual - reflected_gain * reflected
         return residual
 
+    def _joint_fit(self, mic, reference, delay, gain, residual):
+        np = self._np
+        lag, _ = self._reflection
+        if delay >= lag:
+            # A reflection can move the correlation peak by one sample.
+            # Compare the joint fits around it before storing the path.
+            best = np.dot(residual, residual)
+            bounce = reference[delay - lag : delay - lag + len(mic)]
+            for start in range(
+                max(0, delay - 1), min(delay + 1, len(reference) - len(mic)) + 1
+            ):
+                direct = reference[start : start + len(mic)]
+                design = np.column_stack([direct, bounce])
+                fit = np.linalg.lstsq(design, mic, rcond=None)[0]
+                if abs(fit[0] - gain) < 0.2 * abs(gain) and 0.01 <= abs(
+                    fit[1]
+                ) <= 0.6 * abs(gain):
+                    candidate = mic - design @ fit
+                    power = np.dot(candidate, candidate)
+                    if power < best:
+                        best = power
+                        self._delay_samples = start
+                        self._gain = float(fit[0])
+                        self._reflection = lag + start - delay, float(fit[1])
+                        residual = candidate
+        return residual
+
+    def _during_overlap(self, mic, reference, pcm):
+        """Retain a confirmed short acoustic path when near-end speech dominates."""
+        np = self._np
+        offset = self._delay_samples
+        estimate = reference[offset : offset + len(mic)] * self._gain
+        if self._reflection is not None:
+            lag, gain = self._reflection
+            if offset >= lag:
+                estimate = (
+                    estimate + reference[offset - lag : offset - lag + len(mic)] * gain
+                )
+        energy = float(np.dot(estimate, estimate))
+        # Differencing reduces the influence of sustained vowels on alignment.
+        edge = np.diff(estimate)
+        edge_energy = np.dot(edge, edge)
+        # Subtraction reduces energy when twice the dot product exceeds
+        # the reference energy. Require a small margin in either band.
+        aligned = np.dot(estimate, mic) >= 0.51 * energy or (
+            edge_energy > len(mic) * 4
+            and np.dot(edge, np.diff(mic)) >= 0.51 * edge_energy
+        )
+        if energy < 64 * len(mic) or not aligned:
+            return pcm
+        self.filtered_frames += 1
+        return (
+            np.clip(np.rint(mic - estimate), -32768, 32767).astype(np.int16).tobytes()
+        )
+
     def filter(self, pcm, adc_at):
         np = self._np
         mic = np.frombuffer(pcm, dtype=np.int16).astype(np.float32)
+        if (
+            self._matched_at is not None
+            and not 0 <= adc_at - self._matched_at <= _HOLD_SECONDS
+        ):
+            self._reset()
         if not mic.size or np.max(np.abs(mic)) < 16:
             return pcm
         behind = round(self._rate * _MAX_DELAY_SECONDS)
@@ -123,8 +190,7 @@ class EchoSuppressor:
             np, adc_at - behind / self._rate, len(mic) + behind + ahead, self._rate
         )
         if reference is None or np.max(np.abs(reference)) < 16:
-            self._delay_samples = self._gain = None
-            self._reflection = None
+            self._reset()
             return pcm
 
         # Decimate only the search. Confirm the best lag and fit at the microphone rate.
@@ -137,6 +203,10 @@ class EchoSuppressor:
         local = int(np.argmax(np.abs(scores)))
         delay = lower + local
         score = abs(float(scores[local]))
+        if score < _CONFIDENT and self._stable >= 2:
+            # When a user speaks, the strongest match can be an unrelated
+            # syllable. Do not fit the user's voice as a new playback path.
+            return self._during_overlap(mic, reference, pcm)
         if score < _TRACK_CORRELATION:
             return pcm
 
@@ -153,6 +223,16 @@ class EchoSuppressor:
                 delay - self._delay_samples
             ) > round(self._rate * 0.003):
                 self._reflection = None
+            consistent = (
+                self._delay_samples is not None
+                and abs(self._delay_samples - delay) <= 1
+                and 0.7 <= gain / self._gain <= 1.3
+            )
+            if score >= _CONFIDENT:
+                self._stable = self._stable + 1 if consistent else 1
+            else:
+                self._stable = 0
+            self._matched_at = adc_at
             self._delay_samples, self._gain = delay, gain
         elif (
             self._delay_samples is None
@@ -165,4 +245,6 @@ class EchoSuppressor:
 
         self.filtered_frames += 1
         residual = self._subtract(mic, reference, delay, template, gain)
+        if score >= _CONFIDENT and self._reflection:
+            residual = self._joint_fit(mic, reference, delay, gain, residual)
         return np.clip(np.rint(residual), -32768, 32767).astype(np.int16).tobytes()

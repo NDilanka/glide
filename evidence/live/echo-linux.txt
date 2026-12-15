@@ -1,21 +1,21 @@
 Input                   Delay   Gain   Raw        Filtered   Filtered frames
-Stop speaker A           37ms  0.42   —          Stop       71
-Stop speaker A           94ms  0.70   —          Stop       73
-Stop speaker A          176ms  0.93   —          Stop       77
-Stop speaker B           37ms  0.42   —          —          73
-Stop speaker B           94ms  0.70   —          —          73
-Stop speaker B          176ms  0.93   —          —          75
-Near phrase              37ms  0.42   —          —          74
-Near phrase              94ms  0.70   —          —          76
-Near phrase             176ms  0.93   —          —          76
-Longer phrase            37ms  0.42   —          —          69
-Longer phrase            94ms  0.70   —          —          73
-Longer phrase           176ms  0.93   —          —          79
+Stop speaker A           37ms  0.42   —          Stop       78
+Stop speaker A           94ms  0.70   —          Stop       79
+Stop speaker A          176ms  0.93   —          Stop       80
+Stop speaker B           37ms  0.42   —          Stop       77
+Stop speaker B           94ms  0.70   —          Stop       79
+Stop speaker B          176ms  0.93   —          Stop       80
+Near phrase              37ms  0.42   —          —          78
+Near phrase              94ms  0.70   —          —          79
+Near phrase             176ms  0.93   —          —          80
+Longer phrase            37ms  0.42   —          —          78
+Longer phrase            94ms  0.70   —          —          77
+Longer phrase           176ms  0.93   —          —          80
 Status only              37ms  0.42   —          —          78
 Status only              94ms  0.70   —          —          79
 Status only             176ms  0.93   —          —          80
 Injected self-Stop       37ms  0.42   Stop       —          17
 Injected self-Stop       94ms  0.70   Stop       —          22
 Injected self-Stop      176ms  0.93   Stop       —          22
-Misses of 6 first attempts   raw 6   filtered 3
+Misses of 6 first attempts   raw 6   filtered 0
 False Stops in 12 controls   raw 3   filtered 0

@@ -48,13 +48,18 @@ The reported times include the time taken to respond. The interruption passes wh
 
 ```sh
 python -m voice.echo_check --model /path/to/vosk-model-small-en-us-0.15
+python -m voice.echo_check --model /path/to/vosk-model-small-en-us-0.15 --stress
+python -m unittest voice.test_echo
 ```
 
-The comparison sends each first attempt to Vosk twice, with the same audio before and after filtering. It varies echo delay from 37 to 176 ms, gain from 0.42 to 0.93, and adds a weaker reflection and background noise. The Linux run missed 6 of 6 Stop attempts without filtering and 3 of 6 with filtering. False Stops dropped from 3 of 12 to 0 of 12. All three false Stops came from a deliberately injected speaker-only copy of the command. The experiment opens no audio devices and writes no recordings. The result measures a simulated echo path and does not establish performance on room acoustics or physical devices.
+The comparison sends the same synthetic microphone signal through Vosk before and after filtering. The default run varies playback delay from 37 to 176 ms and gain from 0.42 to 0.93. The stress run changes the delays, gains, noise seeds and reflection timing, and increases noise. Both reuse the same two synthetic voices. The checks open no audio devices and write no recordings.
 
+The filter estimates the direct signal and a weaker reflection together. After two consistent high-confidence matches, it can hold the measured path for up to 800 ms while the user speaks. It checks alignment with playback before subtracting it. The recognizer still requires the same command and confidence.
+
+On Linux the filter recovered [6 of 6 first attempts](../evidence/live/echo-linux.txt) in the development cases and [4 of 6](../evidence/live/echo-stress-linux.txt) under more noise. Each run had zero false Stops in 12 controls. Without filtering both runs missed all six attempts. Room acoustics, device timing and different speakers can change these results.
 
 ## Single-attempt protocol
 
-Run `python -m voice.attempts --model PATH` for three manually started trials with playback-reference filtering. Enable the microphone and speaker, select **Start trial**, and say “Glide stop” once on green. Stay silent if it misses. A trial times out after seven seconds. The microphone remains enabled between trials until the check closes or times out. The output records the result, filtered frame count and cue-to-receipt time. No audio or transcripts are stored. The count relies on the participant saying the phrase once per trial. Cue-to-receipt includes human reaction time.
+Run `python -m voice.attempts --model PATH` for three manually started trials with playback-reference filtering. Enable the microphone and speaker, select **Start trial**, and say “Glide stop” once on green. Stay silent if it misses. A trial times out after seven seconds. The microphone remains enabled between trials until the check closes or times out. The check prints a JSON record after each trial with the result, filtered frame count and cue-to-receipt time for successes. A final summary distinguishes complete and timed-out runs. No audio or transcripts are stored. The count relies on the participant saying the phrase once per trial. Cue-to-receipt includes human reaction time.
 
 Speech can miss an interruption. Keep a manual Stop control available.

@@ -106,6 +106,8 @@ def run(model):
         if interrupted:
             row["cue_to_receipt_ms"] = round((time.monotonic() - started) * 1000)
         results.append(row)
+        # Flush each observation so an interrupted session keeps its partial results.
+        print(json.dumps(row), flush=True)
         count = sum(r["interrupted"] for r in results)
         progress.set(f"{count} of {len(results)} interrupted playback")
         if len(results) == 3:
