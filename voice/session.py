@@ -14,8 +14,23 @@ from .echo import EchoSuppressor, SpeakerReference
 from .speech import SpeechOutput
 
 STOP_COMMAND = "glide stop"
+STOP_PHRASES = (STOP_COMMAND, "glide cancel")
 PLAN_PREFIX = "glide plan "
 STOP_WORD_CONFIDENCE = 0.80
+CONFIRMED_WORD_FLOOR = 0.55
+CONFIRMED_ANCHOR = 0.90
+
+
+def _borderline(words):
+    """Only one word can be uncertain. Require a strong anchor for the other."""
+    if len(words) != 2:
+        return False
+    low, high = sorted(word["conf"] for word in words)
+    return (
+        CONFIRMED_WORD_FLOOR <= low < STOP_WORD_CONFIDENCE and high >= CONFIRMED_ANCHOR
+    )
+
+
 # Competing phrases let the decoder reject similar speech instead of forcing Stop.
 STOP_NEAR_MATCHES = (
     "flight stop",
@@ -24,6 +39,13 @@ STOP_NEAR_MATCHES = (
     "glide top",
     "light stop",
     "slide stop",
+    "guide stop",
+    "glide stock",
+    "glide shop",
+    "flight cancel",
+    "light cancel",
+    "slide cancel",
+    "glide cancelled",
 )
 SIGNAL_DBFS = -48
 SILENCE_DBFS = -90
@@ -39,12 +61,16 @@ def _level_dbfs(data):
 class _StopCandidate:
     """Require the exact partial to persist through a brief pause."""
 
-    def __init__(self):
+    def __init__(self, verifier=None):
+        self.verifier = verifier
         self.reset()
 
     def reset(self):
+        if self.verifier is not None:
+            self.verifier.reset()
+        self.last_partial = None
         self.peak = SILENCE_DBFS
-        self.quiet_ms = self.matching_ms = 0
+        self.loud_ms = self.quiet_ms = self.matching_ms = 0
 
     def observe(self, recognizer, level):
         self.peak = max(self.peak, level)
@@ -52,7 +78,10 @@ class _StopCandidate:
             self.quiet_ms + FRAME_MS if level <= max(SIGNAL_DBFS, self.peak - 18) else 0
         )
         text = json.loads(recognizer.PartialResult()).get("partial", "")
-        self.matching_ms = self.matching_ms + FRAME_MS if text == STOP_COMMAND else 0
+        if text != self.last_partial:
+            self.matching_ms = 0
+        self.last_partial = text if text in STOP_PHRASES else None
+        self.matching_ms = self.matching_ms + FRAME_MS if self.last_partial else 0
         return self.quiet_ms >= 300 and self.matching_ms >= 250
 
 
@@ -62,6 +91,34 @@ class AudioDiagnostics:
     peak_dbfs: int = SILENCE_DBFS
     signal_until: float = 0.0
     matched: bool | None = None
+    frames: int = 0
+    signal_frames: int = 0
+    gaps: int = 0
+    exact_partial: bool = False
+    low_confidence: bool = False
+    near_match: bool = False
+    other_result: bool = False
+    ducked: bool = False
+
+    def outcome(self):
+        """Summarize observations without storing a transcript or inferring cause."""
+        if self.matched:
+            return "accepted"
+        if self.low_confidence:
+            return "below_confidence"
+        if self.exact_partial:
+            return "unconfirmed_partial"
+        if self.near_match:
+            return "near_match"
+        if self.other_result:
+            return "other_result"
+        if self.gaps:
+            return "capture_gap"
+        if not self.frames:
+            return "no_frames"
+        if not self.signal_frames:
+            return "below_meter_floor"
+        return "no_final_result"
 
     @property
     def has_signal(self):
@@ -77,6 +134,8 @@ class VoiceEvent:
     speech_interrupted: bool = False
     speech_started_at: float | None = None
     partial_stop: bool = False
+    corroborated: bool = False
+    precautionary: bool = False
 
 
 class VoiceSession:
@@ -90,11 +149,15 @@ class VoiceSession:
         diagnostics=False,
         playback_gain_db=-16.0,
         echo_suppression=True,
+        spotter_model=None,
+        sensitive_stop=False,
     ):
         if not -36 <= playback_gain_db <= 0:
             raise ValueError("Listening playback gain must be between -36 and 0 dB.")
         self.model_path = Path(model_path).expanduser() if model_path else None
         self._playback_gain_db = playback_gain_db
+        self._spotter_model = spotter_model
+        self._spotter = None
         if vocabulary == "catalog":
             from language.planner import CATALOG
 
@@ -106,12 +169,28 @@ class VoiceSession:
             draft_phrases = tuple(
                 PLAN_PREFIX + draft for draft in sorted(self._catalog_drafts)
             )
-            self._grammar = (STOP_COMMAND, *draft_phrases, *STOP_NEAR_MATCHES, "[unk]")
+            # Include confusable nouns as competing decodes. Give the command
+            # the combined prior of the two added noun phrases plus its own.
+            self._grammar = (
+                STOP_COMMAND,
+                STOP_COMMAND,
+                *STOP_PHRASES,
+                *draft_phrases,
+                *STOP_NEAR_MATCHES,
+                "[unk]",
+            )
         elif vocabulary == "open":
+            if spotter_model:
+                raise ValueError(
+                    "Keyword confirmation requires the catalog vocabulary."
+                )
             self._catalog_drafts = None
             self._grammar = None
         else:
             raise ValueError("Voice vocabulary must be open or catalog.")
+        if sensitive_stop and not self._grammar:
+            raise ValueError("Sensitive Stop requires the catalog vocabulary.")
+        self._sensitive_stop = sensitive_stop
         self._measure_audio = diagnostics
         self._diagnostics = AudioDiagnostics()
         self.events = queue.SimpleQueue()
@@ -131,13 +210,21 @@ class VoiceSession:
         with self._state:
             return not self._closed and event.generation == self._generation
 
+    def set_sensitive_stop(self, enabled):
+        """Change the stop-only preference without applying it to old audio."""
+        with self._state:
+            if enabled and not self._grammar:
+                raise ValueError("Sensitive Stop requires the catalog vocabulary.")
+            if self._sensitive_stop != enabled:
+                self._sensitive_stop = enabled
+                self._generation += 1
+                self._diagnostics = AudioDiagnostics()
+
     def arm(self, stop_event):
         with self._state:
             self._target = stop_event
             self._generation += 1
-            self._diagnostics = replace(
-                self._diagnostics, peak_dbfs=SILENCE_DBFS, matched=None
-            )
+            self._diagnostics = AudioDiagnostics()
 
     def disarm(self):
         self.arm(None)
@@ -158,12 +245,17 @@ class VoiceSession:
         with self._state:
             return self._filtered_frames
 
-    def _measure(self, level):
+    def _measure(self, generation, level, filtered, candidate):
         with self._state:
+            if generation != self._generation:
+                return
             previous = self._diagnostics
             self._diagnostics = replace(
                 previous,
                 level_dbfs=level,
+                frames=previous.frames + 1,
+                signal_frames=previous.signal_frames + int(filtered >= SIGNAL_DBFS),
+                exact_partial=previous.exact_partial or candidate.matching_ms > 0,
                 peak_dbfs=max(level, previous.peak_dbfs),
                 signal_until=time.monotonic() + 0.35
                 if level >= SIGNAL_DBFS
@@ -250,7 +342,18 @@ class VoiceSession:
         recognizer.SetWords(True)
         return recognizer
 
-    def _accept(self, generation, result, stop_capture=None, *, partial=False):
+    def _candidate(self, rate):
+        if not self._spotter_model:
+            return _StopCandidate()
+        if self._spotter is None:
+            from .spotter import StopSpotter
+
+            self._spotter = StopSpotter(self._spotter_model)
+        return _StopCandidate(self._spotter.stream(rate))
+
+    def _accept(
+        self, generation, result, stop_capture=None, *, partial=False, keyword=None
+    ):
         text = " ".join(result.get("text", "").split())
         with self._state:
             if (
@@ -262,12 +365,26 @@ class VoiceSession:
             matched = False
             if self._target is not None:
                 words = result.get("result", [])
+                exact = text in STOP_PHRASES and len(words) == 2
+                primary = exact and all(
+                    word["conf"] >= STOP_WORD_CONFIDENCE for word in words
+                )
+                # The optional spotter can confirm a borderline, complete
+                # utterance. It cannot supply a missing word or act alone.
+                confirmed = (
+                    exact
+                    and text == keyword
+                    and self._spotter is not None
+                    and _borderline(words)
+                )
+                # Optional, stop-only preference. A complete but uncertain
+                # command revokes pending work without authorizing a retry.
+                precautionary = (
+                    self._sensitive_stop and exact and not (primary or confirmed)
+                )
                 if (
-                    text == STOP_COMMAND
-                    and len(words) == 2
-                    and all(word["conf"] >= STOP_WORD_CONFIDENCE for word in words)
-                    and not self._target.is_set()
-                ):
+                    primary or confirmed or precautionary
+                ) and not self._target.is_set():
                     matched = True
                     self._target.set()
                     speech_started_at = self._speech.silence()
@@ -279,6 +396,8 @@ class VoiceSession:
                             speech_interrupted=speech_started_at is not None,
                             speech_started_at=speech_started_at,
                             partial_stop=partial,
+                            corroborated=not primary and confirmed,
+                            precautionary=precautionary,
                         )
                     )
             elif text.startswith(PLAN_PREFIX):
@@ -289,7 +408,21 @@ class VoiceSession:
                         VoiceEvent("dictation", draft, generation=generation)
                     )
             if self._measure_audio and text:
-                self._diagnostics = replace(self._diagnostics, matched=matched)
+                previous = self._diagnostics
+                self._diagnostics = replace(
+                    previous,
+                    matched=previous.matched or matched,
+                    low_confidence=previous.low_confidence
+                    or (
+                        text in STOP_PHRASES
+                        and self._target is not None
+                        and not matched
+                        and not self._target.is_set()
+                    ),
+                    near_match=previous.near_match or text in STOP_NEAR_MATCHES,
+                    other_result=previous.other_result
+                    or text not in (*STOP_PHRASES, *STOP_NEAR_MATCHES),
+                )
 
     def _consume(
         self, recognizer, candidate, generation, data, stop_capture=None, *, raw=None
@@ -300,15 +433,53 @@ class VoiceSession:
             _level_dbfs(data) if self._measure_audio or watch_partial else SILENCE_DBFS
         )
         if self._measure_audio:
-            self._measure(_level_dbfs(raw) if raw is not None else level)
-        if recognizer.AcceptWaveform(data):
-            candidate.reset()
-            self._accept(generation, json.loads(recognizer.Result()), stop_capture)
-        elif watch_partial and candidate.observe(recognizer, level):
-            result = json.loads(recognizer.FinalResult())
+            self._measure(
+                generation,
+                _level_dbfs(raw) if raw is not None else level,
+                level,
+                candidate,
+            )
+        if watch_partial and stop_capture is not None:
+            # Lower only our own active reply. This cannot stop or authorize work.
+            candidate.loud_ms = candidate.loud_ms + FRAME_MS if level >= -40 else 0
+            if candidate.loud_ms >= 100:
+                with self._state:
+                    requested = (
+                        generation == self._generation
+                        and not stop_capture.is_set()
+                        and self._speech.duck()
+                    )
+                    if (
+                        requested
+                        and self._measure_audio
+                        and not self._diagnostics.ducked
+                    ):
+                        self._diagnostics = replace(self._diagnostics, ducked=True)
+        if watch_partial and candidate.verifier is not None:
+            candidate.verifier.accept(data)
+        endpoint = recognizer.AcceptWaveform(data)
+        if not endpoint and not (
+            watch_partial and candidate.observe(recognizer, level)
+        ):
+            return
+        result = json.loads(
+            recognizer.Result() if endpoint else recognizer.FinalResult()
+        )
+        if not endpoint:
             recognizer.Reset()
-            candidate.reset()
-            self._accept(generation, result, stop_capture, partial=True)
+        words = result.get("result", [])
+        keyword = None
+        if (
+            candidate.verifier is not None
+            and result.get("text") in STOP_PHRASES
+            and _borderline(words)
+            and candidate.verifier.finish()
+        ):
+            keyword = candidate.verifier.phrase
+        candidate.reset()
+        self._accept(
+            generation, result, stop_capture, partial=not endpoint, keyword=keyword
+        )
 
     def _listen(self, stop_capture):
         audio = queue.Queue(maxsize=16)
@@ -318,7 +489,7 @@ class VoiceSession:
 
             rate = int(sounddevice.query_devices(kind="input")["default_samplerate"])
             recognizer = self._recognizer(rate)
-            candidate = _StopCandidate()
+            candidate = self._candidate(rate)
             suppressor = None
             if self._reference is not None:
                 try:
@@ -363,6 +534,11 @@ class VoiceSession:
                         raise RuntimeError("The microphone stream ended.")
                     if discontinuity.is_set():
                         discontinuity.clear()
+                        if self._measure_audio:
+                            with self._state:
+                                self._diagnostics = replace(
+                                    self._diagnostics, gaps=self._diagnostics.gaps + 1
+                                )
                         # Discard queued audio after a gap rather than joining separate words.
                         while True:
                             try:
@@ -423,7 +599,7 @@ class VoiceSession:
                 raise ValueError("Expected 16-bit mono PCM WAV audio.")
             rate = audio.getframerate()
             recognizer = self._recognizer(rate)
-            candidate = _StopCandidate()
+            candidate = self._candidate(rate)
             while data := audio.readframes(max(1, rate // 20)):
                 self._consume(recognizer, candidate, generation, data)
             self._accept(generation, json.loads(recognizer.FinalResult()))

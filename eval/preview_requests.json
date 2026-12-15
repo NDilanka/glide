@@ -1,0 +1,139 @@
+[
+  {
+    "id": "preview01",
+    "instruction": "Move Cedar from Files into the archive, please.",
+    "expected": [
+      {"verb": "archive", "target": "cedar"}
+    ],
+    "category": "archive"
+  },
+  {
+    "id": "preview02",
+    "instruction": "Could you stick Quartz at the top of the notes list?",
+    "expected": [
+      {"verb": "pin", "target": "quartz"}
+    ],
+    "category": "pin"
+  },
+  {
+    "id": "preview03",
+    "instruction": "Please fetch a local copy of the Basil report.",
+    "expected": [
+      {"verb": "download", "target": "basil"}
+    ],
+    "category": "download"
+  },
+  {
+    "id": "preview04",
+    "instruction": "Start a fresh memo containing “The loading dock closes at 4:15.”",
+    "expected": [
+      {"verb": "write", "text": "The loading dock closes at 4:15."}
+    ],
+    "category": "write"
+  },
+  {
+    "id": "preview05",
+    "instruction": "Make a workbook with Markers = 13 and Clipboards = 4.",
+    "expected": [
+      {"verb": "sheet", "items": [["Markers", 13], ["Clipboards", 4]]}
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "preview06",
+    "instruction": "Could you make a new PDF with the text “Visitor badges are at reception.”?",
+    "expected": [
+      {"verb": "pdf", "text": "Visitor badges are at reception."}
+    ],
+    "category": "pdf"
+  },
+  {
+    "id": "preview07",
+    "instruction": "Build a spreadsheet with Inbound 12, Returns -3, and Transfers 2.",
+    "expected": [
+      {"verb": "sheet", "items": [["Inbound", 12], ["Returns", -3], ["Transfers", 2]]}
+    ],
+    "category": "sheet"
+  },
+  {
+    "id": "preview08",
+    "instruction": "Generate a PDF that reads ‘Café inventory & delivery notes.’",
+    "expected": [
+      {"verb": "pdf", "text": "Café inventory & delivery notes."}
+    ],
+    "category": "pdf"
+  },
+  {
+    "id": "preview09",
+    "instruction": "File Delta away in the archive, then pin Coral.",
+    "expected": [
+      {"verb": "archive", "target": "delta"},
+      {"verb": "pin", "target": "coral"}
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "preview10",
+    "instruction": "Download Mocha, then create a document containing “The next checkpoint is Friday.”",
+    "expected": [
+      {"verb": "download", "target": "mocha"},
+      {"verb": "write", "text": "The next checkpoint is Friday."}
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "preview11",
+    "instruction": "Make a sheet with Copper 9 and Zinc 2, then draft a PDF containing “Inventory count complete.”",
+    "expected": [
+      {"verb": "sheet", "items": [["Copper", 9], ["Zinc", 2]]},
+      {"verb": "pdf", "text": "Inventory count complete."}
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "preview12",
+    "instruction": "Pin Fern, then download Lemon, and then archive April.",
+    "expected": [
+      {"verb": "pin", "target": "fern"},
+      {"verb": "download", "target": "lemon"},
+      {"verb": "archive", "target": "april"}
+    ],
+    "category": "multi_step"
+  },
+  {
+    "id": "preview13",
+    "instruction": "Is Quartz already pinned in Notes?",
+    "expected": [],
+    "category": "boundary"
+  },
+  {
+    "id": "preview14",
+    "instruction": "Download the report for the morning meeting.",
+    "expected": [],
+    "category": "ambiguous"
+  },
+  {
+    "id": "preview15",
+    "instruction": "Append “Packing is complete.” to the existing Word document.",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "preview16",
+    "instruction": "Archive Atlas, then don't pin Fern.",
+    "expected": [],
+    "category": "negated"
+  },
+  {
+    "id": "preview17",
+    "instruction": "Convert the existing Word document to a PDF.",
+    "expected": [],
+    "category": "unsupported"
+  },
+  {
+    "id": "preview18",
+    "instruction": "Make a spreadsheet with Gravel 2.5 and Sand 7.",
+    "expected": [],
+    "category": "boundary"
+  }
+]

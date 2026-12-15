@@ -63,6 +63,8 @@ def package():
             "glide-core",
             "--example",
             "browser_loop",
+            "--example",
+            "windows_workflow",
             "--target",
             TRIPLE,
         ],
@@ -76,6 +78,8 @@ def package():
                 if not name.endswith("/"):
                     put(out, name.removeprefix("Glide/"), snapshot.read(name))
             put(out, "target/" + EXE, (ROOT / "target" / TRIPLE / EXE).read_bytes())
+            supervisor = ROOT / "target" / TRIPLE / "release/examples/windows_workflow.exe"
+            put(out, "native/windows_workflow.exe", supervisor.read_bytes())
             put(out, "tessdata/eng.traineddata", TESS_DATA.read_bytes())
             for path in sorted(Path(temp).rglob("*")):
                 if path.is_file():

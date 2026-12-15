@@ -1,0 +1,13 @@
+{
+  "planner": "real subprocess",
+  "server": "synthetic loopback SSE",
+  "verified_aliases": [
+    "qwen-0.5b",
+    "qwen-1.5b"
+  ],
+  "http_requests": 4,
+  "stale_plan_discarded": true,
+  "stop_discarded_late_result": true,
+  "credential_header_absent": true,
+  "artifacts_created": 0
+}

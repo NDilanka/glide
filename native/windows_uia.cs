@@ -64,7 +64,7 @@ namespace Glide.NativeUiAutomation
         }
     }
 
-    public sealed class Session
+    public sealed partial class Session
     {
         private const int MaxDepth = 24;
         private const int MaxElements = 512;

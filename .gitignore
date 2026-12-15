@@ -15,3 +15,9 @@ __pycache__/
 /dist/
 *.pyc
 /vosk-model-*/
+/sherpa-onnx-kws-*/
+/.glide-vision*/
+/.glide-kws-deps/
+/.glide-provider-model/
+/.glide-server-deps/
+/.speech/

@@ -15,6 +15,7 @@ from zipfile import BadZipFile, ZipFile
 ODF = {
     "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
     "style": "urn:oasis:names:tc:opendocument:xmlns:style:1.0",
+    "fo": "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0",
     "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
     "table": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
     "of": "urn:oasis:names:tc:opendocument:xmlns:of:1.2",
@@ -29,6 +30,7 @@ FILTERS = {
     "writer": ("fodt", "docx:Office Open XML Text"),
     "calc": ("fods", "xlsx:Calc MS Excel 2007 XML"),
 }
+PDF_FILTER = "pdf:calc_pdf_Export"
 
 
 class OfficeError(Exception):
@@ -40,6 +42,22 @@ def _plain_text(value):
 
 
 def _action_data(action, app):
+    if (
+        app == "calc"
+        and action.get("verb") == "pdf"
+        and set(action) == {"verb", "text"}
+    ):
+        text = action["text"]
+        if (
+            not _plain_text(text)
+            or not text.strip()
+            or not text.isprintable()
+            or len(text) > 480
+        ):
+            raise OfficeError(
+                "A PDF requires one line of up to 480 printable characters."
+            )
+        return text
     if app == "writer" and set(action) == {"verb", "text"}:
         if not _plain_text(action["text"]):
             raise OfficeError("Writer requires plain Unicode text supported by XML.")
@@ -75,7 +93,7 @@ def _action_data(action, app):
             )
         return items
     raise OfficeError(
-        "Use exactly a write action with text or a sheet action with items."
+        "Use exactly a write or PDF action with text, or a sheet action with items."
     )
 
 
@@ -118,7 +136,52 @@ def _write_paragraphs(document, value):
         _append_text(ET.SubElement(body, "text:p", attributes), line)
 
 
-def _write_source(path, app, data):
+def _write_pdf_sheet(document, value):
+    """Lay out literal PDF text on one A4 page using Calc's PDF exporter."""
+    styles = ET.SubElement(document, "office:automatic-styles")
+    page = ET.SubElement(styles, "style:page-layout", {"style:name": "PageLayout"})
+    ET.SubElement(
+        page,
+        "style:page-layout-properties",
+        {"fo:page-width": "21cm", "fo:page-height": "29.7cm", "fo:margin": "2cm"},
+    )
+    for family, properties in (
+        ("table", {}),
+        ("table-column", {"style:column-width": "16.8cm"}),
+        ("table-row", {"style:row-height": "22cm"}),
+        ("table-cell", {"fo:wrap-option": "wrap", "style:vertical-align": "top"}),
+    ):
+        attributes = {"style:name": family, "style:family": family}
+        if family == "table":
+            attributes["style:master-page-name"] = "PDFPage"
+        style = ET.SubElement(styles, "style:style", attributes)
+        if properties:
+            ET.SubElement(style, f"style:{family}-properties", properties)
+        if family == "table-cell":
+            ET.SubElement(style, "style:text-properties", {"fo:font-size": "11pt"})
+    masters = ET.SubElement(document, "office:master-styles")
+    master = ET.SubElement(
+        masters,
+        "style:master-page",
+        {"style:name": "PDFPage", "style:page-layout-name": "PageLayout"},
+    )
+    for name in ("header", "footer"):
+        ET.SubElement(master, f"style:{name}", {"style:display": "false"})
+    body = ET.SubElement(ET.SubElement(document, "office:body"), "office:spreadsheet")
+    table = ET.SubElement(
+        body, "table:table", {"table:name": "PDF", "table:style-name": "table"}
+    )
+    ET.SubElement(table, "table:table-column", {"table:style-name": "table-column"})
+    row = ET.SubElement(table, "table:table-row", {"table:style-name": "table-row"})
+    cell = ET.SubElement(
+        row,
+        "table:table-cell",
+        {"table:style-name": "table-cell", "office:value-type": "string"},
+    )
+    _append_text(ET.SubElement(cell, "text:p"), value)
+
+
+def _write_source(path, app, data, *, pdf=False):
     kind = "text" if app == "writer" else "spreadsheet"
     document = ET.Element(
         "office:document",
@@ -128,7 +191,9 @@ def _write_source(path, app, data):
             "office:version": "1.3",
         },
     )
-    if app == "writer":
+    if pdf:
+        _write_pdf_sheet(document, data)
+    elif app == "writer":
         _write_paragraphs(document, data)
     else:
         body = ET.SubElement(
@@ -348,6 +413,29 @@ def _read_back(path, app, data):
     return {"rows": rows, "formula": actual_right[1], "total": actual_right[0]}
 
 
+def _read_pdf(path, data, extractor):
+    try:
+        result = subprocess.run(
+            [extractor, "-enc", "UTF-8", str(path), "-"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            check=True,
+            timeout=10,
+        )
+        pages = result.stdout.decode("utf-8").split("\f")
+    except (subprocess.SubprocessError, UnicodeDecodeError) as error:
+        raise OfficeError("Could not extract text from the generated PDF.") from error
+    if len(pages) != 2 or pages[1].strip():
+        raise OfficeError("The generated PDF must have one page.")
+    # A rendered line break can split a space or occur within a long word.
+    lines = (" ".join(line.split()) for line in pages[0].splitlines())
+    pattern = " ?".join(re.escape(line) for line in lines if line)
+    text = " ".join(data.split())
+    if re.fullmatch(pattern, text) is None:
+        raise OfficeError("PDF readback did not match the requested text.")
+    return {"text": text}
+
+
 def _publish(path, destination, stop):
     _check_stop(stop)
     destination.mkdir(mode=0o700)
@@ -369,7 +457,11 @@ def _publish(path, destination, stop):
 def run_office(action: dict, *, execute=False, stop=None, output_dir=None) -> dict:
     """Preview or execute a plain-data action. Stop may be a callback or an Event."""
     verb = action.get("verb") if type(action) is dict else None
-    app = {"write": "writer", "sheet": "calc"}.get(verb) if type(verb) is str else None
+    app = (
+        {"write": "writer", "pdf": "calc", "sheet": "calc"}.get(verb)
+        if type(verb) is str
+        else None
+    )
     report = {"app": app, "errors": [], "verified": False}
     try:
         data = _action_data(action, app)
@@ -388,16 +480,31 @@ def run_office(action: dict, *, execute=False, stop=None, output_dir=None) -> di
             raise OfficeError(
                 "Install LibreOffice Writer and Calc in this Linux or WSL environment."
             )
+        extractor = None
+        if verb == "pdf":
+            extractor = shutil.which("pdftotext")
+            if extractor is None:
+                raise OfficeError(
+                    "Install poppler-utils in this Linux or WSL environment to verify PDFs."
+                )
         with tempfile.TemporaryDirectory(prefix="glide-office-") as directory_name:
             directory = Path(directory_name).resolve()
             extension, export_filter = FILTERS[app]
-            source = directory / f"{app}.{extension}"
+            if extractor is not None:
+                export_filter = PDF_FILTER
+            name = "document" if verb == "pdf" else app
+            source = directory / f"{name}.{extension}"
             artifact = source.with_suffix("." + export_filter.split(":", 1)[0])
-            _write_source(source, app, data)
+            _write_source(source, app, data, pdf=verb == "pdf")
             _convert(executable, source, directory, export_filter, stop)
             if not artifact.is_file():
                 raise OfficeError("LibreOffice did not produce the expected artifact.")
-            readback = _read_back(artifact, app, data)
+            _check_stop(stop)
+            readback = (
+                _read_pdf(artifact, data, extractor)
+                if extractor is not None
+                else _read_back(artifact, app, data)
+            )
             _check_stop(stop)
             if destination is not None:
                 report["artifact"] = _publish(artifact, destination, stop)

@@ -1,0 +1,32 @@
+[
+  {
+    "passed": true,
+    "backend": "rust-app-scope-wpf-uia",
+    "receipt": "Quartz:1",
+    "uia_dispatches": 3,
+    "rejections": [
+      "WrongWindow",
+      "StaleControl",
+      "Revoked",
+      "StaleObservation"
+    ],
+    "fixture_file_and_uia_readback": true,
+    "foreground_and_cursor_samples_equal": true,
+    "fixture_activation_events_absent": true
+  },
+  {
+    "passed": true,
+    "backend": "rust-app-scope-wpf-uia",
+    "receipt": "Cobalt:1",
+    "uia_dispatches": 3,
+    "rejections": [
+      "WrongWindow",
+      "StaleControl",
+      "Revoked",
+      "StaleObservation"
+    ],
+    "fixture_file_and_uia_readback": true,
+    "foreground_and_cursor_samples_equal": true,
+    "fixture_activation_events_absent": true
+  }
+]

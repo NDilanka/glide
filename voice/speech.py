@@ -111,6 +111,7 @@ class _Playback:
     cancelled: threading.Event = field(default_factory=threading.Event)
     process: subprocess.Popen | None = None
     dac_window: tuple[float, float] | None = None
+    duck_until: float = 0.0
 
 
 def _pcm_for_device(path, sounddevice, gain_db):
@@ -160,6 +161,12 @@ def _play_pcm(path, playback):
     import sounddevice
 
     pcm, rate, channels = _pcm_for_device(path, sounddevice, playback.gain_db)
+    # Precompute the quieter signal outside the real-time callback.
+    # Only the actual bytes sent to the speaker enter the echo reference.
+    quiet = None
+    if playback.gain_db < 0:
+        samples = array("h", pcm)
+        quiet = array("h", (value >> 2 for value in samples)).tobytes()
     frame_bytes = channels * 2
     done = threading.Event()
     position = 0
@@ -170,7 +177,12 @@ def _play_pcm(path, playback):
         if playback.cancelled.is_set():
             data[:] = bytes(count)
             raise sounddevice.CallbackAbort
-        chunk = pcm[position : position + count]
+        source = (
+            quiet
+            if quiet is not None and time.perf_counter() < playback.duck_until
+            else pcm
+        )
+        chunk = source[position : position + count]
         data[:] = chunk.ljust(count, b"\0")
         position += len(chunk)
         if chunk:
@@ -263,6 +275,15 @@ class SpeechOutput:
         if window is not None and window[0] <= now < window[1]:
             return window[0]
         return None
+
+    def duck(self):
+        """Briefly lower an active announcement while the microphone has signal."""
+        with self._lock:
+            current = self._playback
+            if not current or current.gain_db >= 0 or current.dac_window is None:
+                return False
+            current.duck_until = time.perf_counter() + 0.8
+            return True
 
     def playing(self):
         with self._lock:

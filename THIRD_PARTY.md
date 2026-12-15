@@ -28,3 +28,5 @@ Build the release executable with `rustc` path remapping for the local workspace
 ## Optional development speech path
 
 The [voice preview](voice/README.md) depends on separately installed Vosk, python-sounddevice, NumPy and their runtime dependencies. The speech model and audio libraries are installed separately and retain their own licenses. The synthetic speech fixtures were generated with the FFmpeg Flite filter using the script in [voice/fixtures](voice/fixtures/generate.sh). They contain no user recordings.
+
+The [optional keyword recognizer and English model](voice/SPOTTER.md) are separate downloads. The [visual model worker](vlm/README.md) uses separately installed model weights and Python dependencies. PDF export relies on installed LibreOffice and the Poppler command-line reader. Neither program is bundled.

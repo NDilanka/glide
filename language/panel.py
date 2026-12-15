@@ -32,6 +32,8 @@ def describe_action(action):
         return GOAL_TITLES[verb], [f"Target   {target}"]
     if verb == "write":
         return "Create a Word document (.docx)", ["Exact document text", action["text"]]
+    if verb == "pdf":
+        return "Create a PDF with LibreOffice (.pdf)", ["Exact document text", action["text"]]
     if verb == "sheet":
         return "Create an Excel workbook (.xlsx)", [
             f"{name}   →   {amount}" for name, amount in action["items"]
@@ -56,7 +58,12 @@ class Panel:
         self.listen = tk.BooleanVar(root, False)
         self.playback = tk.BooleanVar(root, False)
         self.provider_args = getattr(args, "provider_args", None)
+        self.fallback_model = getattr(args, "fallback_model", None)
         self.speech_model = getattr(args, "speech_model", None)
+        self.provider_choice = None
+        self.chooser_button = None
+        self.provider_dialog = None
+        self.destination = tk.StringVar(root, value="Planner · Installed GGUF")
 
         root.title("Glide")
         root.geometry("760x650")
@@ -70,7 +77,11 @@ class Panel:
 
         content = tk.Frame(root, bg=PAPER)
         content.pack(fill="both", expand=True, padx=28, pady=22)
-        self.caption(content, "Glide", size=29, bold=True).pack(anchor="w")
+        header = tk.Frame(content, bg=PAPER)
+        header.pack(fill="x")
+        self.caption(header, "Glide", size=29, bold=True).pack(side="left")
+        if getattr(args, "model", None) and not self.provider_args:
+            self.chooser_button = self.button(header, "Planner settings…", self.choose_provider, INK, "right")
         self.caption(
             content,
             "Plan desktop tasks and review each action before running it.",
@@ -78,17 +89,20 @@ class Panel:
         ).pack(anchor="w", pady=(0, 21))
 
         if self.provider_args:
-            self.caption(
-                content,
-                f"Instruction text goes to {args.base_url}  ·  {args.provider_model}",
-                fg=RED,
-                wraplength=490,
-            ).pack(anchor="w", pady=(0, 7))
+            destination = f"Instruction text goes to {args.base_url}  ·  {args.provider_model}"
+            if self.fallback_model:
+                destination += "\nLocal fallback enabled for connection failures."
+            self.destination.set(destination)
+        self.destination_label = self.caption(
+            content, textvariable=self.destination, fg=RED if self.provider_args else MUTED, wraplength=510
+        )
+        self.destination_label.pack(anchor="w", pady=(0, 7))
         if self.speech_model:
             from voice import VoiceSession
 
             self.voice = VoiceSession(
-                self.speech_model, vocabulary=getattr(args, "vocabulary", "open")
+                self.speech_model, vocabulary=getattr(args, "vocabulary", "open"),
+                spotter_model=getattr(args, "spotter_model", None),
             )
             consent = tk.Frame(content, bg=PAPER)
             consent.pack(fill="x", pady=(0, 8))
@@ -96,6 +110,8 @@ class Panel:
                 ("Use microphone locally", self.listen),
                 ("Speak status", self.playback),
             ]:
+                if state is self.playback and getattr(args, "no_spoken_status", False):
+                    continue
                 tk.Checkbutton(
                     consent,
                     text=label,
@@ -103,6 +119,16 @@ class Panel:
                     bg=PAPER,
                     fg=INK,
                     command=self.audio_consent,
+                ).pack(side="left")
+            if getattr(args, "vocabulary", "open") == "catalog":
+                self.sensitive_stop = tk.BooleanVar(root, value=False)
+                tk.Checkbutton(
+                    consent,
+                    text="Stop on uncertain matches",
+                    variable=self.sensitive_stop,
+                    bg=PAPER,
+                    fg=INK,
+                    command=lambda: self.voice.set_sensitive_stop(self.sensitive_stop.get()),
                 ).pack(side="left")
         self.caption(content, "Instruction", bold=True).pack(anchor="w", pady=(0, 7))
         self.entry = tk.Entry(
@@ -123,7 +149,7 @@ class Panel:
         self.entry.bind("<Return>", lambda _: self.plan())
         self.caption(
             content,
-            "Try “Archive Atlas” or “Make a sheet with rent 800.”",
+            'Try Create a PDF containing "Ready for review."',
             fg=MUTED,
             wraplength=450,
         ).pack(anchor="w", pady=(7, 14))
@@ -214,8 +240,37 @@ class Panel:
         self.details.configure(state="disabled")
         self.details.yview_moveto(0)
 
+    def choose_provider(self):
+        if self.job is not None or self.closing or self.chooser_button is None:
+            return
+        if self.provider_dialog is not None and self.provider_dialog.winfo_exists():
+            self.provider_dialog.lift()
+            return
+        from provider_chooser import ProviderChooser
+        self.provider_dialog = ProviderChooser(self.root, self.provider_choice, self.set_provider)
+
+    def set_provider(self, choice):
+        if self.job is not None or self.closing or self.provider_choice == choice:
+            return
+        if choice is None:
+            self.provider_args = self.fallback_model = None
+            self.destination.set("Planner · Installed GGUF")
+        else:
+            url, alias, fallback = choice
+            self.provider_args = ["--provider", "openai", f"--base-url={url}", f"--provider-model={alias}"]
+            self.fallback_model = self.args.model if fallback else None
+            destination = f"Instruction text goes to {url}  ·  {alias}"
+            if fallback:
+                destination += "\nLocal GGUF fallback enabled for connection failures."
+            self.destination.set(destination)
+        self.provider_choice = choice
+        self.destination_label.configure(fg=RED if choice else MUTED)
+        self.edited()
+
     def update_controls(self):
         idle = self.job is None and not self.closing
+        if self.chooser_button is not None:
+            self.chooser_button.configure(state="normal" if idle else "disabled")
         self.entry.configure(state="normal" if idle else "disabled")
         self.plan_button.configure(
             state="normal" if idle and self.input.get().strip() else "disabled"
@@ -259,7 +314,7 @@ class Panel:
             elif self.listen.get():
                 if event.kind == "ready":
                     self.status.set(
-                        "Listening locally. Say “Glide plan …” to draft or “Glide stop” while busy."
+                        "Listening locally. Say “Glide plan …” to draft or “Glide stop” or “Glide cancel” while busy."
                     )
                 elif event.kind == "error":
                     self.listen.set(False)
@@ -275,12 +330,16 @@ class Panel:
                         and event.target is self.job[1]
                     ):
                         self.stop()
+                        if event.precautionary:
+                            self.status.set("Uncertain voice match. Stopping…")
 
     def edited(self, *_):
         self.actions = self.planned_text = None
         if self.job is None:
             self.show("Proposed actions", [("The plan will appear here.", "muted")])
             self.status.set("Use Plan to review this instruction.")
+        elif self.job[0] == "plan":
+            self.job[1].set()
         self.update_controls()
 
     def start(self, kind, operation):
@@ -320,6 +379,8 @@ class Panel:
                     self.args.planner_python,
                     stop,
                     provider_args=self.provider_args,
+                    fallback_model=self.fallback_model,
+                    omit_provider_key=self.provider_choice is not None,
                 ),
             ),
         )
@@ -385,7 +446,7 @@ class Panel:
             lines.append(
                 ("Files, Notes, and Browser run in temporary test desktops.", "muted")
             )
-        if any(action["verb"] in ("write", "sheet") for action in actions):
+        if any(action["verb"] in ("write", "sheet", "pdf") for action in actions):
             lines.append((f"Artifact base folder   {self.args.output_dir}", "muted"))
         self.show("Proposed actions", lines)
         self.actions, self.planned_text = actions, text
@@ -466,15 +527,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path)
     parser.add_argument("--speech-model", type=Path)
+    parser.add_argument("--spotter-model", type=Path)
+    parser.add_argument("--no-spoken-status", action="store_true")
     parser.add_argument("--vocabulary", choices=["open", "catalog"], default="open")
     parser.add_argument("--base-url")
     parser.add_argument("--provider-model")
     parser.add_argument("--allow-hosted", action="store_true")
+    parser.add_argument("--fallback-model", type=Path, help="Use this local GGUF if the chat connection fails")
     parser.add_argument("--warm-ocr", type=Path, required=True)
     parser.add_argument("--planner-python", type=Path, required=True)
     parser.add_argument("--edge", action="store_true")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
+    if args.spotter_model and (not args.speech_model or args.vocabulary != "catalog"):
+        parser.error("Use --spotter-model with --speech-model and --vocabulary catalog")
     if args.base_url:
         if args.model or not args.provider_model:
             parser.error("Use --base-url with --provider-model and omit --model")
@@ -493,7 +559,7 @@ def main():
         ]
         if args.allow_hosted:
             args.provider_args.append("--allow-hosted")
-    elif not args.model or args.allow_hosted or args.provider_model:
+    elif not args.model or args.allow_hosted or args.provider_model or args.fallback_model:
         parser.error(
             "Use --model for local planning or set --base-url and --provider-model"
         )

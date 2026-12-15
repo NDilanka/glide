@@ -1,0 +1,36 @@
+test_changed_control_gets_fresh_proposal_and_review (__main__.RecoveryChecks.test_changed_control_gets_fresh_proposal_and_review) ... ok
+test_persistent_pixel_churn_exhausts_disposable_budget (__main__.RecoveryChecks.test_persistent_pixel_churn_exhausts_disposable_budget) ... ok
+test_replay_rejects_view_change_at_dispatch (__main__.RecoveryChecks.test_replay_rejects_view_change_at_dispatch) ... ok
+test_review_after_change_does_not_reuse_previous_approval (__main__.RecoveryChecks.test_review_after_change_does_not_reuse_previous_approval) ... ok
+test_stop_during_inference_wins_over_recovery (__main__.RecoveryChecks.test_stop_during_inference_wins_over_recovery) ... ok
+test_stop_during_review_wins_over_decline (__main__.RecoveryChecks.test_stop_during_review_wins_over_decline) ... ok
+test_unregistered_page_refuses_first_stale_decision (__main__.RecoveryChecks.test_unregistered_page_refuses_first_stale_decision) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 28.879s
+
+OK
+PASS: Ordered click, text-entry and selection annotations matched the delivered controls and original screenshot hashes. Replay matched.
+test_changed_control_gets_fresh_proposal_and_review (__main__.RecoveryChecks.test_changed_control_gets_fresh_proposal_and_review) ... ok
+test_persistent_pixel_churn_exhausts_disposable_budget (__main__.RecoveryChecks.test_persistent_pixel_churn_exhausts_disposable_budget) ... ok
+test_replay_rejects_view_change_at_dispatch (__main__.RecoveryChecks.test_replay_rejects_view_change_at_dispatch) ... ok
+test_review_after_change_does_not_reuse_previous_approval (__main__.RecoveryChecks.test_review_after_change_does_not_reuse_previous_approval) ... ok
+test_stop_during_inference_wins_over_recovery (__main__.RecoveryChecks.test_stop_during_inference_wins_over_recovery) ... ok
+test_stop_during_review_wins_over_decline (__main__.RecoveryChecks.test_stop_during_review_wins_over_decline) ... ok
+test_unregistered_page_refuses_first_stale_decision (__main__.RecoveryChecks.test_unregistered_page_refuses_first_stale_decision) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 15.703s
+
+OK
+PASS: Ordered click, text-entry and selection annotations matched the delivered controls and original screenshot hashes. Replay matched.
+test_approved_replay_without_planner_and_one_use (__main__.ScrollChecks.test_approved_replay_without_planner_and_one_use) ... ok
+test_replay_rejects_changed_scroll_position (__main__.ScrollChecks.test_replay_rejects_changed_scroll_position) ... ok
+test_reveals_target_and_opens_exact_dossier (__main__.ScrollChecks.test_reveals_target_and_opens_exact_dossier) ... ok
+test_stop_precedes_scroll (__main__.ScrollChecks.test_stop_precedes_scroll) ... ok
+test_unregistered_page_never_offers_scroll (__main__.ScrollChecks.test_unregistered_page_never_offers_scroll) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 7.176s
+
+OK

@@ -1,0 +1,5 @@
+Miss kal glide stop
+False Stop awb guide stop
+stop triggers 3/4
+cancel triggers 4/4
+control triggers 1/60

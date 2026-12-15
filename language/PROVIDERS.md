@@ -19,6 +19,30 @@ For hosted inference, supply the HTTPS base URL and `--allow-hosted`. Glide send
 
 The compatibility target is a streaming Chat Completions server with `stream: true`, the legacy `max_tokens` request field, temperature zero, and text deltas ending with `finish_reason: "stop"` and `[DONE]`. The JSON interface additionally requests `response_format: {"type":"json_object"}`. Check that the selected hosted model accepts these fields. Context limits, behavior, and proposal quality vary by model. [Chat Completions API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
 
+## Local fallback for connection failures
+
+With an explicitly selected chat endpoint, add `--fallback-model PATH` to use a pinned local GGUF if the first model connection fails before any response bytes arrive. This works with `language/planner.py` and the language review panel. The chat endpoint remains the first destination for each submitted request. A hosted endpoint still requires `--allow-hosted`.
+
+```bash
+printf '"Archive Atlas."\n' | python -I language/planner.py \
+  --provider openai --base-url http://127.0.0.1:8080/v1 --provider-model local-model \
+  --fallback-model /path/to/pinned-model.gguf
+```
+
+The fallback covers connection failures such as a refused TCP connection, an early disconnect, or a connection deadline reached before response bytes arrive. An HTTP error, partial response, provider refusal, malformed model output, or locally invalid plan ends the attempt. A connection failure later in a multi-operation request also ends the attempt if the primary already returned a model reply. The fallback uses the same explicit-action checks, and the panel still requires approval after validating the complete proposed plan. The panel supervises the fallback subprocess separately so Stop or a changed instruction can cancel planning before dispatch or discard the result.
+
+To verify the production subprocess path without a listening endpoint, set `GLIDE_TEST_GGUF` to the pinned file and `GLIDE_TEST_PLANNER_PYTHON` to the Python executable with `llama-cpp-python`. Then run the boundary tests with the main runtime Python. The real-model case reserves a non-listening loopback port and verifies that the local result reaches the plan review boundary.
+
+```text
+python -m unittest discover -s language -p test_boundary.py
+```
+
+The transport tests exercise loopback failures without model weights.
+
+```text
+python -m unittest discover -s language -p test_provider.py
+```
+
 ## JSON generation from observations
 
 `planner.LocalModel` and `provider.OpenAIChatModel` implement `generate_json(system, request, *, grammar, limit=256, stop=None)`. Use `system` for trusted task instructions and `request` for the text available to the model, including observations. The local model constrains generation with the supplied GBNF grammar. The HTTP provider requests JSON objects and checks the completed reply locally. Both return a decoded object and reject invalid or ambiguous JSON, including duplicate object members. Callers must validate each returned field and confirm that the proposed action is available in the current observation before showing it for approval or dispatching it.

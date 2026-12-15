@@ -1,0 +1,476 @@
+{
+  "loaded_models": [
+    {
+      "alias": "qwen-1.5b",
+      "gguf_name": "qwen2.5-1.5b-instruct"
+    },
+    {
+      "alias": "qwen-0.5b",
+      "gguf_name": "qwen2.5-0.5b-instruct"
+    },
+    {
+      "alias": "qwen-1.5b",
+      "gguf_name": "qwen2.5-1.5b-instruct"
+    }
+  ],
+  "json_probes": [
+    {
+      "model": "qwen-1.5b",
+      "passed": true,
+      "result": {
+        "mode": "review",
+        "count": 2
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 16,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "passed": true,
+      "result": {
+        "mode": "review",
+        "count": 2
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 12,
+          "finish": "stop"
+        }
+      ]
+    }
+  ],
+  "transport": "loopback-chat-completions",
+  "sequence": [
+    "qwen-1.5b",
+    "qwen-0.5b",
+    "qwen-1.5b"
+  ],
+  "sha256": {
+    "qwen-1.5b": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "qwen-0.5b": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "passed": 21,
+  "total": 21,
+  "trials": [
+    {
+      "model": "qwen-1.5b",
+      "case": "archive",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "archive",
+            "target": "cedar"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "pin",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "pin",
+            "target": "fern"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "download",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "download",
+            "target": "basil"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "two-actions",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "archive",
+            "target": "delta"
+          },
+          {
+            "verb": "pin",
+            "target": "quartz"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        },
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "document",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "write",
+            "text": "Launch window opens at noon."
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "spreadsheet",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "sheet",
+            "items": [
+              [
+                "Pens",
+                7
+              ],
+              [
+                "Ink",
+                2
+              ]
+            ]
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "wrong-catalog",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Specify exactly one matching item per operation"
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "unlisted-item",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Specify exactly one matching item per operation"
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "negated",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Conflicting, unsupported or uncertain request"
+      },
+      "streams": []
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "mixed-request",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Conflicting, unsupported or uncertain request"
+      },
+      "streams": []
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "archive",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "archive",
+            "target": "cedar"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "pin",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "pin",
+            "target": "fern"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "download",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "download",
+            "target": "basil"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "two-actions",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "archive",
+            "target": "delta"
+          },
+          {
+            "verb": "pin",
+            "target": "quartz"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        },
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "document",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "write",
+            "text": "Launch window opens at noon."
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "spreadsheet",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "sheet",
+            "items": [
+              [
+                "Pens",
+                7
+              ],
+              [
+                "Ink",
+                2
+              ]
+            ]
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "wrong-catalog",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Specify exactly one matching item per operation"
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "unlisted-item",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Specify exactly one matching item per operation"
+      },
+      "streams": [
+        {
+          "model": "qwen-0.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "negated",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Conflicting, unsupported or uncertain request"
+      },
+      "streams": []
+    },
+    {
+      "model": "qwen-0.5b",
+      "case": "mixed-request",
+      "passed": true,
+      "result": {
+        "actions": [],
+        "clarify": "Conflicting, unsupported or uncertain request"
+      },
+      "streams": []
+    },
+    {
+      "model": "qwen-1.5b",
+      "case": "archive",
+      "passed": true,
+      "result": {
+        "actions": [
+          {
+            "verb": "archive",
+            "target": "cedar"
+          }
+        ],
+        "clarify": null
+      },
+      "streams": [
+        {
+          "model": "qwen-1.5b",
+          "text_deltas": 1,
+          "finish": "stop"
+        }
+      ]
+    }
+  ],
+  "llama_cpp_python": "0.3.38"
+}

@@ -1,5 +1,6 @@
 """Text-only model transport and strict JSON decoding for Glide planners."""
 
+import errno
 import http.client
 import ipaddress
 import json
@@ -14,10 +15,15 @@ from urllib.parse import urlsplit
 
 _MAX_REPLY = 16_384
 _MAX_STREAM = 262_144
+_TRANSIENT_NETWORK_ERRORS = {errno.ENETDOWN, errno.ENETUNREACH, errno.EHOSTUNREACH}
 
 
 class Refuse(ValueError):
     pass
+
+
+class TransportUnavailable(Refuse):
+    """A connection failure before receiving any response bytes."""
 
 
 def check_stop(stop):
@@ -204,12 +210,22 @@ class OpenAIChatModel:
         connect = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
         result = queue.Queue(maxsize=1)
         abandon = threading.Event()
+        response_started = threading.Event()
         # Retain the socket after HTTPResponse takes ownership of the stream.
         sockets = []
+
+        class ObservedResponse(http.client.HTTPResponse):
+            def begin(self):
+                # Once any response arrives, a timeout could hide a refusal or
+                # malformed response. Keep it ineligible for local fallback.
+                if self.fp.peek(1):
+                    response_started.set()
+                super().begin()
 
         def run():
             try:
                 with closing(connect(host, port, timeout=self.timeout)) as connection:
+                    connection.response_class = ObservedResponse
                     connection.connect()
                     sockets.append(connection.sock)
                     if abandon.is_set():
@@ -223,8 +239,18 @@ class OpenAIChatModel:
                         answer = _reply(response)
             except Refuse as error:
                 answer = error
-            except (OSError, http.client.HTTPException, ValueError):
-                answer = Refuse("Model connection failed or timed out")
+            except OSError as error:
+                transient = isinstance(error, (ConnectionError, TimeoutError)) or (
+                    error.errno in _TRANSIENT_NETWORK_ERRORS
+                )
+                failure = (
+                    TransportUnavailable
+                    if transient and not response_started.is_set()
+                    else Refuse
+                )
+                answer = failure("Model connection failed or timed out")
+            except (http.client.HTTPException, ValueError):
+                answer = Refuse("Invalid model HTTP response")
             result.put(answer)
 
         deadline = time.monotonic() + self.timeout
@@ -234,6 +260,14 @@ class OpenAIChatModel:
                 check_stop(stop)
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
+                    try:
+                        answer = result.get_nowait()
+                    except queue.Empty:
+                        failure = Refuse if response_started.is_set() else TransportUnavailable
+                        raise failure("Model request timed out") from None
+                    check_stop(stop)
+                    if isinstance(answer, Refuse):
+                        raise answer
                     raise Refuse("Model request timed out")
                 try:
                     answer = result.get(timeout=min(0.05, remaining))

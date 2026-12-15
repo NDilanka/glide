@@ -6,10 +6,14 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-from .agent import DESKTOP, act, open_app
+from .agent import DESKTOP, act, open_app, options
 from .stream import SURFACE
 
-APPS = {"Desktop": DESKTOP, "Directory": Path(__file__).with_name("dispatch.html")}
+APPS = {
+    "Desktop": DESKTOP,
+    "Directory": Path(__file__).with_name("dispatch.html"),
+    "Long Directory": Path(__file__).with_name("long_directory.html"),
+}
 
 
 def digest(state):
@@ -34,11 +38,20 @@ class Task:
         return self.expected in state["view"]
 
 
+@dataclass(frozen=True)
+class ReviewStep:
+    png: bytes
+    box: tuple[float, float, float, float] | None
+    text_label: str | None = None
+
+
 class Preview:
-    def __init__(self, task, steps, final):
+    def __init__(self, task, steps, final, *, review=(), result_png=None):
         self.task = task
         self.steps = tuple(steps)
         self.final = final
+        self.review = tuple(review)
+        self.result_png = result_png
         self._lock = threading.Lock()
         self._used = False
 
@@ -58,20 +71,37 @@ def trial(browser, model, task, stop, vision, on_change=None, *, approved=None):
     page = open_app(browser, APPS[task.app])
     try:
         current_pixels = None
+        current_png = None
 
         def changed(png):
-            nonlocal current_pixels
+            nonlocal current_pixels, current_png
             current_pixels = hashlib.sha256(png).hexdigest()
+            current_png = png
             if on_change:
                 on_change(png)
 
-        pending = None
+        pending = pending_review = None
         steps = []
+        review = []
 
         def gate(name, state):
-            nonlocal pending
+            nonlocal pending, pending_review
             pending = (name, digest(state), current_pixels)
             if approved is None:
+                history = [step[0] for step in steps]
+                index, _ = options(state, task.instruction, history)[name]
+                control = state["controls"][index]
+                box = None if control["kind"] == "scroll" else tuple(control["box"])
+                label = control["label"]
+                text_label = (
+                    label
+                    if control["kind"] == "click"
+                    and control["text"]
+                    and label.isalpha()
+                    and len(label) <= 64
+                    else None
+                )
+                pending_review = ReviewStep(current_png, box, text_label)
                 return True
             if (
                 len(steps) >= len(approved.steps)
@@ -84,6 +114,8 @@ def trial(browser, model, task, stop, vision, on_change=None, *, approved=None):
             if pending is None or pending[0] != name:
                 raise ValueError("Missing delivery receipt")
             steps.append(pending)
+            if approved is None:
+                review.append(pending_review)
 
         report = act(
             page,
@@ -109,6 +141,12 @@ def trial(browser, model, task, stop, vision, on_change=None, *, approved=None):
             tuple(steps) != approved.steps or final != approved.final
         ):
             raise ValueError("The result differs from the preview")
-        return Preview(task, steps, final), report
+        return Preview(
+            task,
+            steps,
+            final,
+            review=review,
+            result_png=current_png if approved is None else None,
+        ), report
     finally:
         page.context.close()

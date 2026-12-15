@@ -11,14 +11,23 @@ Glide takes a short English request and displays a proposed action list for revi
 | `download` | Lemon, Mocha or Basil |
 | `write` | One line of supplied text, up to 480 printable characters. Use quotes to mark exact content. |
 | `sheet` | Up to twelve distinct labels and plain signed integers. Quote labels containing conjunctions. The fixed columns are Item and Value. The last row contains a SUM. |
+| `pdf` | One line of quoted text, up to 480 printable characters. LibreOffice Calc exports it as a fresh one-page PDF. |
 
 Use up to four distinct operations in 640 printable characters. Start with requests such as “Archive Atlas, then pin Fern” or “Make a spreadsheet with Pens 7 and Ink 2”. Each simulated action runs in a new offline context. There is no shared filesystem or state between different simulated actions. The office outputs are independent real files. These tasks do not support implicit dependencies like “put that download into the spreadsheet.”
+
+Enter `Create a PDF containing "Ready for review."` and select **Plan**. Review the quoted text and output folder, then select **Run approved plan**. The result shows the path to `document.pdf` inside a new `Glide-*` folder. The PDF workflow requires LibreOffice Calc and `pdftotext` from Poppler (`poppler-utils` on Debian or Ubuntu). On Windows, use the default WSL distribution for both dependencies.
+
+## Choose a planner in the review panel
+
+Open **Planner settings** in the standard GGUF panel. **Use the installed GGUF** is the default. To use an already running local streaming server, select **Use a local streaming server**, enter its numeric loopback API URL and select or type its model alias. For example, use `http://127.0.0.1:8080/v1` and the alias configured on your server. Select **Apply**, check the destination shown above the instruction field, then select **Plan**. Changing the provider, alias or fallback clears the previous proposal and requires a new review.
+
+Enable **Use the installed GGUF if the connection fails** to allow fallback when the initial connection fails before a response arrives. To disable streaming, switch back to **Use the installed GGUF**. Settings apply to the current panel session. [Transport and fallback behavior](PROVIDERS.md)
 
 ## Review, cancellation and privacy
 
 The model can misunderstand wording and the parser can misidentify a label. Inspect **all** proposed actions and scroll if necessary. If a request is ambiguous, edit it and choose Plan again. There is no automatic fallback from a simulated task to physical desktop input. The local dispatcher validates the approved action list again, including argument types and size, before any action. The model has no approval channel.
 
-On Windows the Word bridge refuses an existing Word session. It creates a hidden document using Word automation, disables macros for automation in that instance, saves a fresh DOCX without adding a recent-file entry, and checks that the instance exits. Word can add author metadata to a saved document. Review metadata before sharing. The spreadsheet adapter invokes installed Calc in the default WSL distribution using a temporary profile. Linux uses a temporary LibreOffice profile for both tasks. An independent reader checks the Office ZIP/XML output, including the spreadsheet formula and calculated values, before publication. The panel shows each resulting file path.
+On Windows the Word bridge refuses an existing Word session. It creates a hidden document using Word automation, disables macros for automation in that instance, saves a fresh DOCX without adding a recent-file entry, and checks that the instance exits. Word can add author metadata to a saved document. Review metadata before sharing. Calc runs in a temporary LibreOffice profile on Linux and in the default WSL distribution on Windows. An independent reader checks the Office ZIP/XML output, including the spreadsheet formula and calculated values, before publication. Poppler extracts the rendered PDF text and checks it against the approved content, allowing whitespace differences from page layout. Glide publishes the PDF only when it can verify the text.
 
 Stop is local to this panel. In-flight model calls are discarded, pending actions are vetoed, and subsequent actions do not start once the stop is observed. Files already published remain. Office calls can take time to finish. If a call times out, check the application and output directory before retrying. Never assume a timeout proves there was no effect.
 
@@ -32,4 +41,4 @@ Inference uses the local CPU. Setup downloads software and model data. No provid
 - [goals.py](../sim/goals.py) runs fixed routes through the pixel controller. [lo.py](../office/lo.py) and [word.ps1](../office/word.ps1) create new Office files.
 - [Evaluation](../eval/README.md) separates independent prompt testing from regression checks on known cases.
 
-The standard launcher uses a pinned local GGUF. To select the [streaming provider](PROVIDERS.md), replace the panel's `--model PATH` with `--base-url URL --provider-model NAME`. For remote HTTPS endpoints also pass `--allow-hosted`. The panel shows the destination. Pressing Plan sends the submitted text to that endpoint. Dictation alone never submits a request. For local speech, see [voice setup](../voice/README.md). Model weights are downloaded separately and retain their own licenses.
+The standard launcher uses a pinned local GGUF. To select the [streaming provider](PROVIDERS.md), replace the panel's `--model PATH` with `--base-url URL --provider-model NAME`. For remote HTTPS endpoints also pass `--allow-hosted`. The panel shows the destination. Plan sends requests that require model inference to that endpoint. Glide parses explicit PDF requests locally. Dictation alone never submits a request. For local speech, see [voice setup](../voice/README.md). Model weights are downloaded separately and retain their own licenses.

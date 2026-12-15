@@ -2,14 +2,16 @@
 
 import json
 import os
+import socket
 import threading
 import time
 import unittest
 from contextlib import contextmanager, suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import Mock
 
 from planner import LocalModel, decide
-from provider import OpenAIChatModel, Refuse
+from provider import OpenAIChatModel, Refuse, TransportUnavailable
 
 
 def _chunk(delta, finish=None, index=0):
@@ -27,18 +29,19 @@ def _stream(text):
 
 
 @contextmanager
-def _server(body=b"", *, status=200, headers=None, respond=None):
+def _server(body=b"", *, status=200, headers=None, respond=None, raw=False):
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requests.append((self.path, payload))
-            self.send_response(status)
-            self.send_header("Content-Type", "text/event-stream")
-            for name, value in (headers or {}).items():
-                self.send_header(name, value)
-            self.end_headers()
+            if not raw:
+                self.send_response(status)
+                self.send_header("Content-Type", "text/event-stream")
+                for name, value in (headers or {}).items():
+                    self.send_header(name, value)
+                self.end_headers()
             with suppress(OSError):
                 if respond:
                     respond(self)
@@ -61,6 +64,61 @@ def _server(body=b"", *, status=200, headers=None, respond=None):
 
 
 class ChatProviderTests(unittest.TestCase):
+    def test_connection_failure_can_be_reported_to_the_supervisor(self):
+        with socket.socket() as unavailable:
+            unavailable.bind(("127.0.0.1", 0))
+            url = f"http://127.0.0.1:{unavailable.getsockname()[1]}/v1"
+            model = OpenAIChatModel(url, "test")
+            with self.assertRaises(TransportUnavailable):
+                decide("Archive Atlas.", model, raise_unavailable=True)
+            self.assertEqual(decide("Archive Atlas.", model)["actions"], [])
+            self.assertEqual(decide("Stop.", model, raise_unavailable=True)["actions"], [])
+            self.assertEqual(
+                decide(
+                    "Archive Atlas, then do not pin Coral.", model, raise_unavailable=True
+                )["actions"],
+                [],
+            )
+
+    def test_response_bytes_preclude_fallback_even_if_headers_never_finish(self):
+        def stall(handler):
+            handler.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Ty")
+            handler.wfile.flush()
+            handler.connection.settimeout(1)
+            handler.rfile.read(1)
+
+        with _server(respond=stall, raw=True) as (url, requests):
+            result = decide(
+                "Archive Atlas.", OpenAIChatModel(url, "test", timeout=0.2),
+                raise_unavailable=True,
+            )
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(result["actions"], [])
+        self.assertTrue(result["clarify"])
+
+    def test_http_errors_and_prior_model_output_preclude_fallback(self):
+        for status, reply in (
+            (503, b""),
+            (401, b""),
+            (200, _stream("reject")),
+            (200, _stream("archive then delete")),
+            (200, _chunk({"content": "archive"})),
+        ):
+            with (
+                self.subTest(status=status, reply=reply),
+                _server(reply, status=status) as (url, requests),
+            ):
+                result = decide(
+                    "Archive Atlas.", OpenAIChatModel(url, "test"), raise_unavailable=True
+                )
+            self.assertEqual(len(requests), 1)
+            self.assertEqual(result["actions"], [])
+        model = Mock()
+        model.infer.side_effect = ["archive", TransportUnavailable("disconnected")]
+        result = decide("Archive Atlas, then pin Coral.", model, raise_unavailable=True)
+        self.assertEqual(model.infer.call_count, 2)
+        self.assertEqual(result, {"actions": [], "clarify": "disconnected"})
+
     def test_text_stream_builds_an_ordinary_locally_validated_plan(self):
         with _server(_stream("archive")) as (url, requests):
             result = decide("Archive Atlas.", OpenAIChatModel(url, "test"))
@@ -166,7 +224,9 @@ class ChatProviderTests(unittest.TestCase):
 
         with _server(respond=stall) as (url, _):
             with self.assertRaises(InterruptedError):
-                decide("Archive Atlas.", OpenAIChatModel(url, "test"), stop=stop)
+                decide(
+                    "Archive Atlas.", OpenAIChatModel(url, "test"), stop=stop, raise_unavailable=True
+                )
             self.assertTrue(disconnected.wait(2))
 
     def test_total_deadline_covers_a_server_that_keeps_sending_bytes(self):

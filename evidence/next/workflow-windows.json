@@ -1,0 +1,38 @@
+[
+  {
+    "passed": true,
+    "backend": "windows-uia",
+    "fixture": "wpf-item-confirmation",
+    "own_fixture_processes": 2,
+    "requested_item": "Quartz",
+    "verified_receipt": "Quartz:1",
+    "uia_and_fixture_readback": true,
+    "same_title_other_process_unchanged": true,
+    "foreground_samples_equal": true,
+    "cursor_samples_equal": true,
+    "fixture_activation_events_absent": true,
+    "rejections": [
+      "wrong-selection",
+      "stale-control",
+      "stopped"
+    ]
+  },
+  {
+    "passed": true,
+    "backend": "windows-uia",
+    "fixture": "wpf-item-confirmation",
+    "own_fixture_processes": 2,
+    "requested_item": "Cobalt",
+    "verified_receipt": "Cobalt:1",
+    "uia_and_fixture_readback": true,
+    "same_title_other_process_unchanged": true,
+    "foreground_samples_equal": true,
+    "cursor_samples_equal": true,
+    "fixture_activation_events_absent": true,
+    "rejections": [
+      "wrong-selection",
+      "stale-control",
+      "stopped"
+    ]
+  }
+]

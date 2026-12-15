@@ -1,0 +1,12 @@
+test_changed_control_gets_fresh_proposal_and_review (__main__.RecoveryChecks.test_changed_control_gets_fresh_proposal_and_review) ... ok
+test_persistent_pixel_churn_exhausts_disposable_budget (__main__.RecoveryChecks.test_persistent_pixel_churn_exhausts_disposable_budget) ... ok
+test_replay_rejects_view_change_at_dispatch (__main__.RecoveryChecks.test_replay_rejects_view_change_at_dispatch) ... ok
+test_review_after_change_does_not_reuse_previous_approval (__main__.RecoveryChecks.test_review_after_change_does_not_reuse_previous_approval) ... ok
+test_stop_during_inference_wins_over_recovery (__main__.RecoveryChecks.test_stop_during_inference_wins_over_recovery) ... ok
+test_stop_during_review_wins_over_decline (__main__.RecoveryChecks.test_stop_during_review_wins_over_decline) ... ok
+test_unregistered_page_refuses_first_stale_decision (__main__.RecoveryChecks.test_unregistered_page_refuses_first_stale_decision) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 10.003s
+
+OK

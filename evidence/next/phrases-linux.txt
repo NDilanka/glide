@@ -1,0 +1,5 @@
+Miss kal glide stop
+Miss kal glide cancel
+stop triggers 3/4
+cancel triggers 3/4
+control triggers 0/60

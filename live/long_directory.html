@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Field dossier directory</title>
+<style>
+  body {margin:0; background:#e8eceb; color:#183732; font:18px system-ui}
+  main {max-width:680px; margin:auto; padding:36px}
+  h1 {margin:0 0 20px}
+  ol {display:grid; gap:14px; padding:0; list-style:none}
+  li {min-height:86px; display:flex; justify-content:space-between; align-items:center;
+      padding:12px 24px; background:white; border-radius:12px}
+  h2 {font-size:21px; margin:0}
+  button {font:inherit; color:white; background:#135449; border:0;
+          padding:12px 18px; border-radius:7px; cursor:pointer}
+  button:disabled {color:#183732; background:#d9e9e1; cursor:default}
+</style>
+<main>
+  <h1>Field dossiers</h1>
+  <ol></ol>
+</main>
+<script>
+  const names = [
+    'Alder', 'Ash', 'Aspen', 'Birch', 'Cedar', 'Chestnut', 'Cypress', 'Elm',
+    'Fir', 'Ginkgo', 'Hawthorn', 'Hazel', 'Hemlock', 'Hornbeam', 'Ivy',
+    'Jacaranda', 'Juniper', 'Larch', 'Laurel', 'Magnolia', 'Maple', 'Oak',
+    'Pine', 'Poplar', 'Rowan', 'Spruce', 'Sycamore', 'Willow', 'Yew'
+  ];
+  const list = document.querySelector('ol');
+  for (const name of names) {
+    const row = document.createElement('li');
+    const heading = document.createElement('h2');
+    heading.textContent = name;
+    const button = document.createElement('button');
+    button.textContent = `Open dossier ${name}`;
+    button.addEventListener('click', () => {
+      const opened = JSON.parse(localStorage.getItem('opened') || '[]');
+      opened.push(name);
+      localStorage.setItem('opened', JSON.stringify(opened));
+      button.textContent = `${name} dossier opened`;
+      button.disabled = true;
+    });
+    row.append(heading, button);
+    list.append(row);
+  }
+</script>
+</html>

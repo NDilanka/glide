@@ -43,6 +43,17 @@ def sim():
 
 
 class AuditTests(unittest.TestCase):
+    def test_pdf_requires_calc_and_text(self):
+        actions = [{"verb": "pdf", "text": "Résumé   & summary"}]
+        result = writer("Résumé & summary")
+        for app, text, valid in (
+            ("writer", "Résumé & summary", False),
+            ("calc", "Résumé & summary", True),
+            ("calc", "Wrong", False),
+        ):
+            result.update(app=app, readback={"text": text})
+            self.assertEqual(audit([case(actions)], report(actions, [result]))["ok"], valid)
+
     def test_abstention(self):
         summary = audit([case([])], report([], []))
         self.assertTrue(summary["ok"])

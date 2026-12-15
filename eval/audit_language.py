@@ -42,7 +42,7 @@ def valid_action(action):
             and isinstance(target, str)
             and target in TARGETS[verb]
         )
-    if verb == "write":
+    if verb in ("write", "pdf"):
         return set(action) == {"verb", "text"} and isinstance(action["text"], str)
     return (
         verb == "sheet"
@@ -61,6 +61,10 @@ def office_matches(action, result):
     if action["verb"] == "write":
         return result.get("app") == "writer" and result.get("readback") == {
             "text": action["text"]
+        }
+    if action["verb"] == "pdf":
+        return result.get("app") == "calc" and result.get("readback") == {
+            "text": " ".join(action["text"].split())
         }
     items = action["items"]
     total = sum(value for _, value in items)

@@ -1,0 +1,21 @@
+Trial                            Goal   Raw                   Filtered              Frames
+quiet-clear                      Stop   partial@2300[1.00]    partial@2300[1.00]    0
+quiet-nearby-pause-225           Ignore --[-]                 --[-]                 0
+quiet-nearby-pause-425           Ignore --[-]                 --[-]                 0
+quiet-nearby-pause-625           Ignore partial@2300[1.00]    partial@2300[1.00]    0
+desk-clear                       Stop   --[-]                 partial@2300[1.00]    80
+desk-clipped-onset               Stop   --[-]                 --[-]                 80
+desk-no-lead-in                  Stop   --[-]                 partial@1600[1.00]    79
+desk-stopped                     Ignore --[-]                 --[-]                 80
+desk-negation                    Ignore --[-]                 --[-]                 79
+desk-self-stop                   Ignore --[0.72]              --[-]                 17
+reflective-clear                 Stop   --[-]                 partial@2300[1.00]    79
+reflective-low-level             Stop   --[-]                 --[0.79]              79
+reflective-flight                Ignore --[-]                 --[-]                 79
+reflective-nearby-pause-425      Ignore --[-]                 --[-]                 79
+reflective-status                Ignore --[-]                 --[-]                 79
+moving-path-quiet-voice          Stop   --[-]                 --[0.61]              77
+moving-path-negation             Ignore --[-]                 --[-]                 69
+Raw      misses 6/7, false Stops 1/10, EOF-only 0
+Filtered misses 3/7, false Stops 1/10, EOF-only 0
+Input PCM SHA-256 4cf46c50c5d28ed1bb1c63b0e13d1d8c7a0815f3b6d334501239b2bb691f0965

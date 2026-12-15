@@ -75,6 +75,33 @@ class EchoTest(unittest.TestCase):
                     self.assertLess(np.std(np.frombuffer(result, dtype=np.int16)), 50)
                 self.assertEqual(suppressor.filtered_frames, 5)
 
+    def test_two_reflections_track_through_a_long_interruption(self):
+        rate = 24000
+        frame = rate // 20
+        count = 40 * frame
+        speaker = SpeakerReference()
+        suppressor = EchoSuppressor(speaker, rate)
+        source = np.convolve(
+            self.rng.normal(0, 9000, count), np.ones(17) / 17, mode="same"
+        ).astype(np.int16)
+        colored = np.convolve(source, [0.12, 0.30, 0.58])[:count]
+        echo = np.zeros(count)
+        for seconds, gain in ((0.060, 0.70), (0.083, 0.23), (0.114, -0.15)):
+            delay = round(rate * seconds) + 1
+            echo[delay:] += gain * colored[:-delay]
+
+        onset = count // 2
+        voice = np.zeros(count)
+        voice[onset:] = 5000 * np.sin(np.arange(count - onset) * 2 * np.pi * 223 / rate)
+        mic = (voice + echo + self.rng.normal(0, 55, count)).astype(np.int16)
+        result = []
+        for i in range(0, count, frame):
+            speaker.append(source[i : i + frame].tobytes(), rate, 1, i / rate)
+            pcm = suppressor.filter(mic[i : i + frame].tobytes(), i / rate)
+            result.append(np.frombuffer(pcm, dtype=np.int16))
+        error = np.concatenate(result)[onset:] - voice[onset:]
+        self.assertLess(np.sqrt(np.mean(error**2)), 90)
+
     def test_disabled_reference_drops_buffer(self):
         self.prime()
         self.speaker.enable(False)

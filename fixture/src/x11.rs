@@ -4,11 +4,16 @@ use std::os::unix::fs::{FileExt, FileTypeExt, MetadataExt, OpenOptionsExt};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail, ensure};
+use glide_core::{Stop, provider::Mode};
+
+mod controls;
+pub(crate) mod form;
+use controls::{BAR_HEIGHT, ControlBar};
 use tempfile::{TempDir, tempfile_in};
 use x11rb::connection::Connection;
 use x11rb::protocol::Event;
@@ -33,7 +38,8 @@ const STOP_TIMEOUT: Duration = Duration::from_secs(2);
 const POLL_INTERVAL: Duration = Duration::from_millis(10);
 
 pub struct Fixture {
-    conn: RustConnection,
+    controls: Option<ControlBar>,
+    conn: Arc<RustConnection>,
     root: Window,
     window: Window,
     gc: Gcontext,
@@ -41,17 +47,30 @@ pub struct Fixture {
     row_stride: usize,
     byte_order: ImageOrder,
     operations: Mutex<()>,
+    editor: Option<RustConnection>,
     _server: Xvfb,
 }
 
 impl Fixture {
+    pub fn for_session(mode: Mode, stop: Stop) -> Result<Self> {
+        Self::open((mode == Mode::Preview).then_some(stop), false)
+    }
+
+    #[cfg(test)]
     pub fn start() -> Result<Self> {
-        let (server, conn) = Xvfb::start()?;
+        Self::open(None, false)
+    }
+
+    fn open(stop: Option<Stop>, editing: bool) -> Result<Self> {
+        let screen_height = HEIGHT + if stop.is_some() { BAR_HEIGHT } else { 0 };
+        let (server, connection) = Xvfb::start(screen_height)?;
+        let editor = editing.then(|| server.connect()).transpose()?;
+        let conn = Arc::new(connection);
         let setup = conn.setup();
         let screen = &setup.roots[0];
         ensure!(
             screen.width_in_pixels == WIDTH
-                && screen.height_in_pixels == HEIGHT
+                && screen.height_in_pixels == screen_height
                 && screen.root_depth == DEPTH,
             "unexpected Xvfb screen geometry or depth"
         );
@@ -86,34 +105,46 @@ impl Fixture {
             matches!(byte_order, ImageOrder::LSB_FIRST | ImageOrder::MSB_FIRST),
             "unexpected Xvfb image byte order"
         );
-        conn.xtest_get_version(2, 2)?.reply()?;
+        if stop.is_none() {
+            conn.xtest_get_version(2, 2)?.reply()?;
+        }
 
         let root = screen.root;
-        let window = conn.generate_id()?;
+        let owner = editor.as_ref().unwrap_or(&conn);
+        let window = owner.generate_id()?;
         let gc = conn.generate_id()?;
-        conn.create_window(
-            DEPTH,
-            window,
-            root,
-            0,
-            0,
-            WIDTH,
-            HEIGHT,
-            0,
-            WindowClass::INPUT_OUTPUT,
-            screen.root_visual,
-            &CreateWindowAux::new()
-                .background_pixel(BLACK)
-                .override_redirect(1)
-                .event_mask(EventMask::BUTTON_PRESS),
-        )?
-        .check()?;
+        owner
+            .create_window(
+                DEPTH,
+                window,
+                root,
+                0,
+                0,
+                WIDTH,
+                HEIGHT,
+                0,
+                WindowClass::INPUT_OUTPUT,
+                screen.root_visual,
+                &CreateWindowAux::new()
+                    .background_pixel(BLACK)
+                    .override_redirect(1)
+                    .event_mask(if editing {
+                        EventMask::NO_EVENT
+                    } else {
+                        EventMask::BUTTON_PRESS
+                    }),
+            )?
+            .check()?;
         conn.create_gc(gc, window, &CreateGCAux::new())?.check()?;
         conn.map_window(window)?.check()?;
         conn.set_input_focus(InputFocus::NONE, window, CURRENT_TIME)?
             .check()?;
 
+        let controls = stop
+            .map(|handle| ControlBar::start(conn.clone(), root, window, handle, editing))
+            .transpose()?;
         Ok(Self {
+            controls,
             bytes_per_pixel: usize::from(format.bits_per_pixel) / 8,
             row_stride,
             byte_order,
@@ -122,6 +153,7 @@ impl Fixture {
             window,
             gc,
             operations: Mutex::new(()),
+            editor,
             _server: server,
         })
     }
@@ -168,10 +200,23 @@ impl Fixture {
     pub fn capture(&self) -> Result<Vec<u8>> {
         let _operation = self.lock()?;
         let grab = ServerGrab::new(&self.conn)?;
+        let rgb = self.capture_locked()?;
+        grab.release()?;
+        Ok(rgb)
+    }
+
+    // Caller owns the operation lock and an X server grab through this read.
+    fn capture_locked(&self) -> Result<Vec<u8>> {
         let children = self.validate_window()?;
         let root_children = self.conn.query_tree(self.root)?.reply()?.children;
         ensure!(
-            children.is_empty() && root_children.last() == Some(&self.window),
+            children.is_empty()
+                && if let Some(bar) = &self.controls {
+                    bar.validate(&self.conn)?;
+                    root_children == [self.window, bar.window]
+                } else {
+                    root_children.last() == Some(&self.window)
+                },
             "fixture is no longer the sole surface in its capture area"
         );
         let image = self
@@ -186,7 +231,6 @@ impl Fixture {
                 u32::MAX,
             )?
             .reply()?;
-        grab.release()?;
         ensure!(
             image.depth == DEPTH && image.data.len() == self.row_stride * usize::from(HEIGHT),
             "unexpected fixture image layout"
@@ -205,6 +249,10 @@ impl Fixture {
     }
 
     pub fn click(&self, x: u16, y: u16) -> Result<()> {
+        ensure!(
+            self.controls.is_none(),
+            "native control preview disables input delivery"
+        );
         ensure!(x < WIDTH && y < HEIGHT, "click lies outside the fixture");
         let _operation = self.lock()?;
         let grab = ServerGrab::new(&self.conn)?;
@@ -245,6 +293,9 @@ impl Fixture {
 
     pub fn presses(&self) -> Result<Vec<(u16, u16)>> {
         let _operation = self.lock()?;
+        if let Some(bar) = &self.controls {
+            return bar.take_presses();
+        }
         self.conn.get_input_focus()?.reply()?;
         let mut presses = Vec::new();
         while let Some(event) = self.conn.poll_for_event()? {
@@ -282,7 +333,16 @@ impl Fixture {
         let geometry = self.conn.get_geometry(self.window)?.reply()?;
         let tree = self.conn.query_tree(self.window)?.reply()?;
         ensure!(
-            (screen.width, screen.height) == (WIDTH, HEIGHT)
+            (screen.width, screen.height)
+                == (
+                    WIDTH,
+                    HEIGHT
+                        + if self.controls.is_some() {
+                            BAR_HEIGHT
+                        } else {
+                            0
+                        }
+                )
                 && tree.parent == self.root
                 && geometry.depth == DEPTH
                 && geometry.border_width == 0
@@ -329,6 +389,7 @@ impl Drop for ServerGrab<'_> {
 static DISPLAY_LEASE: Mutex<()> = Mutex::new(());
 
 struct Xvfb {
+    cookie: [u8; 16],
     child: Child,
     socket: Option<DisplaySocket>,
     _private_dir: TempDir,
@@ -354,7 +415,7 @@ impl Drop for DisplaySocket {
 }
 
 impl Xvfb {
-    fn start() -> Result<(Self, RustConnection)> {
+    fn start(screen_height: u16) -> Result<(Self, RustConnection)> {
         let lease = DISPLAY_LEASE.lock().unwrap_or_else(|err| err.into_inner());
         let private_dir = tempfile::tempdir().context("create private Xvfb directory")?;
         let authority = private_dir.path().join("Xauthority");
@@ -383,7 +444,7 @@ impl Xvfb {
             .args([
                 "-screen",
                 "0",
-                "640x480x24",
+                &format!("{WIDTH}x{screen_height}x{DEPTH}"),
                 "-nolisten",
                 "tcp",
                 "-nocursor",
@@ -398,6 +459,7 @@ impl Xvfb {
             .spawn()
             .context("start Xvfb for the CPU fixture")?;
         let mut server = Self {
+            cookie,
             child,
             socket: None,
             _private_dir: private_dir,
@@ -443,20 +505,32 @@ impl Xvfb {
             path: path.clone(),
             identity,
         });
-        let stream = UnixStream::connect(path).context("connect to the private Xvfb socket")?;
-        let (stream, _) = DefaultStream::from_unix_stream(stream)?;
-        let conn = RustConnection::connect_to_stream_with_auth_info(
-            stream,
-            0,
-            AUTH_PROTOCOL.to_vec(),
-            cookie.to_vec(),
-        )
-        .context("authenticate to the private Xvfb")?;
+        let conn = server.connect()?;
         ensure!(
             server.child.try_wait()?.is_none(),
             "Xvfb exited during connection"
         );
         Ok((server, conn))
+    }
+
+    fn connect(&self) -> Result<RustConnection> {
+        let stream = UnixStream::connect(
+            &self
+                .socket
+                .as_ref()
+                .context("private display not ready")?
+                .path,
+        )
+        .context("connect to the private Xvfb socket")?;
+        let (stream, _) = DefaultStream::from_unix_stream(stream)?;
+        let conn = RustConnection::connect_to_stream_with_auth_info(
+            stream,
+            0,
+            AUTH_PROTOCOL.to_vec(),
+            self.cookie.to_vec(),
+        )
+        .context("authenticate to the private Xvfb")?;
+        Ok(conn)
     }
 }
 
@@ -486,6 +560,42 @@ impl Drop for Xvfb {
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
+}
+
+#[cfg(test)]
+// Directed test input crosses the X server, without moving a pointer, using
+// XTEST, or sending input to whichever window happens to own focus.
+fn test_press(fixture: &Fixture, window: Window) -> Result<()> {
+    use x11rb::protocol::xproto::ButtonPressEvent;
+    let root_y = if window == fixture.window {
+        12
+    } else {
+        HEIGHT as i16 + 12
+    };
+    fixture
+        .conn
+        .send_event(
+            false,
+            window,
+            EventMask::BUTTON_PRESS,
+            ButtonPressEvent {
+                response_type: BUTTON_PRESS_EVENT,
+                detail: 1,
+                sequence: 0,
+                time: CURRENT_TIME,
+                root: fixture.root,
+                event: window,
+                child: NONE,
+                root_x: 24,
+                root_y,
+                event_x: 24,
+                event_y: 12,
+                state: Default::default(),
+                same_screen: true,
+            },
+        )?
+        .check()?;
+    Ok(())
 }
 
 #[cfg(test)]

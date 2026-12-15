@@ -1,0 +1,3 @@
+PASS: Voice Stop cancelled preview and replay before delivery (75 and 91 ms WAV processing).
+PASS: Opt-in and revocation. Draft and replay approval stayed manual.
+PASS: The voice session closed with the lab.

@@ -10,6 +10,8 @@ from .stream import SURFACE, Stream
 _COPIES = WeakKeyDictionary()
 
 DESKTOP = Path(__file__).resolve().parents[1] / "sim" / "desktop.html"
+MAX_RECOVERY_ATTEMPTS = 2
+PREVIEW_CHURN = "The preview stopped after repeated view changes."
 
 
 def open_app(browser, html=DESKTOP, seed=0):
@@ -47,24 +49,27 @@ def _disposable(browser, source, seed):
     return page
 
 
-def options(state, task, history):
+def options(state, task, history, *, allow_scroll=True):
     values = re.findall(r'["“]([^"”\n]{1,120})["”]', task)
     result = {}
     controls = state["controls"]
     for i, control in enumerate(controls):
         label = control["label"]
-        if label in {"Close", "Minimize", "Show desktop"}:
+        kind = control["kind"]
+        if label in {"Close", "Minimize", "Show desktop"} or (
+            kind == "scroll" and not allow_scroll
+        ):
             continue
         # Prefer unique text controls over icon-only shortcuts with the same label.
         if not control["text"] and any(
             c["text"] and c["label"] == label for c in controls
         ):
             continue
-        if control["kind"] == "fill":
+        if kind == "fill":
             candidates = [
                 (f"Type {v} into {label}", v) for v in values if v != control["value"]
             ]
-        elif control["kind"] == "select":
+        elif kind == "select":
             candidates = [
                 (f"Select {v} in {label}", v)
                 for v in control["choices"]
@@ -73,7 +78,7 @@ def options(state, task, history):
         else:
             candidates = [(label, "")]
         for name, value in candidates:
-            if name in history or name == "Stop":
+            if (name in history and kind != "scroll") or name == "Stop":
                 continue
             result[name] = None if name in result else (i, value)
     return {k: v for k, v in result.items() if v is not None}
@@ -116,7 +121,7 @@ def lookahead(page, task, history, choices, candidates, stop):
     return results
 
 
-def shortlist(choices, task):
+def shortlist(choices, task, state):
     """Prefer direct references and concrete inputs over exploring another app."""
     words = re.findall(r"[a-z0-9]+", task.casefold())
     for word, equivalent in (("download", "save"), ("fetch", "save")):
@@ -142,7 +147,18 @@ def shortlist(choices, task):
         )
 
     rank = max(map(score, choices))
-    return [name for name in choices if score(name) == rank], rank
+    if rank:
+        return [name for name in choices if score(name) == rank], rank
+    # Search forward by revealing the next overlapping viewport. Once we
+    # reach the bottom, leave weak visible choices to the planner.
+    scroll = {
+        name
+        for name, (index, _) in choices.items()
+        if state["controls"][index]["kind"] == "scroll"
+    }
+    if "Scroll down" in scroll:
+        return ["Scroll down"], 1
+    return [name for name in choices if name not in scroll], 0
 
 
 def act(
@@ -167,29 +183,63 @@ def act(
     start = time.monotonic()
     reason = "budget"
     decisions = branches = 0
-    for attempt in range(max_actions + 6):
+    recovery_attempts = 0
+    disposable = page in _COPIES
+    can_recover = replay is None and disposable
+
+    def recover():
+        nonlocal reason, recovery_attempts
+        stream.guard()
+        if replay is not None:
+            raise ValueError("View changed after approval. Preview again.")
+        if not can_recover:
+            reason = "The view changed."
+            return False
+        if recovery_attempts >= MAX_RECOVERY_ATTEMPTS:
+            reason = PREVIEW_CHURN
+            return False
+        recovery_attempts += 1
+        return True
+
+    for _ in range(max_actions + 6):
         state = stream.capture()
-        if goal(state):
+        stream.guard()
+        reached = goal(state)
+        stream.guard()
+        if reached:
             reason = "observed" if actions else "already satisfied"
             break
         if re.search(r"\bLoading\b", state["view"]):
             page.wait_for_timeout(100)
             continue
-        if len(actions) >= max_actions or stream.discards >= 5:
+        if len(actions) >= max_actions:
             break
         # Wait for layout and paint to agree before proposing a step. Chromium
         # can finish the DOM mutation a frame before it draws the new view.
         version = stream.generation
         if stream.capture() != state or stream.generation != version:
+            if replay is not None:
+                raise ValueError("View changed after approval. Preview again.")
+            if not can_recover:
+                reason = "The view changed."
+                break
+            reason = PREVIEW_CHURN
             continue
-        choices = options(state, task, actions)
+        stream.guard()
+        reason = "budget"
+        choices = options(state, task, actions, allow_scroll=disposable)
         if not choices or len(choices) > 35:
+            if replay is not None:
+                raise ValueError("The approved step is unavailable. Preview again.")
             reason = "no safe choice"
             break
-        ranked, rank = shortlist(choices, task)
+        ranked, rank = shortlist(choices, task, state)
+        if not ranked and replay is None:
+            reason = "no safe choice"
+            break
         request = {
             "task": task,
-            "history": actions,
+            "history": actions.copy(),
             "options": ranked,
         }
         # Never spend a generation on a forced singleton. Literal shortcuts are
@@ -200,8 +250,7 @@ def act(
                 raise ValueError("No further approved steps")
             name = replay[step]
             if name not in ranked:
-                page.wait_for_timeout(100)
-                continue
+                raise ValueError("The approved step is unavailable. Preview again.")
         elif len(ranked) == 1 and rank > 0:
             name = ranked[0]
         else:
@@ -210,28 +259,54 @@ def act(
                 branches += len(forecasts)
                 if forecasts:
                     request["predicted results"] = forecasts
+            if recovery_attempts:
+                request["visible text"] = state["view"][:600]
+            stream.guard()
             decisions += 1
             name = stream.predict(
                 model, request, after_send if decisions == 1 else None
             )
         if name is None:
-            continue
+            if recover():
+                continue
+            break
         if name == "Stop":
             reason = "planner stopped"
             break
         if name not in ranked:
             raise ValueError("Unexpected model response")
         index, value = choices[name]
-        if approve(name, state) is not True:
+        stream.guard()
+        available = page.evaluate(
+            SURFACE, {"state": state, "index": index, "value": value, "checkOnly": True}
+        )
+        stream.guard()
+        if available == "ambiguous":
+            if replay is not None:
+                raise ValueError("The approved step is ambiguous. Preview again.")
+            reason = "ambiguous control"
+            break
+        if not available:
+            stream.discards += 1
+            if recover():
+                continue
+            break
+        try:
+            approved = approve(name, state)
+        finally:
+            stream.guard()
+        if approved is not True:
             reason = "declined"
             break
         if stream.commit(state, index, value):
             actions.append(name)
             if delivered:
                 delivered(name)
+            stream.guard()
             page.wait_for_timeout(70)
-        elif replay is not None:
-            raise ValueError("View changed after approval. Preview again.")
+        elif not recover():
+            break
+    stream.guard()
     return {
         "actions": actions,
         "reason": reason,
@@ -242,5 +317,6 @@ def act(
         "changes": stream.changes,
         "while_planning": stream.overlap,
         "discarded": stream.discards,
+        "recovery_attempts": recovery_attempts,
         "elapsed_ms": round((time.monotonic() - start) * 1000),
     }

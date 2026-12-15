@@ -1,0 +1,5 @@
+SAPI glide cancel -20 partial@1800[1.00] partial@1800[1.00]
+SAPI glide cancel -30 partial@1800[1.00] partial@1800[1.00]
+SAPI glide cancel -36 --[0.79] --[0.79]
+Primary commands 2/3, false Stops 0/12
+With verifier commands 2/3, false Stops 0/12

@@ -2,13 +2,11 @@
 
 **Design reference.** The [architecture](ARCHITECTURE.md) defines the boundaries between the desktop client, providers and local supervisor. Milestones 0–2 use synthetic inputs, private X11 displays and disposable files.
 
-## Development source
+## Tested development scope
 
-[Current experiments](evidence/live/README.md) add supervised predictive exploration in local copies, model transport, voice interruption and Windows accessibility. The live panel and the language panel remain separate. The native Windows tests operate on disposable fixtures. General input, physical preemption across applications, arbitrary-model accuracy, reliable speech in room noise, hosted inference, macOS and Wayland remain open.
+The [current measurements](evidence/next/README.md) cover a shared launcher, six reviewed operations, visual preview and replay, streaming model selection, optional speech, a review-only SDK and a scoped native Windows workflow. The [earlier live measurements](evidence/live/README.md) and [instruction evaluations](eval/README.md) retain previous failures and conditions.
 
-## Alpha scope
-
-The [local language panel](language/README.md) adds reviewable text requests, real creation of new DOCX and XLSX files, and three controlled pixel workflows. The [evaluation](eval/README.md) separates unseen prompts from retests. The alpha ships before general desktop permission, takeover and speech work. Those are still open.
+The [X11 fixture](fixture/README.md) now has a separate Stop window, guarded typing and vertical scrolling. [Wayland capture](native/platforms/README.md) is limited to a private headless compositor. The [Rust-supervised Windows test](native/WINDOWS_SUPERVISOR.md) uses a disposable WPF application and samples the foreground and pointer around dispatch. Desktop-wide physical takeover, general application control, macOS, physical Linux sessions, hosted model qualification and reliable live speech remain open.
 
 ## Product goals
 
@@ -40,7 +38,7 @@ The [Desktop lab](sim/README.md) checked 96 scripted workflows and 60 interrupti
 
 The [two-window fixture](background/README.md) verified background search and opening a specific result with unchanged foreground content, focus and pointer. The [supervisor](core/src/app_scope.rs) supports numbered proposals, independent effect checks and single-use authority. This proof uses an explicit application bridge, outside the pixel-only experiment.
 
-The Windows accessibility adapter passed two-window checks on a disposable WPF app. Next, qualify independently developed applications and integrate native dispatch with the Rust supervisor. Exercise physical takeover in an attended, disposable session before enabling global input. Measure how often pacing misses brief changes. Keep the real foreground desktop out of unattended tests.
+The Windows accessibility adapter passed two-window checks on a disposable WPF app. Next, qualify independently developed applications and continuous physical preemption with the Rust supervisor. Exercise physical takeover in an attended, disposable session before enabling global input. Measure how often pacing misses brief changes. Keep the real foreground desktop out of unattended tests.
 
 ## Evaluation track
 

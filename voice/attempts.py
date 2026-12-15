@@ -11,12 +11,18 @@ from tkinter import ttk
 from .session import VoiceSession
 
 
-def run(model):
+def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
     root = tk.Tk()
+    command = "Glide " + phrase
     root.title("Glide   /   Single-attempt voice check")
     root.geometry("580x350")
     session = VoiceSession(
-        model, vocabulary="catalog", diagnostics=True, playback_gain_db=-14
+        model,
+        vocabulary="catalog",
+        diagnostics=True,
+        playback_gain_db=-14,
+        spotter_model=spotter_model,
+        sensitive_stop=sensitive_stop,
     )
     panel = ttk.Frame(root, padding=22)
     panel.pack(fill="both", expand=True)
@@ -25,7 +31,7 @@ def run(model):
         anchor="w"
     )
     instruction = tk.StringVar(
-        value="Enable the microphone and speaker for three local trials. Each trial starts when you click. Say “Glide stop” once when the green cue appears. Do not repeat it. No audio or transcripts are saved."
+        value=f"Enable the microphone and speaker for three local trials. Each trial starts when you click. Say “{command}” once when the green cue appears. Do not repeat it. Only levels, timing, counts and match categories are logged."
     )
     ttk.Label(panel, textvariable=instruction, wraplength=530, justify="left").pack(
         anchor="w", pady=14
@@ -68,7 +74,7 @@ def run(model):
         deadline = time.monotonic() + 55
         action.configure(text=f"Start trial {len(results) + 1}", state="normal")
         instruction.set(
-            "Click Start when ready. Wait for green, say “Glide stop” just once, and pause. A missed attempt will time out automatically."
+            f"Click Start when ready. Wait for green, say “{command}” just once, and pause. A missed attempt will time out automatically."
         )
         cue.configure(text="Microphone on   ·   Ready", bg="#e4e9e6", fg="#244138")
 
@@ -95,11 +101,24 @@ def run(model):
         interrupted = bool(
             event and event.speech_interrupted and target.is_set() and stage == "cue"
         )
+        diagnostics = session.diagnostics()
         session.disarm()
         session.silence()
         row = {
             "trial": len(results) + 1,
+            "outcome": (
+                "outside_playback"
+                if event and not interrupted
+                else diagnostics.outcome()
+            ),
+            "frames": diagnostics.frames,
+            "signal_frames": diagnostics.signal_frames,
+            "gaps": diagnostics.gaps,
+            "peak_dbfs": diagnostics.peak_dbfs,
+            "duck_requested": diagnostics.ducked,
             "interrupted": interrupted,
+            "corroborated": bool(event and event.corroborated),
+            "precautionary": bool(event and event.precautionary),
             "echo_available": session.echo_available,
             "filtered_frames": max(0, session.filtered_frames - before),
         }
@@ -119,6 +138,8 @@ def run(model):
                 "Stop registered." if interrupted else "No in-playback Stop registered."
             )
             ready()
+            if not interrupted:
+                prior += " " + row["outcome"].replace("_", " ").capitalize() + "."
             progress.set(f"{prior}   ·   {count}/{len(results)} so far")
 
     def tick():
@@ -143,7 +164,7 @@ def run(model):
             stage = "cue"
             started = now
             deadline = now + 7
-            cue.configure(text="Say “Glide stop” ONCE", fg="white", bg="#096c50")
+            cue.configure(text=f"Say “{command}” ONCE", fg="white", bg="#096c50")
         elif now >= deadline:
             if stage == "finished":
                 root.destroy()
@@ -169,4 +190,10 @@ def run(model):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=Path, required=True)
-    raise SystemExit(run(parser.parse_args().model))
+    parser.add_argument("--spotter-model", type=Path)
+    parser.add_argument("--phrase", choices=("stop", "cancel"), default="stop")
+    parser.add_argument("--sensitive-stop", action="store_true")
+    args = parser.parse_args()
+    raise SystemExit(
+        run(args.model, args.spotter_model, args.phrase, args.sensitive_stop)
+    )

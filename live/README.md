@@ -2,11 +2,14 @@
 
 Give Glide a task and the text you expect to see when it finishes. Glide explores an offline app, shows the proposed actions and lets you replay them on a fresh copy. Both copies disappear after the run. The lab does not control personal tabs, files, accounts or other desktop windows.
 
+[Review annotations](ANNOTATIONS.md) · [Scroll to offscreen controls](SCROLL.md) · [Changed views](RECOVERY.md) · [Voice Stop](VOICE.md) · [Read a highlighted word](REVIEW_READER.md) · [Local visual model experiment](VLM.md)
+
 ## Try it
 
 Use the development source or package. The original alpha.1 ZIP predates this lab. With the [Windows prerequisites](../windows/README.md) installed, run `windows/Setup-Language.cmd` and then `windows/Start-Live-Lab.cmd`. On Linux, complete [language setup](../language/setup.sh) and use the panel and planner interpreters printed by setup.
 
 ```sh
+export PLAYWRIGHT_BROWSERS_PATH="${GLIDE_LANGUAGE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/glide-language}/chromium"
 python -m live.panel --planner-python /path/to/planner/python \
   --model /path/to/qwen.gguf --tessdata /usr/share/tesseract-ocr/5/tessdata
 ```

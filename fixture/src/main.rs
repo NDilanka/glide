@@ -16,20 +16,19 @@ fn main() {
 fn main() -> anyhow::Result<()> {
     use glide_core::provider::Mode;
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let (continuous, flags) = match args.as_slice() {
-        [flag, rest @ ..] if flag == "--continuous" => (true, rest),
-        args => (false, args),
+    let (run, flags): (fn(Mode) -> anyhow::Result<()>, _) = match args.as_slice() {
+        [flag, rest @ ..] if flag == "--continuous" => (continuous::run, rest),
+        [flag, rest @ ..] if flag == "--guarded-input" => (x11::form::run, rest),
+        args => (demo::run, args),
     };
     let mode = match flags {
         [] => Mode::Preview,
         [flag] if flag == "--execute-fixture" => Mode::Execute,
-        _ => anyhow::bail!("usage: glide-fixture [--continuous] [--execute-fixture]"),
+        _ => anyhow::bail!(
+            "usage: glide-fixture [--continuous | --guarded-input] [--execute-fixture]"
+        ),
     };
-    if continuous {
-        continuous::run(mode)
-    } else {
-        demo::run(mode)
-    }
+    run(mode)
 }
 
 #[cfg(target_os = "linux")]
@@ -62,17 +61,17 @@ mod demo {
     }
 
     pub(super) fn run(mode: Mode) -> Result<()> {
-        let fixture = Fixture::start()?;
-        let inject = |p: Point| fixture.click(p.x, p.y).map_err(|_| Denied::BackendLost);
-        let capture = || capture(&fixture);
-        let predict = |s: &mut Session| -> Result<_> {
-            s.begin("Locate the blue button", capture)?
-                .run()?
-                .context("target missing")
-        };
         for (name, adapter) in models::providers() {
             let mut session = Session::new(SURFACE.window, Duration::from_secs(5), mode, adapter)?;
             session.resume_locally();
+            let fixture = Fixture::for_session(mode, session.stop_handle())?;
+            let inject = |p: Point| fixture.click(p.x, p.y).map_err(|_| Denied::BackendLost);
+            let capture = || capture(&fixture);
+            let predict = |s: &mut Session| -> Result<_> {
+                s.begin("Locate the blue button", capture)?
+                    .run()?
+                    .context("target missing")
+            };
             // Independently compare the prediction and delivered events with fixture truth.
             for (x, y) in [(0, 0), (419, 107), (600, 440)] {
                 fixture.draw(x, y)?;

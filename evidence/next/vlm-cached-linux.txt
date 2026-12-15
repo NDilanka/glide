@@ -1,0 +1,6 @@
+{"outcome": "stale inference", "transcription": null, "inference_ms": 6475, "cached": false, "overall_ms": 6535, "captured_during_inference": 63, "discarded": 1, "clicks": []}
+{"outcome": "label mismatch", "transcription": "Equipment", "inference_ms": 2346, "cached": false, "overall_ms": 2388, "captured_during_inference": 21, "discarded": 0, "clicks": []}
+{"outcome": "review declined", "transcription": "Staff", "inference_ms": 2106, "cached": false, "overall_ms": 2150, "captured_during_inference": 20, "discarded": 0, "clicks": []}
+{"outcome": "stale review", "transcription": "Staff", "inference_ms": 29, "cached": true, "overall_ms": 162, "captured_during_inference": 0, "discarded": 1, "clicks": []}
+{"outcome": "delivered", "transcription": "Staff", "inference_ms": 32, "cached": true, "overall_ms": 142, "captured_during_inference": 0, "discarded": 0, "clicks": ["Staff"]}
+PASS: Stop interrupted the pending crop before dispatch.

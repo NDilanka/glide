@@ -42,9 +42,6 @@ impl Provider for Delayed {
 }
 
 pub(super) fn run(mode: Mode) -> Result<()> {
-    let fixture = Fixture::start()?;
-    let observe = || capture(&fixture);
-    let inject = |p: Point| fixture.click(p.x, p.y).map_err(|_| Denied::BackendLost);
     for (name, inner) in models::providers() {
         let (ready, started) = mpsc::channel();
         let (release, latch) = mpsc::channel();
@@ -53,6 +50,9 @@ pub(super) fn run(mode: Mode) -> Result<()> {
             first: Mutex::new(Some((ready, latch))),
         });
         let session = Session::new(SURFACE.window, WAIT, mode, provider)?;
+        let fixture = Fixture::for_session(mode, session.stop_handle())?;
+        let observe = || capture(&fixture);
+        let inject = |p: Point| fixture.click(p.x, p.y).map_err(|_| Denied::BackendLost);
         let strategy = Strategy::Changes {
             context: Rect {
                 x: 80,

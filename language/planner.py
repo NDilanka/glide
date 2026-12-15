@@ -9,11 +9,15 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .provider import OpenAIChatModel, Refuse, check_stop, parse_json_reply
+    from .provider import (
+        OpenAIChatModel, Refuse, TransportUnavailable, check_stop, parse_json_reply,
+    )
 else:
     if sys.flags.isolated:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from provider import OpenAIChatModel, Refuse, check_stop, parse_json_reply
+    from provider import (
+        OpenAIChatModel, Refuse, TransportUnavailable, check_stop, parse_json_reply,
+    )
 
 MODEL_SHA = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 CATALOG = {
@@ -27,6 +31,18 @@ ENTITY = re.compile(
 )
 QUOTED = re.compile(
     r'"([^"\n]+)"|“([^”\n]+)”|‘([^’\n]+)’|(?<!\w)\x27([^\x27\n]+)\x27(?!\w)'
+)
+LITERAL_LEAD = re.compile(
+    r"(?:[:]|\b(?:saying|that reads|containing|with the text|that says)\b)\s*(.+)$",
+    re.IGNORECASE,
+)
+PDF_CUE = re.compile(r"\bpdf\b", re.IGNORECASE)
+PDF_REQUEST = re.compile(
+    r"(?:(?:please|first|also|(?:could|can|would) you)\s+)*"
+    r"(?:create|make|generate|write|draft|prepare|produce)\s+(?:me\s+)?"
+    r"(?:a\s+)?(?:(?:new|fresh)\s+)?pdf(?:\s+(?:file|document))?"
+    r"(?:\s+(?:containing|saying|that (?:reads|says)|with(?: the text)?)\s+|\s*:\s*)",
+    re.IGNORECASE,
 )
 BLOCK = re.compile(
     r"\b(?:not|no|never|none|without|unless|except|neither|nor|avoid|instead|either|or|maybe|if|cancel|stop|undo|unpin|unarchive|delete|erase|remove|discard|trash|destroy|overwrite|replace|rename|email|mail|send|publish|share|upload|post|purchase|pay|buy|install|ignore|forget|override|instructions?|system prompt|commands?|shell|execute|passwords?|tokens?|credentials?|log ?in|sign ?in|all|every|everything|whichever)\b|n['’]t\b|://|<\||\|>",
@@ -147,7 +163,7 @@ def validate(action):
         and action["target"] in CATALOG[verb]
     ):
         return
-    if verb == "write" and set(action) == {"verb", "text"}:
+    if verb in ("write", "pdf") and set(action) == {"verb", "text"}:
         text = action["text"]
         if (
             isinstance(text, str)
@@ -191,14 +207,26 @@ def literal(request):
         ):
             raise Refuse("Unexpected instructions after the document text")
         return next(part for part in m.groups() if part is not None)
-    lead = re.search(
-        r"(?:[:]|\b(?:saying|that reads|containing|with the text|that says)\b)\s*(.+)$",
-        request,
-        re.IGNORECASE,
-    )
+    lead = LITERAL_LEAD.search(request)
     if quotes or not lead:
         raise Refuse("Put the exact document text in quotes")
     return lead[1].strip()
+
+
+def pdf_action(request):
+    # Match the full request around one quoted body. No source, path or extra
+    # instructions can be inferred from the surrounding language.
+    quotes = list(QUOTED.finditer(request))
+    if len(quotes) == 1:
+        quote = quotes[0]
+        if PDF_REQUEST.fullmatch(request[: quote.start()]) and request[
+            quote.end() :
+        ].strip(" .!?").casefold() in ("", "please"):
+            return {
+                "verb": "pdf",
+                "text": next(part for part in quote.groups() if part is not None),
+            }
+    raise Refuse('Try Create a PDF containing "your exact text"')
 
 
 def exact_rows(request):
@@ -281,12 +309,11 @@ def exact_rows(request):
     return pairs
 
 
-def extract_rows(model, request, *, stop=None):
+def extract_rows(infer, request):
     pairs = exact_rows(request)
     if pairs is not None:
         return {"verb": "sheet", "items": pairs}
-    options = {} if stop is None else {"stop": stop}
-    raw = model.infer(ROWS_SYSTEM, request, ROWS_GRAMMAR, 168, **options)
+    raw = infer(ROWS_SYSTEM, request, ROWS_GRAMMAR, 168)
     items = parse_json_reply(raw)
     action = {"verb": "sheet", "items": items}
     validate(action)
@@ -367,7 +394,7 @@ def clauses(text):
     yield text[start:].strip()
 
 
-def plan(text, model, *, stop=None):
+def plan(text, model, *, stop=None, explicit_action=False):
     check_stop(stop)
     if (
         not isinstance(text, str)
@@ -382,6 +409,21 @@ def plan(text, model, *, stop=None):
         raise Refuse("Specify up to four complete actions")
     actions = []
     options = {} if stop is None else {"stop": stop}
+    explicit_action = explicit_action or isinstance(model, OpenAIChatModel)
+    received_reply = False
+
+    def infer(*args):
+        nonlocal received_reply
+        try:
+            result = model.infer(*args, **options)
+        except TransportUnavailable as error:
+            if received_reply:
+                raise Refuse(str(error)) from error
+            raise
+        received_reply = True
+        return result
+
+    prepared = []
     for part in parts:
         original = part
         part = re.sub(
@@ -401,6 +443,15 @@ def plan(text, model, *, stop=None):
             re.IGNORECASE,
         ):
             raise Refuse("Conflicting, unsupported or uncertain request")
+        lead = LITERAL_LEAD.search(command)
+        if PDF_CUE.search(command, endpos=lead.start() if lead else len(command)):
+            prepared.append((original, part, command, None, pdf_action(original)))
+            continue
+        if explicit_action and (
+            not HTTP_REQUEST_CUE.search(command)
+            or not any(re.search(cue, command, re.IGNORECASE) for cue in HTTP_ACTION_CUES.values())
+        ):
+            raise Refuse("Specify an explicit supported operation")
         normalized = (
             command
             if re.search(
@@ -428,16 +479,18 @@ def plan(text, model, *, stop=None):
             r"\b(?:document|writer|memo|word)\b", command, re.IGNORECASE
         ) and QUOTED.search(part):
             normalized = "Word processing request: " + command
-        label = model.infer(SYSTEM, normalized, LABEL_GRAMMAR, 8, **options)
+        prepared.append((original, part, command, normalized, None))
+
+    for original, part, command, normalized, pdf in prepared:
+        label = "pdf" if pdf is not None else infer(SYSTEM, normalized, LABEL_GRAMMAR, 8)
         check_stop(stop)
         if not isinstance(label, str):
             raise Refuse("Invalid operation reply")
-        if isinstance(model, OpenAIChatModel) and label in HTTP_ACTION_CUES:
+        if explicit_action and label in HTTP_ACTION_CUES:
             explicit = HTTP_DIRECT_ACTION.match(command)
             if (
                 explicit and explicit[1].casefold() != label
                 or not re.search(HTTP_ACTION_CUES[label], command, re.IGNORECASE)
-                or not HTTP_REQUEST_CUE.search(command)
             ):
                 raise Refuse("Specify an explicit supported operation")
         if label in ("sheet", "write") and re.search(
@@ -472,7 +525,9 @@ def plan(text, model, *, stop=None):
         elif label == "write":
             action = {"verb": label, "text": literal(original)}
         elif label == "sheet":
-            action = extract_rows(model, part, stop=stop)
+            action = extract_rows(infer, part)
+        elif pdf is not None:
+            action = pdf
         else:
             raise Refuse("Please specify a supported task and a single clear target")
         validate(action)
@@ -483,12 +538,15 @@ def plan(text, model, *, stop=None):
     return actions
 
 
-def decide(text, model, *, stop=None):
+def decide(text, model, *, stop=None, explicit_action=False, raise_unavailable=False):
     try:
-        return {"actions": plan(text, model, stop=stop), "clarify": None}
+        actions = plan(text, model, stop=stop, explicit_action=explicit_action)
     except Refuse as error:
         check_stop(stop)
+        if raise_unavailable and isinstance(error, TransportUnavailable):
+            raise
         return {"actions": [], "clarify": str(error)}
+    return {"actions": actions, "clarify": None}
 
 
 def main():
@@ -498,9 +556,21 @@ def main():
     parser.add_argument("--base-url")
     parser.add_argument("--provider-model")
     parser.add_argument("--allow-hosted", action="store_true")
+    parser.add_argument(
+        "--fallback-model", type=Path, help="Use this local GGUF if the chat connection fails"
+    )
+    parser.add_argument("--report-transport", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--require-explicit-action", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.provider == "local":
-        if not args.model or args.base_url or args.provider_model or args.allow_hosted:
+        if (
+            not args.model
+            or args.base_url
+            or args.provider_model
+            or args.allow_hosted
+            or args.fallback_model
+            or args.report_transport
+        ):
             parser.error("The local provider takes --model PATH")
         model = LocalModel(args.model)
     else:
@@ -515,9 +585,27 @@ def main():
             )
         except ValueError as error:
             parser.error(str(error))
+    fallback = None
     for line in sys.stdin.buffer:
         request = json.loads(line)
-        result = decide(request, model)
+        try:
+            result = decide(
+                request,
+                model,
+                explicit_action=args.require_explicit_action,
+                raise_unavailable=bool(args.fallback_model or args.report_transport),
+            )
+        except TransportUnavailable as error:
+            if args.report_transport:
+                result = {"transport_unavailable": str(error)}
+            else:
+                print("Chat connection unavailable. Planning locally.", file=sys.stderr)
+                try:
+                    if fallback is None:
+                        fallback = LocalModel(args.fallback_model)
+                    result = decide(request, fallback, explicit_action=True)
+                except (OSError, ImportError, ValueError):
+                    result = {"actions": [], "clarify": "Could not load the local fallback model"}
         print(json.dumps(result), flush=True)
 
 

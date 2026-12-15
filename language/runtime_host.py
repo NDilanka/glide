@@ -24,13 +24,14 @@ from sim.goals import execute_goal
 from sim.trials import controller
 
 
-def _child(command, request, stop, timeout, *, office=False):
+def _child(command, request, stop, timeout, *, office=False, env=None):
     # Never pass instruction text as command-line arguments or shell code.
     if stop.is_set():
         raise InterruptedError("Stopped")
     with subprocess.Popen(
         command,
         cwd=ROOT,
+        env=env,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -45,6 +46,8 @@ def _child(command, request, stop, timeout, *, office=False):
 
         threading.Thread(target=reader, daemon=True).start()
         try:
+            if stop.is_set() and not office:
+                raise InterruptedError("Stopped")
             child.stdin.write(json.dumps(request).encode("ascii") + b"\n")
             child.stdin.flush()
             deadline = time.monotonic() + timeout
@@ -81,18 +84,34 @@ def validate_plan(actions):
             raise Refuse("Duplicate operation")
 
 
-def propose(text, model, planner_python, stop, *, provider_args=None):
-    response = _child(
-        [
-            str(Path(planner_python).absolute()),
-            "-I",
-            str(ROOT / "language/planner.py"),
-            *(provider_args or ["--model", str(Path(model).resolve())]),
-        ],
-        text,
-        stop,
-        120,
-    )
+def propose(text, model, planner_python, stop, *, provider_args=None, fallback_model=None, omit_provider_key=False):
+    if fallback_model is not None and not provider_args:
+        raise ValueError("A local fallback requires a chat provider")
+    worker = [
+        str(Path(planner_python).absolute()),
+        "-I",
+        str(ROOT / "language/planner.py"),
+    ]
+    args = list(provider_args) if provider_args else ["--model", str(Path(model).resolve())]
+    if fallback_model is not None:
+        args.append("--report-transport")
+    options = {}
+    if omit_provider_key:
+        env = os.environ.copy()
+        env.pop("GLIDE_OPENAI_API_KEY", None)
+        options["env"] = env
+    response = _child([*worker, *args], text, stop, 120, **options)
+    if stop.is_set():
+        raise InterruptedError("Stopped")
+    if (
+        fallback_model is not None
+        and isinstance(response, dict)
+        and set(response) == {"transport_unavailable"}
+        and isinstance(response["transport_unavailable"], str)
+    ):
+        print("Chat connection unavailable. Planning locally.", file=sys.stderr)
+        args = ["--model", str(Path(fallback_model).resolve()), "--require-explicit-action"]
+        response = _child([*worker, *args], text, stop, 120)
     if stop.is_set():
         raise InterruptedError("Stopped")
     if not isinstance(response, dict) or set(response) != {"actions", "clarify"}:

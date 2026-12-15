@@ -29,6 +29,8 @@ class OfficeValidationTests(unittest.TestCase):
         for action in (
             {"verb": "write", "text": "hello", "path": "file.docx"},
             {"verb": "write", "text": "\x00"},
+            {"verb": "pdf", "text": "test", "source": "existing.pdf"},
+            {"verb": "pdf", "text": " "},
             {"verb": []},
             {"verb": "sheet", "items": [["item", True]]},
             {"verb": "sheet", "items": [["item", 10**15]]},
@@ -39,6 +41,16 @@ class OfficeValidationTests(unittest.TestCase):
                 self.assertTrue(result["errors"])
                 self.assertFalse(result["verified"])
                 convert.assert_not_called()
+
+    def test_pdf_requires_an_extractor_before_launching(self):
+        with (
+            patch.object(lo.shutil, "which", side_effect=["libreoffice", None]),
+            patch.object(lo, "_convert") as convert,
+        ):
+            result = lo.run_office({"verb": "pdf", "text": "test"}, execute=True)
+            self.assertFalse(result["verified"])
+            self.assertIn("poppler-utils", result["errors"][0])
+            convert.assert_not_called()
 
     def test_existing_output_directory_is_untouched(self):
         with (
@@ -79,6 +91,20 @@ class OfficeValidationTests(unittest.TestCase):
     shutil.which("libreoffice") or shutil.which("soffice"), "LibreOffice is unavailable"
 )
 class LibreOfficeTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("pdftotext"), "pdftotext is unavailable")
+    def test_pdf_compares_rendered_content_and_publishes_one_new_file(self):
+        content = "Résumé & <notes> " + "wideword" * 48 + " ready for review."
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "fresh PDF"
+            result = lo.run_office(
+                {"verb": "pdf", "text": content}, execute=True, output_dir=output
+            )
+            self.assertTrue(result["verified"], result)
+            self.assertEqual(result["readback"], {"text": content})
+            artifact = output / "document.pdf"
+            self.assertEqual(list(output.iterdir()), [artifact])
+            self.assertTrue(artifact.read_bytes().startswith(b"%PDF-"))
+
     def test_writer_preserves_exact_unicode_text(self):
         content = "\n  résumé & <text>  \t🌿\r\n\n中文\r=2+2 file:///etc/example\n"
         with tempfile.TemporaryDirectory() as directory:

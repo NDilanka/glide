@@ -124,5 +124,6 @@ fi
 output_dir="$cache_dir/artifacts"
 mkdir -p -- "$output_dir"
 printf '\nLaunch Glide from a Linux desktop session with:\n'
+printf '  GLIDE_LANGUAGE_CACHE=%q %q -B %q --tessdata %q\n' "$cache_dir" "$panel_python" "$runtime_dir/glide_launcher.py" "$tessdata"
 printf '  PLAYWRIGHT_BROWSERS_PATH=%q OMP_THREAD_LIMIT=1 %q %q --model %q --warm-ocr %q --planner-python %q --output-dir %q\n' \
     "$PLAYWRIGHT_BROWSERS_PATH" "$panel_python" "$script_dir/panel.py" "$model" "$tessdata" "$planner_python" "$output_dir"

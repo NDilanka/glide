@@ -1,0 +1,212 @@
+[
+  {
+    "case": "near",
+    "seed": 17,
+    "start_y": [
+      780
+    ],
+    "expected": [
+      "Dahlia"
+    ],
+    "opened": [
+      "Dahlia"
+    ],
+    "disabled": [
+      "Dahlia dossier opened"
+    ],
+    "actions": [
+      "Scroll down",
+      "Review record Dahlia"
+    ],
+    "reason": "observed",
+    "model_decisions": 0,
+    "shadow_branches": 0,
+    "ocr_checks": 0,
+    "captures": 7,
+    "changes": 2,
+    "while_planning": 0,
+    "discarded": 0,
+    "recovery_attempts": 0,
+    "elapsed_ms": 635,
+    "passed": true
+  },
+  {
+    "case": "deep",
+    "seed": 73,
+    "start_y": [
+      2888
+    ],
+    "expected": [
+      "Tamarind"
+    ],
+    "opened": [
+      "Tamarind"
+    ],
+    "disabled": [
+      "Tamarind dossier opened"
+    ],
+    "actions": [
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Open dossier Tamarind"
+    ],
+    "reason": "observed",
+    "model_decisions": 0,
+    "shadow_branches": 0,
+    "ocr_checks": 0,
+    "captures": 22,
+    "changes": 7,
+    "while_planning": 0,
+    "discarded": 0,
+    "recovery_attempts": 0,
+    "elapsed_ms": 2148,
+    "passed": true
+  },
+  {
+    "case": "relocated",
+    "seed": 113,
+    "start_y": [
+      1028
+    ],
+    "expected": [
+      "Tamarind"
+    ],
+    "opened": [
+      "Tamarind"
+    ],
+    "disabled": [
+      "Tamarind dossier opened"
+    ],
+    "actions": [
+      "Scroll down",
+      "Open dossier Tamarind"
+    ],
+    "reason": "observed",
+    "model_decisions": 0,
+    "shadow_branches": 0,
+    "ocr_checks": 0,
+    "captures": 7,
+    "changes": 2,
+    "while_planning": 0,
+    "discarded": 0,
+    "recovery_attempts": 0,
+    "elapsed_ms": 531,
+    "passed": true
+  },
+  {
+    "case": "similar labels",
+    "seed": 151,
+    "start_y": [
+      1648
+    ],
+    "expected": [
+      "Marsh East"
+    ],
+    "opened": [
+      "Marsh East"
+    ],
+    "disabled": [
+      "Marsh East dossier opened"
+    ],
+    "actions": [
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Open dossier Marsh East"
+    ],
+    "reason": "observed",
+    "model_decisions": 0,
+    "shadow_branches": 0,
+    "ocr_checks": 0,
+    "captures": 13,
+    "changes": 4,
+    "while_planning": 0,
+    "discarded": 0,
+    "recovery_attempts": 0,
+    "elapsed_ms": 1099,
+    "passed": true
+  },
+  {
+    "case": "same-view duplicate",
+    "seed": 199,
+    "start_y": [
+      780,
+      904
+    ],
+    "expected": [],
+    "opened": [],
+    "disabled": [],
+    "actions": [
+      "Scroll down",
+      "Scroll down"
+    ],
+    "reason": "ambiguous control",
+    "model_decisions": 0,
+    "shadow_branches": 0,
+    "ocr_checks": 0,
+    "captures": 8,
+    "changes": 2,
+    "while_planning": 0,
+    "discarded": 0,
+    "recovery_attempts": 0,
+    "elapsed_ms": 574,
+    "passed": true
+  },
+  {
+    "case": "separated duplicate",
+    "seed": 229,
+    "start_y": [
+      904,
+      2516
+    ],
+    "expected": [],
+    "opened": [],
+    "disabled": [],
+    "actions": [
+      "Scroll down"
+    ],
+    "reason": "ambiguous control",
+    "model_decisions": 0,
+    "shadow_branches": 0,
+    "ocr_checks": 0,
+    "captures": 5,
+    "changes": 1,
+    "while_planning": 0,
+    "discarded": 0,
+    "recovery_attempts": 0,
+    "elapsed_ms": 286,
+    "passed": true
+  },
+  {
+    "case": "absent",
+    "seed": 257,
+    "start_y": [],
+    "expected": [],
+    "opened": [],
+    "disabled": [],
+    "actions": [
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Scroll down",
+      "Scroll down"
+    ],
+    "reason": "planner stopped",
+    "model_decisions": 1,
+    "shadow_branches": 0,
+    "ocr_checks": 0,
+    "captures": 24,
+    "changes": 7,
+    "while_planning": 0,
+    "discarded": 0,
+    "recovery_attempts": 0,
+    "elapsed_ms": 1525,
+    "passed": true
+  }
+]

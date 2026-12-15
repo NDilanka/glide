@@ -172,19 +172,28 @@ pub struct DesktopState {
     pub pointer_revision: u64,
 }
 
-pub struct EffectSnapshot<State> {
+/// Foreground and pointer endpoints without an intervening event history.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DesktopSample {
+    pub foreground: Option<WindowIdentity>,
+    pub pointer: (i32, i32),
+}
+
+pub struct EffectSnapshot<State, Desktop = DesktopState> {
     pub window: WindowIdentity,
-    pub desktop: DesktopState,
+    pub desktop: Desktop,
     pub app: State,
 }
 
 /// Read application state and desktop isolation independently of the action
 /// backend, without treating a dispatch acknowledgment as proof of effect.
-pub trait EffectObserver {
+pub trait EffectObserver<Desktop = DesktopState> {
     type State: PartialEq;
 
-    fn read_effect(&mut self, window: WindowIdentity)
-    -> Result<EffectSnapshot<Self::State>, Error>;
+    fn read_effect(
+        &mut self,
+        window: WindowIdentity,
+    ) -> Result<EffectSnapshot<Self::State, Desktop>, Error>;
 
     /// Check the expected application transition using independently read state.
     fn confirms(
@@ -235,6 +244,13 @@ pub struct Proposal {
 pub enum Outcome {
     Previewed,
     Verified,
+}
+
+/// An independent application effect with equal desktop endpoint samples.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SampledOutcome {
+    Previewed,
+    EffectVerifiedWithDesktopSamples,
 }
 
 struct Source {
@@ -325,6 +341,31 @@ impl Session {
         backend: &mut impl Backend,
         observer: &mut impl EffectObserver,
     ) -> Result<Outcome, Error> {
+        self.commit_with(proposal, backend, observer, |desktop| desktop.foreground)
+    }
+
+    /// For explicitly qualified providers that can sample the foreground and
+    /// pointer but cannot attest to changes that return between samples.
+    pub fn commit_sampled(
+        &mut self,
+        proposal: Proposal,
+        backend: &mut impl Backend,
+        observer: &mut impl EffectObserver<DesktopSample>,
+    ) -> Result<SampledOutcome, Error> {
+        self.commit_with(proposal, backend, observer, |desktop| desktop.foreground)
+            .map(|outcome| match outcome {
+                Outcome::Previewed => SampledOutcome::Previewed,
+                Outcome::Verified => SampledOutcome::EffectVerifiedWithDesktopSamples,
+            })
+    }
+
+    fn commit_with<D: PartialEq>(
+        &mut self,
+        proposal: Proposal,
+        backend: &mut impl Backend,
+        observer: &mut impl EffectObserver<D>,
+        foreground: impl FnOnce(&D) -> Option<WindowIdentity>,
+    ) -> Result<Outcome, Error> {
         let (epoch, mode) = self.authorization()?;
         let source = self.latest.as_ref().ok_or(Error::StaleObservation)?;
         if !Arc::ptr_eq(&source.token, &proposal.token) {
@@ -343,10 +384,11 @@ impl Session {
         }
 
         let before = self.read_effect(observer)?;
-        if before.desktop.foreground.is_none() {
+        let foreground = foreground(&before.desktop);
+        if foreground.is_none() {
             return Err(self.fail_closed(Error::VerificationUnavailable));
         }
-        if before.desktop.foreground == Some(self.window) {
+        if foreground == Some(self.window) {
             return Err(Error::TargetForeground);
         }
         self.check_pending(epoch, source.started_at)?;
@@ -440,10 +482,10 @@ impl Session {
         Ok(())
     }
 
-    fn read_effect<O: EffectObserver>(
+    fn read_effect<D, O: EffectObserver<D>>(
         &self,
         observer: &mut O,
-    ) -> Result<EffectSnapshot<O::State>, Error> {
+    ) -> Result<EffectSnapshot<O::State, D>, Error> {
         let sample = observer
             .read_effect(self.window)
             .map_err(|error| self.fail_closed(error))?;
@@ -453,10 +495,10 @@ impl Session {
         Ok(sample)
     }
 
-    fn verify<O: EffectObserver>(
+    fn verify<D: PartialEq, O: EffectObserver<D>>(
         &self,
         observer: &mut O,
-        before: EffectSnapshot<O::State>,
+        before: EffectSnapshot<O::State, D>,
         control: &Control,
         operation: &Operation,
     ) -> Result<(), Error> {

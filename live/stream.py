@@ -116,8 +116,13 @@ class Stream:
         version = self.generation
         self.capture()
         self.guard()
-        if version == self.generation and self.vision is not None:
-            if not self.vision.verify(self.png, state["controls"][index]):
+        control = state["controls"][index]
+        if (
+            version == self.generation
+            and self.vision is not None
+            and control.get("kind") != "scroll"
+        ):
+            if not self.vision.verify(self.png, control):
                 raise RuntimeError("Pixels do not confirm the requested control")
             self.verified += 1
             self.capture()

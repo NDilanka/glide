@@ -1,5 +1,7 @@
 """Focused checks for the proposal, approval, and execution boundaries."""
 
+import os
+import socket
 import unittest
 from copy import deepcopy
 from pathlib import Path
@@ -16,9 +18,39 @@ from sim import goals
 ARCHIVE = {"verb": "archive", "target": "atlas"}
 PIN = {"verb": "pin", "target": "coral"}
 WRITE = {"verb": "write", "text": "Meeting at noon."}
+PROVIDER = ["--provider", "openai", "--base-url", "http://127.0.0.1:1/v1", "--provider-model", "test"]
 
 
 class PlannerBoundaryTests(unittest.TestCase):
+    def test_explicit_pdf_uses_literal_text_without_an_inference_call(self):
+        model = Mock()
+        text = "Do not schedule the review, then pin Fern."
+        self.assertEqual(
+            planner.plan(f'Could you create a new PDF with "{text}"?', model, explicit_action=True),
+            [{"verb": "pdf", "text": text}],
+        )
+        model.infer.assert_not_called()
+
+    def test_pdf_refuses_existing_files_paths_and_unsupplied_content(self):
+        model = Mock()
+        for request in (
+            "How do I create a PDF?",
+            "Create a PDF about sea bridges.",
+            'Convert "old.docx" into a PDF.',
+            'Create a PDF containing "Example" at "report.pdf".',
+            'Create a PDF containing "Example", then publish it.',
+        ):
+            with self.subTest(request=request):
+                self.assertEqual(planner.decide(request, model)["actions"], [])
+        model.infer.assert_not_called()
+
+    def test_pdf_mention_in_word_body_does_not_change_output_format(self):
+        model = Mock(**{"infer.return_value": "write"})
+        self.assertEqual(
+            planner.plan("Create a memo saying The PDF is ready.", model),
+            [{"verb": "write", "text": "The PDF is ready."}],
+        )
+
     def test_deferred_or_negative_state_requests_do_not_propose_actions(self):
         for text, label in (
             ("Hold off on archiving Atlas.", "archive"),
@@ -89,6 +121,65 @@ class PlannerBoundaryTests(unittest.TestCase):
 
 
 class HostBoundaryTests(unittest.TestCase):
+    def test_supervisor_uses_only_configured_local_fallback_after_transport_failure(self):
+        unavailable = {"transport_unavailable": "connection failure"}
+        plan = {"actions": [ARCHIVE], "clarify": None}
+        with patch.object(runtime_host, "_child", side_effect=[unavailable, plan]) as child:
+            result = runtime_host.propose(
+                "Archive Atlas.", None, "python", Event(), provider_args=PROVIDER,
+                fallback_model="model.gguf",
+            )
+        self.assertEqual(result, plan)
+        primary, fallback = child.call_args_list
+        self.assertIn("--report-transport", primary.args[0])
+        self.assertIn("--require-explicit-action", fallback.args[0])
+        self.assertNotIn("--base-url", fallback.args[0])
+        self.assertEqual(primary.args[1], fallback.args[1])
+
+    def test_refusal_invalid_reply_and_cancellation_do_not_start_fallback(self):
+        unavailable = {"transport_unavailable": "connection failure"}
+        for response, stopped, error in (
+            ({"actions": [], "clarify": "Refused"}, False, None),
+            ({"actions": [ARCHIVE]}, False, planner.Refuse),
+            (unavailable, True, InterruptedError),
+        ):
+            with self.subTest(response=response, stopped=stopped):
+                stop = Event()
+
+                def worker(*args):
+                    if stopped:
+                        stop.set()
+                    return response
+
+                with patch.object(runtime_host, "_child", side_effect=worker) as child:
+                    def propose():
+                        return runtime_host.propose(
+                            "Archive Atlas.", None, "python", stop, provider_args=PROVIDER,
+                            fallback_model="model.gguf",
+                        )
+
+                    if error:
+                        with self.assertRaises(error):
+                            propose()
+                    else:
+                        self.assertEqual(propose(), response)
+                child.assert_called_once()
+
+    @unittest.skipUnless(
+        os.getenv("GLIDE_TEST_GGUF") and os.getenv("GLIDE_TEST_PLANNER_PYTHON"),
+        "provide GLIDE_TEST_GGUF and GLIDE_TEST_PLANNER_PYTHON",
+    )
+    def test_real_gguf_fallback_after_loopback_connection_failure(self):
+        with socket.socket() as unavailable:
+            unavailable.bind(("127.0.0.1", 0))
+            args = PROVIDER.copy()
+            args[3] = f"http://127.0.0.1:{unavailable.getsockname()[1]}/v1"
+            result = runtime_host.propose(
+                "Archive Atlas.", None, os.environ["GLIDE_TEST_PLANNER_PYTHON"],
+                Event(), provider_args=args, fallback_model=os.environ["GLIDE_TEST_GGUF"],
+            )
+        self.assertEqual(result, {"actions": [ARCHIVE], "clarify": None})
+
     def test_malformed_planner_reply_is_refused(self):
         for response in (
             {"actions": [ARCHIVE]},
@@ -159,6 +250,14 @@ class HostBoundaryTests(unittest.TestCase):
 
 
 class PanelBoundaryTests(unittest.TestCase):
+    def test_edit_invalidates_pending_planner_request(self):
+        ui = panel.Panel.__new__(panel.Panel)
+        stop = Event()
+        ui.job = "plan", stop
+        ui.update_controls = Mock()
+        ui.edited()
+        self.assertTrue(stop.is_set())
+
     def test_changed_instruction_cannot_run_stale_approval(self):
         ui = panel.Panel.__new__(panel.Panel)
         ui.job, ui.closing = None, False

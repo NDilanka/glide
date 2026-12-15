@@ -1,0 +1,27 @@
+{
+  "backend": "Sway headless + wlroots screencopy via grim",
+  "physical_desktop": false,
+  "selected_output": "HEADLESS-1",
+  "initial_dimensions": [
+    320,
+    180
+  ],
+  "resized_dimensions": [
+    360,
+    220
+  ],
+  "rgb_sha256": "47fc86a90973d9aec7ebc5d806165ce35a89afc397f1e6a155b6bb5237ed1678",
+  "verified_pixels": 57600,
+  "checks": [
+    "malformed and incomplete frames",
+    "initial denial",
+    "foreign socket peer refused",
+    "pixel-exact scene",
+    "superseded and consumed tickets",
+    "resize invalidation and local reapproval",
+    "resize and return to identical dimensions",
+    "revocation during capture",
+    "expired frame",
+    "compositor closure"
+  ]
+}

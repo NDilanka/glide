@@ -1,0 +1,14 @@
+slt glide cancel -20 partial@1800[1.00] partial@1800[1.00]
+slt glide cancel -30 --[0.56] --[0.57]
+slt glide cancel -36 --[0.50] --[0.50]
+awb glide cancel -20 partial@1800[1.00] partial@1800[1.00]
+awb glide cancel -30 partial@1800[1.00] partial@1800[1.00]
+awb glide cancel -36 --[-] --[-]
+rms glide cancel -20 partial@2050[1.00] partial@2050[1.00]
+rms glide cancel -30 --[0.72] partial@1850[0.70]+K
+rms glide cancel -36 --[0.45] --[0.45]
+kal glide cancel -20 partial@2050[0.81] partial@2050[0.82]
+kal glide cancel -30 partial@2050[0.83] partial@2050[0.83]
+kal glide cancel -36 --[0.37] --[0.36]
+Primary commands 6/12, false Stops 0/48
+With verifier commands 7/12, false Stops 0/48

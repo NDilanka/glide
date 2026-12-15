@@ -1,0 +1,85 @@
+{
+  "system": "Linux",
+  "runs": [
+    {
+      "request": "Please pin the Quartz note",
+      "actions": [
+        "Notes",
+        "Quartz",
+        "Pin"
+      ],
+      "reason": "observed",
+      "model_decisions": 0,
+      "shadow_branches": 0,
+      "ocr_checks": 3,
+      "captures": 13,
+      "changes": 3,
+      "while_planning": 0,
+      "discarded": 0,
+      "recovery_attempts": 0,
+      "elapsed_ms": 1566,
+      "verified": true
+    },
+    {
+      "request": "Archive the April invoice in Files",
+      "actions": [
+        "Files",
+        "Invoices",
+        "April",
+        "Archive"
+      ],
+      "reason": "observed",
+      "model_decisions": 0,
+      "shadow_branches": 0,
+      "ocr_checks": 4,
+      "captures": 17,
+      "changes": 4,
+      "while_planning": 0,
+      "discarded": 0,
+      "recovery_attempts": 0,
+      "elapsed_ms": 1889,
+      "verified": true
+    },
+    {
+      "request": "Download Mocha in Browser",
+      "actions": [
+        "Browser",
+        "Mocha",
+        "Save"
+      ],
+      "reason": "observed",
+      "model_decisions": 1,
+      "shadow_branches": 2,
+      "ocr_checks": 3,
+      "captures": 62,
+      "changes": 4,
+      "while_planning": 46,
+      "discarded": 1,
+      "recovery_attempts": 1,
+      "elapsed_ms": 9779,
+      "verified": true
+    },
+    {
+      "request": "Open the area for employees and add member \"Rae\" to Design",
+      "actions": [
+        "Staff",
+        "Type Rae into Full name",
+        "Select Design in Group",
+        "Add member"
+      ],
+      "reason": "observed",
+      "model_decisions": 2,
+      "shadow_branches": 6,
+      "ocr_checks": 0,
+      "captures": 86,
+      "changes": 5,
+      "while_planning": 69,
+      "discarded": 1,
+      "recovery_attempts": 1,
+      "elapsed_ms": 8412,
+      "verified": true
+    }
+  ],
+  "stop_before_delivery": true,
+  "changed_during_review": true
+}

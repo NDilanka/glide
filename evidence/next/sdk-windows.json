@@ -1,0 +1,13 @@
+{
+  "status": "review_required",
+  "actions": [
+    {
+      "verb": "archive",
+      "target": "atlas"
+    },
+    {
+      "verb": "pin",
+      "target": "fern"
+    }
+  ]
+}
