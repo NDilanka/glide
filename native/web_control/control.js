@@ -3,7 +3,8 @@
   const ids = new WeakMap();
   let nextId = 0;
   const clean = s => (s || '').replace(/\s+/g, ' ').trim();
-  const denied = /passw(?:or)?d|secret|token|credit|debit|card number|social security|one.time|private key|username|user.name|e.?mail|authenticat|credential|cvv|cvc|birth|telephone|address|upload|download|clipboard|command|terminal|shell|payment|bank account/i;
+  const denied = /passw(?:or)?d|secret|token|credit|debit|card number|social security|one.time|private key|username|user.name|e.?mail|authenticat|credential|cvv|cvc|birth|telephone|address|upload|download|clipboard|command|terminal|shell|payment|bank account|\b(?:sign[ -]?in|log[ -]?in|purchase|checkout|pay|transfer funds|delete|erase|publish|install|uninstall|send)\b/i;
+  const eligibleOption = o => !o.matches(':disabled') && !o.hidden && !denied.test(o.label);
   function visible(el) {
     if(!el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) || el.closest('[inert],[aria-hidden="true"]')) return false;
     const r = el.getBoundingClientRect();
@@ -38,7 +39,7 @@
         (kind==='click' ? (el.innerText || (el.type==='button'?el.value:'')) : '') || el.title || el.placeholder);
       if(!label || label.length>160 || denied.test([label,el.name,el.id,el.autocomplete].join(' ')))continue;
       if(!ids.has(el))ids.set(el,++nextId);
-      const options=kind==='select'?[...el.options].filter(o=>!o.matches(':disabled')&&!o.hidden).map(o=>o.label):[];
+      const options=kind==='select'?[...el.options].filter(eligibleOption).map(o=>o.label):[];
       rows.push({el,id:ids.get(el),kind,label,options,checked:el.matches('input[type=checkbox],input[type=radio]')?el.checked:null,pressed:el.getAttribute('aria-pressed'),index:kind==='select'?el.selectedIndex:null});
     }
     return rows;
@@ -74,7 +75,7 @@
     const hits=rows.filter(r=>r.kind===step.kind && r.label.toLowerCase()===step.label.toLowerCase());
     if(hits.length!==1)throw Error(hits.length?'Ambiguous control label.':'Named control is unavailable.');
     const row=hits[0], el=row.el;
-    const options=step.kind==='select'?[...el.options].filter(o=>o.label===step.value&&!o.matches(':disabled')&&!o.hidden):[];
+    const options=step.kind==='select'?[...el.options].filter(o=>o.label===step.value&&eligibleOption(o)):[];
     if(step.kind==='select' && options.length!==1)throw Error('Option unavailable or ambiguous.');
     if(op==='check'){
       if(step.kind==='fill')return el.value===step.value;

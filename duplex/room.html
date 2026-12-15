@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Glide · Live conversation</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1260px;padding:34px 5%;background:#f2f5f1;color:#17342e;font:16px/1.48 system-ui}
@@ -13,15 +13,25 @@ h2{font-size:14px;margin:0 0 12px;color:#456859;text-transform:uppercase;letter-
 video{width:100%;border-radius:7px;max-height:270px;background:#152e28}pre{font:inherit;overflow-wrap:anywhere;white-space:pre-wrap;max-height:24vh;overflow:auto}
 #reply{font-size:21px;overflow-wrap:anywhere;white-space:pre-wrap}#line{padding:12px;background:#fff4cd;border-radius:6px;color:#624400}#line:empty{display:none}
 #state{font-weight:600;min-height:1.6em}input{flex:1;min-width:220px}#draft{color:#577367;overflow-wrap:anywhere} @media(max-width:780px){main{grid-template-columns:1fr}}
+dialog{width:min(720px,92vw);border:1px solid #b5c7bd;border-radius:14px;background:#fff;color:inherit;padding:22px}dialog::backdrop{background:#0b2a2580}dialog img{display:block;max-width:100%;max-height:42vh;margin:auto;border:1px solid #ccd6cd}#confirm{background:#175441;color:white}#pending{max-height:12vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <header><h1>Live conversation</h1><button id="stop">End session · Esc</button></header>
-<p>Ask about one shared window. Answers stay local and cannot control other apps. With the mic on, try “Glide, what is on the screen?”</p>
+<p id="intro">Ask about one shared window. Answers stay local and cannot control other apps. With the mic on, try “Glide, what is on the screen?”</p>
 <nav><button id="share">Share a window</button><button id="mic" aria-pressed="false" disabled>Microphone off</button><button id="speak" aria-pressed="false" disabled>Spoken replies off</button><button id="cancel">Stop reply</button></nav>
+<label><input type="checkbox" id="yield" style="min-width:0" disabled> Quiet spoken replies when I speak</label>
+<small>Experimental. Nearby sounds can silence a reply. This leaves tasks and the microphone unchanged.</small>
 <main>
 <section><h2 id="scope">No window shared</h2><video autoplay playsinline muted hidden></video><pre id="view">Share a non-sensitive window or tab. Whole displays and shared audio are refused.</pre></section>
 <section><h2 id="mode">Local assistant</h2><p id="draft"></p><div id="reply">Try “Find the export button” or ask about the visible text.</div><p id="line"></p></section>
 </main>
-<form><input id="question" placeholder="Ask about this window" aria-label="Question" maxlength="640" autocomplete="off" spellcheck="false" required><button id="ask">Ask</button></form>
+<form><input id="question" placeholder="Ask about this window" aria-label="Question" maxlength="640" autocomplete="off" spellcheck="false" required><button id="ask">Ask</button><button type="button" id="preview" hidden>Review for OpenAI</button></form>
+<dialog id="review" aria-labelledby="reviewTitle">
+<h2 id="reviewTitle">Send this image and question to OpenAI?</h2>
+<p>Check for private information. This sends one image and your typed question to the Realtime API. Usage may incur charges. Microphone audio stays on this computer.</p>
+<img id="snapshot" alt="Exact image for review">
+<p id="pending"></p>
+<nav><button id="discard" autofocus>Discard</button><button id="confirm" disabled>Send once</button></nav>
+</dialog>
 <p id="state" role="status">Ready. Microphone and spoken replies are off.</p>
 <small>English text recognition can miss details. Only enable spoken replies if nearby listeners may hear the answer. End the session to stop sharing, mute audio and clear the view.</small>
 <script>
@@ -36,8 +46,9 @@ function stopSource(){
 }
 async function end(){
   if(ended)return;
-  epoch++;stopSource();reset();ended=true;
+  epoch++;dismissPreview();stopSource();reset();ended=true;
   toggle("mic",false);toggle("speak",false);
+  at("yield").checked=false;
   at("question").value="";at("scope").textContent="No window shared";
   for(const b of document.querySelectorAll("button,input"))b.disabled=true;
   try{await bridge("end")}finally{at("state").textContent="Session ended. Close this window and reopen Glide to begin again."}
@@ -78,6 +89,42 @@ document.querySelector("form").onsubmit=async e=>{
  await bridge("submit",q)
 };
 at("cancel").onclick=()=>bridge("cancel");
+at("yield").onchange=async e=>{
+ if(!e.isTrusted||ended)return;
+ const el=e.target;el.disabled=true;
+ try{await bridge("yield",el.checked)}catch{el.checked=false;at("state").textContent="Could not change playback settings."}
+ finally{if(!ended)el.disabled=false}
+};
+function enableRemote(){
+ at("preview").hidden=false;at("ask").textContent="Ask locally";
+ at("intro").textContent="Local by default. Review a single image and question to use OpenAI. Voice requests always stay local.";
+}
+function dismissPreview(){
+ at("review").close();at("snapshot").removeAttribute("src");at("pending").textContent="";
+ at("confirm").disabled=true;
+}
+at("preview").onclick=async e=>{
+ if(!e.isTrusted||ended)return;
+ const question=at("question").value.trim();
+ if(!question||!stream){at("state").textContent="Share a window and enter a question first.";return}
+ at("preview").disabled=true;
+ try{
+   const png=await bridge("preview",question);
+   if(ended)return;
+   at("snapshot").src="data:image/png;base64,"+png;at("pending").textContent=question;
+   at("review").showModal();
+   await at("snapshot").decode();
+   if(at("review").open)at("confirm").disabled=false;
+ }catch{dismissPreview();at("state").textContent="Wait for a stable screen and try again."}
+ finally{if(!ended)at("preview").disabled=false}
+};
+at("discard").onclick=()=>{dismissPreview();bridge("withdraw")};
+at("confirm").onclick=async e=>{
+ if(!e.isTrusted||ended||!at("review").open||at("confirm").disabled)return;
+ dismissPreview();
+ try{await bridge("send",{question:at("question").value.trim(),pixels:readPixels()})}
+ catch{if(!ended)at("state").textContent="View changed or review expired. Review the image again."}
+};
 function readPixels(){
  if(!stream||video.hidden||video.readyState<2)return null;
  const track=stream.getVideoTracks()[0];

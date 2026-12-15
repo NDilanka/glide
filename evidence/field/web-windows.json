@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "browser_version": "159.0.4402.55",
+  "checks": [
+    "four independently reviewed steps discover dynamically revealed controls",
+    "ambiguous visible labels refused",
+    "replaced target invalidates approval",
+    "Escape and manual application input cancel review",
+    "unchanged click result stops the sequence before the next field",
+    "credential fields, file selection, submission, links and sensitive buttons/options excluded",
+    "loopback document fetched once and copied offline",
+    "live GGUF and browser: three unquoted proposals, review before each click, select and fill",
+    "negated, ambiguous, absent target, unavailable option and compound instructions refused",
+    "replacement of model-selected field invalidates the review",
+    "app mutation and Stop during live model inference each prevented review from arming"
+  ],
+  "planner": "Pinned Qwen2.5-1.5B-Instruct Q4_K_M, isolated local process"
+}

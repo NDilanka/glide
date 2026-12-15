@@ -3,7 +3,7 @@ import threading
 import time
 import unittest
 
-from .gate import Command, Decision, Gate, Rejected, decode
+from .gate import Command, Decision, Gate, PinApproval, Rejected, decide, decode
 
 
 class GateTest(unittest.TestCase):
@@ -43,3 +43,20 @@ class GateTest(unittest.TestCase):
                 gate.authorize(
                     Command(0, "A", "click_label", "Notes"), Decision.PROCEED
                 )
+
+    def test_approval_binds_the_second_click_and_verified_pin_to_one_note(self):
+        approval = PinApproval("Fern")
+        gate = Gate("A", threading.Event(), time.monotonic() + 5, approval)
+        self.assertEqual(gate.authorize(Command(0, "A", "click_label", "Notes"), Decision.PROCEED), "Notes")
+        gate.acknowledge(True)
+        with self.assertRaisesRegex(Rejected, "scope"):
+            gate.authorize(Command(1, "A", "click_label", "Coral"), Decision.PROCEED)
+
+        state = {
+            "focus": "notes",
+            "clicks": [{"target": event} for event in approval.events],
+            "notes": [{"id": "coral", "pinned": True}, {"id": "fern", "pinned": False}],
+        }
+        self.assertEqual(decide(state, 3, approval), Decision.STOP)
+        state["notes"] = [{"id": "coral", "pinned": False}, {"id": "fern", "pinned": True}]
+        self.assertEqual(decide(state, 3, approval), Decision.PROCEED)

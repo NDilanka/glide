@@ -13,6 +13,11 @@ from urllib.parse import urlsplit
 from playwright.sync_api import Error as BrowserError
 from playwright.sync_api import sync_playwright
 
+if __package__:
+    from .intent import Planner
+else:
+    from intent import Planner
+
 HERE = Path(__file__).resolve().parent
 APP = "https://app.glide.invalid/"
 LIMIT = 4 * 1024 * 1024
@@ -107,7 +112,8 @@ def load_target(filename=None, url=None):
 
 
 class Session:
-    def __init__(self, browser, data, name):
+    def __init__(self, browser, data, name, planner=None):
+        self.planner = planner
         self.context = browser.new_context(
             accept_downloads=False, service_workers="block", offline=True
         )
@@ -168,6 +174,11 @@ class Session:
         )["executionContextId"]
         self.eval_app((HERE / "control.js").read_text(encoding="utf8"))
         self.steps = []
+        if self.planner:
+            self.page.evaluate("""()=>{
+                by('help').textContent='Ask in English about one visible control, or use quoted commands for a sequence. Review the exact action before running it.';
+                by('request').placeholder='Could you put Late show in the caption field?';
+            }""")
         self.page.bring_to_front()
         self.refresh()
 
@@ -213,16 +224,18 @@ class Session:
         ):
             raise ValueError("Review expired or window lost focus.")
 
-    def prepare(self, steps, generation):
+    def prepare(self, steps, generation, planned_state=None):
         self.steps = steps
         step = steps[0]
         self.app("arm")
         self.before = self.app("resolve", step)
+        if planned_state is not None and planned_state != self.before:
+            raise ValueError("Application changed while planning. Review again.")
         self.generation = self.page.evaluate(
             """([kind,label,value,expect,count,expectedGeneration])=>{
             if(generation!==expectedGeneration)throw Error('Review cancelled.');
             if(!document.hasFocus()||document.hidden)throw Error('Focus this window first.');
-            armed=true; by('run').disabled=false;
+            planning=false; armed=true; by('run').disabled=false;
             by('review').textContent='Review '+kind+' “'+label+'”'+(value?' with “'+value+'”':'')+(expect?' and see “'+expect+'”':'')+'. '+count+' step(s) remaining.';
             const reviewGeneration=generation;
             setTimeout(()=>{if(armed && generation===reviewGeneration)cancel('Review expired. Review again.')},45000);
@@ -277,14 +290,28 @@ class Session:
         )
         try:
             if action == "prepare":
-                self.prepare(
-                    parse(self.page.locator("#request").input_value()), generation
-                )
+                request = self.page.locator("#request").input_value()
+                try:
+                    steps = parse(request)
+                except ValueError:
+                    if not self.planner or '"' in request:
+                        raise
+                    state = self.app("snapshot")
+                    steps = self.planner.plan(request, state["rows"])
+                    self.prepare(steps, generation, state)
+                else:
+                    self.prepare(steps, generation)
             if action == "run":
                 self.execute()
         except (ValueError, BrowserError) as error:
             self.steps = []
-            self.page.evaluate("s=>cancel(s)", str(error).split("\n")[0])
+            message = str(error).split("\n")[0]
+            if action == "prepare":
+                self.page.evaluate(
+                    "([g,s])=>{if(generation===g)cancel(s)}", [generation, message]
+                )
+            else:
+                self.page.evaluate("s=>cancel(s)", message)
 
 
 def launch(playwright, args):
@@ -309,8 +336,33 @@ def main():
     group.add_argument("--url")
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument(
+        "--verify-model", action="store_true", help="Include live GGUF review checks"
+    )
     parser.add_argument("--edge", action="store_true")
+    parser.add_argument(
+        "--model", help="Pinned local Qwen GGUF for natural language review"
+    )
+    parser.add_argument(
+        "--planner-python", help="Python executable containing llama-cpp-python"
+    )
+    parser.add_argument(
+        "--request", help="Prefill the visible review window with this instruction"
+    )
     args = parser.parse_args()
+    if args.verify_model:
+        args.verify = True
+        if not args.model:
+            parser.error("--verify-model requires --model")
+    if args.planner_python and not args.model:
+        parser.error("--planner-python requires --model")
+    if args.request and args.verify:
+        parser.error("Use --request with an interactive window")
+    planner = (
+        Planner(args.model, args.planner_python)
+        if args.model and (not args.verify or args.verify_model)
+        else None
+    )
     if not args.verify:
         if args.headless:
             parser.error("Use a visible window to review steps.")
@@ -338,9 +390,16 @@ def main():
                     from .verify import verify
                 else:
                     from verify import verify
-                print(json.dumps(verify(browser, headed=not args.headless), indent=2))
+                print(
+                    json.dumps(
+                        verify(browser, headed=not args.headless, planner=planner),
+                        indent=2,
+                    )
+                )
             else:
-                session = Session(browser, data, name)
+                session = Session(browser, data, name, planner)
+                if args.request:
+                    session.page.locator("#request").fill(args.request)
                 while not session.page.is_closed():
                     session.tick()
                     session.page.wait_for_timeout(60)

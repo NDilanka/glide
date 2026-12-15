@@ -31,7 +31,7 @@ _FILES = {
 class StopSpotter:
     """Load a user-supplied model once. Each recognition segment has its own stream."""
 
-    def __init__(self, model_directory):
+    def __init__(self, model_directory, *, codeword=False):
         import sherpa_onnx
 
         paths = {}
@@ -49,7 +49,8 @@ class StopSpotter:
         with TemporaryDirectory() as directory:
             keywords = Path(directory) / "keywords.txt"
             keywords.write_text(
-                "▁G LI DE ▁ST O P @GLIDE_STOP\n▁G LI DE ▁CAN CE L @GLIDE_CANCEL\n",
+                "▁G LI DE ▁ST O P @GLIDE_STOP\n▁G LI DE ▁CAN CE L @GLIDE_CANCEL\n"
+                + ("▁RE D ▁PA ND A @RED_PANDA\n" if codeword else ""),
                 encoding="utf-8",
             )
             self._engine = sherpa_onnx.KeywordSpotter(
@@ -88,6 +89,7 @@ class _StopStream:
             self.phrase = {
                 "GLIDE_STOP": "glide stop",
                 "GLIDE_CANCEL": "glide cancel",
+                "RED_PANDA": "red panda",
             }.get(self._engine.get_result(self._stream))
             self.matched = self.phrase is not None
 

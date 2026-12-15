@@ -30,6 +30,25 @@ class StopRescorer:
             self.blocks.clear()
             self.overflow = True
 
+    def open_confirms(self, phrase):
+        """Check the complete short segment against an unrestricted vocabulary."""
+        if self.overflow or not self.blocks:
+            return False
+        import numpy as np
+        from vosk import KaldiRecognizer
+
+        audio = np.frombuffer(self.blocks, dtype="<i2").astype(float)
+        gain = min(32, 8000 / max(1, np.quantile(abs(audio), 0.99)))
+        decoder = KaldiRecognizer(self.model, self.rate)
+        decoder.SetWords(True)
+        decoder.AcceptWaveform(
+            np.clip(audio * gain, -32768, 32767).astype("<i2").tobytes()
+        )
+        words = json.loads(decoder.FinalResult()).get("result", [])
+        return [entry["word"] for entry in words] == phrase.split() and all(
+            entry["conf"] >= 0.90 for entry in words
+        )
+
     def confirms(self, phrase):
         if self.overflow or not self.blocks:
             return False

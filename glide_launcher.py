@@ -99,6 +99,11 @@ def arguments(argv=None):
     )
     parser.add_argument("--vlm-python", type=Path)
     parser.add_argument("--model-dir", type=Path)
+    parser.add_argument(
+        "--realtime",
+        action="store_true",
+        help="Offer per-image OpenAI review in Live conversation",
+    )
     args = parser.parse_args(argv)
     if bool(args.vlm_python) != bool(args.model_dir):
         parser.error("--vlm-python and --model-dir must be supplied together")
@@ -120,8 +125,10 @@ def arguments(argv=None):
     return args
 
 
-def environment(args):
+def environment(args, panel=None):
     env = os.environ.copy()
+    if panel != "conversation" or not getattr(args, "realtime", False):
+        env.pop("GLIDE_OPENAI_API_KEY", None)
     env["PYTHONNOUSERSITE"] = "1"
     env.setdefault("OMP_THREAD_LIMIT", "1")
     if not WINDOWS and args.browsers.is_dir():
@@ -251,6 +258,10 @@ def panel_command(args, readiness, panel):
             *command,
             "-m",
             "native.web_control.driver",
+            "--model",
+            str(args.model),
+            "--planner-python",
+            str(args.planner_python),
             *(["--edge"] if args.edge else []),
         ]
     if panel == "workbench":
@@ -271,6 +282,8 @@ def panel_command(args, readiness, panel):
         ]
     if panel == "conversation":
         command.extend(["-m", "duplex.room", "--tessdata", str(args.tessdata)])
+        if getattr(args, "realtime", False):
+            command.append("--realtime")
         if readiness.spoken_status:
             command.append("--allow-speech")
     elif panel == "reviewed":
@@ -312,7 +325,7 @@ def panel_command(args, readiness, panel):
 
 def start_panel(args, readiness, panel):
     return subprocess.Popen(
-        panel_command(args, readiness, panel), cwd=ROOT, env=environment(args)
+        panel_command(args, readiness, panel), cwd=ROOT, env=environment(args, panel)
     )
 
 

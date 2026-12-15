@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from .gate import EVENTS, ROUTE, Command, Decision, Gate, Rejected, decide, decode
+from .gate import DEFAULT_APPROVAL, Command, Decision, Gate, Rejected, decide, decode
 
 CASES = {
     "complete": "end",
@@ -27,7 +27,7 @@ STAGES = ("arrival", "decoded", "decided", "authorized", "delivered", "verified"
 
 def frames(session, case):
     # A pull source cannot produce the next frame until the previous one returns.
-    for index, label in enumerate((*ROUTE, "")):
+    for index, label in enumerate((*DEFAULT_APPROVAL.route, "")):
         data = {
             "session": session,
             "seq": index,
@@ -70,10 +70,10 @@ class TimedSurface:
         self.dispatch = [start, time.monotonic_ns()]
 
 
-def classify(args, snapshot, index):
+def classify(args, snapshot, index, approval):
     state = {
         "expected": {
-            "history": list(EVENTS[:index]),
+            "history": list(approval.events[:index]),
             "focus": "notes" if index else None,
         },
         "observed": {
@@ -98,7 +98,7 @@ def classify(args, snapshot, index):
     return Decision(json.loads(result.stdout))
 
 
-def run_case(browser, worker, args, case, *, source=frames):
+def run_case(browser, worker, args, case, *, source=frames, approval=DEFAULT_APPROVAL):
     from sim.trials import SIZE, TASK, run_glide
 
     context = browser.new_context(
@@ -123,7 +123,7 @@ def run_case(browser, worker, args, case, *, source=frames):
         before = page.evaluate("window.receipt()")
         start = time.monotonic_ns()
         stop = threading.Event()
-        gate = Gate(secrets.token_hex(8), stop, time.monotonic() + 120)
+        gate = Gate(secrets.token_hex(8), stop, time.monotonic() + 120, approval)
         record = {
             "case": case,
             "session": gate.session,
@@ -147,14 +147,14 @@ def run_case(browser, worker, args, case, *, source=frames):
                 times["decoded"] = stamp()
                 snap = page.evaluate("window.receipt()")
                 observe_done = stamp()
-                row["rule"] = rule = decide(snap, gate.index).value
+                row["rule"] = rule = decide(snap, gate.index, approval).value
                 decision = Decision(rule)
                 if (
                     args.gguf
                     and (case in ("complete", "unexpected-focus"))
                     and cmd.op != "end"
                 ):
-                    row["model"] = classify(args, snap, gate.index).value
+                    row["model"] = classify(args, snap, gate.index, approval).value
                     if row["model"] != "proceed":
                         decision = Decision.HOLD
                 times["decided"] = stamp()
@@ -195,7 +195,7 @@ def run_case(browser, worker, args, case, *, source=frames):
                 )
                 gate.acknowledge(
                     row["controller"]["outcome"] == "delivered"
-                    and decide(fresh, gate.index + 1) == Decision.PROCEED
+                    and decide(fresh, gate.index + 1, approval) == Decision.PROCEED
                 )
             except Rejected as exc:
                 gate.closed = True
@@ -207,32 +207,35 @@ def run_case(browser, worker, args, case, *, source=frames):
         context.close()
 
 
-def _replay(report, *, cases=CASES, asynchronous=False):
+def _replay(report, *, cases=CASES, asynchronous=False, approvals=None):
     """Check results using final application state, input records and controller coordinates."""
     errors = []
     if report["version"] != 1 or [r["case"] for r in report["runs"]] != list(cases):
         return ["case coverage"]
     for run in report["runs"]:
         case, rows = run["case"], run["frames"]
-        count = 3 if case == "complete" else 0 if case == "unexpected-focus" else 1
+        approval = DEFAULT_APPROVAL if approvals is None else approvals[case]
+        expected = cases[case]
+        count = len(approval.route) if expected == "end" else int(case != "unexpected-focus")
         wanted = copy.deepcopy(run["before"])
         actual = run["after"]
         if count:
             wanted["windows"]["notes"].update(open=True, minimized=False)
             wanted["focus"] = "notes"
-        if count == 3:
-            quartz = next(n for n in wanted["notes"] if n["id"] == "quartz")
-            if quartz["pinned"]:
+        if expected == "end":
+            note = next(n for n in wanted["notes"] if n["id"] == approval.note_id)
+            if note["pinned"]:
                 errors.append(case + ": already pinned")
-            quartz["pinned"] = True
+            note["pinned"] = True
         observed = actual["clicks"][len(wanted["clicks"]) :]
-        if [x["target"] for x in observed] != list(EVENTS[:count]) or actual["clicks"][
+        if [x["target"] for x in observed] != list(approval.events[:count]) or actual["clicks"][
             : len(wanted["clicks"])
         ] != wanted["clicks"]:
             errors.append(case + ": events")
         wanted["clicks"] = actual["clicks"]
-        if wanted != actual or run["terminal"] != CASES[case] or len(rows) != count + 1:
+        if wanted != actual or run["terminal"] != expected or len(rows) != count + 1:
             errors.append(case + ": state or terminal")
+            continue
         last = 0
         for i, row in enumerate(rows):
             times = row["at_us"]
@@ -246,7 +249,7 @@ def _replay(report, *, cases=CASES, asynchronous=False):
                 errors.append(case + ": timing")
             last = max(times.values())
             if i < count:
-                cmd = Command(i, run["session"], "click_label", ROUTE[i])
+                cmd = Command(i, run["session"], "click_label", approval.route[i])
                 step = row["controller"]
                 call = step["calls"][-1]
                 if (
@@ -266,11 +269,11 @@ def _replay(report, *, cases=CASES, asynchronous=False):
                 ):
                     errors.append(case + ": controller or authorization")
         terminal = rows[-1]
-        gate = Gate(run["session"], threading.Event(), time.monotonic() + 1)
+        gate = Gate(run["session"], threading.Event(), time.monotonic() + 1, approval)
         gate.index = count
         try:
             cmd = decode(terminal["wire"].encode("ascii"))
-            rule = decide(actual, count)
+            rule = decide(actual, count, approval)
             if terminal["rule"] != rule.value:
                 errors.append(case + ": decision")
             label = gate.authorize(cmd, rule)

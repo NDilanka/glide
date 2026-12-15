@@ -1,0 +1,38 @@
+name: macOS native smoke tests
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  native-smoke:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+
+      - name: Build and verify signed app bundles
+        run: |
+          sw_vers
+          xcrun --sdk macosx --show-sdk-version
+          xcrun swiftc --version
+          sh native/macos/build.sh
+          sh native/macos/companion/build.sh
+
+      - name: Run native self-tests
+        run: |
+          native/macos/.build/GlideWindowCapture.app/Contents/MacOS/GlideWindowCapture --self-test
+          native/macos/companion/.build/GlideCompanion.app/Contents/MacOS/GlideCompanion --self-test
+
+      - name: Test the Python capture protocol and planner bridge
+        run: |
+          python -m pip install --only-binary=:all: 'Pillow==13.0.0'
+          python -B -m unittest discover -s native/macos -p test_protocol.py -v
+          python -B -m unittest discover -s native/macos/companion -p test_plan.py -v

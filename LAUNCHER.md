@@ -10,6 +10,8 @@ This development checkout includes six tools. The public alpha.2 has the first t
 - **Local web app** loads a [trusted standalone HTML file](native/web_control/README.md) in an offline copy. Review each click, field entry or menu choice against the latest view. The original stays untouched.
 - **Live conversation** lets you [ask about one shared window or tab](duplex/SESSION.md). Ask a question by typing, or turn on the microphone and try “Glide, what is on the screen?” Opt in separately to hear replies. Changing pixels retire a reply. Escape ends the session.
 
+In Live conversation, **Quiet spoken replies when I speak** is an optional local playback setting. It can react to noise and does not stop a job. Reviewed workflows separately offers an [experimental spoken Stop phrase](voice/CODEWORD.md) when the keyword verifier is installed. Keep a manual Stop control available. See the [latest test results](evidence/field/README.md).
+
 On Windows, **Float controls** in Reviewed workflows and the main Live lab controls offer [Ctrl+Alt+Shift+F10](native/STOP_KEY.md). Opt in on one panel at a time. Closing those controls releases the shortcut. Stop cancels pending work for that panel. Already completed edits can remain.
 
 In Windows Reviewed workflows, **Stop run on Windows input** watches for a change in the session's last input timestamp after approval. A change or read failure stops pending work until you review a new plan. The reader collects no keys or coordinates. Activity sharing the initial timestamp can be missed and synthetic activity can also cause a stop. See the [attended test results](evidence/duplex/README.md).

@@ -5,8 +5,7 @@ import time
 from dataclasses import dataclass
 from enum import Enum
 
-ROUTE = ("Notes", "Quartz", "Pin")
-EVENTS = ("launch-notes", "note-quartz", "pin-note")
+NOTES = ("Coral", "Fern", "Quartz")
 MAX_FRAME = 192
 
 
@@ -18,6 +17,30 @@ class Decision(str, Enum):
 
 class Rejected(ValueError):
     pass
+
+
+@dataclass(frozen=True)
+class PinApproval:
+    note: str
+
+    def __post_init__(self):
+        if self.note not in NOTES:
+            raise ValueError("unknown Notes fixture title")
+
+    @property
+    def note_id(self):
+        return self.note.lower()
+
+    @property
+    def route(self):
+        return ("Notes", self.note, "Pin")
+
+    @property
+    def events(self):
+        return ("launch-notes", f"note-{self.note_id}", "pin-note")
+
+
+DEFAULT_APPROVAL = PinApproval("Quartz")
 
 
 @dataclass(frozen=True)
@@ -56,15 +79,15 @@ def decode(raw):
     return Command(**obj)
 
 
-def decide(snapshot, index):
+def decide(snapshot, index, approval=DEFAULT_APPROVAL):
     """Independent rule uses read-only fixture feedback to veto unexpected state."""
-    if index > len(ROUTE):
+    if index > len(approval.route):
         return Decision.STOP
     targets = [click["target"] for click in snapshot["clicks"]]
-    note = next((note for note in snapshot["notes"] if note["id"] == "quartz"), None)
-    if note is None or note["pinned"] != (index == len(ROUTE)):
+    note = next((note for note in snapshot["notes"] if note["id"] == approval.note_id), None)
+    if note is None or note["pinned"] != (index == len(approval.route)):
         return Decision.STOP
-    if targets != list(EVENTS[:index]) or snapshot["focus"] != (
+    if targets != list(approval.events[:index]) or snapshot["focus"] != (
         "notes" if index else None
     ):
         return Decision.HOLD
@@ -74,10 +97,11 @@ def decide(snapshot, index):
 class Gate:
     """Single-consumer gate. Any refusal or failed delivery terminates the turn."""
 
-    def __init__(self, session, stop, until):
+    def __init__(self, session, stop, until, approval=DEFAULT_APPROVAL):
         self.session = session
         self.stop = stop
         self.until = until
+        self.route = approval.route
         self.index = 0
         self.closed = False
         self.pending = False
@@ -92,10 +116,10 @@ class Gate:
             reason = "stale"
         elif command.seq != self.index:
             reason = "order"
-        elif self.index == len(ROUTE):
+        elif self.index == len(self.route):
             if (command.op, command.label) != ("end", ""):
                 reason = "scope"
-        elif (command.op, command.label) != ("click_label", ROUTE[self.index]):
+        elif (command.op, command.label) != ("click_label", self.route[self.index]):
             reason = "scope"
         if reason is None and decision is not Decision.PROCEED:
             reason = "policy"
@@ -107,7 +131,7 @@ class Gate:
             return None
         # Dispatch the locally frozen argument, never a model-produced argument.
         self.pending = True
-        return ROUTE[self.index]
+        return self.route[self.index]
 
     def acknowledge(self, accepted):
         if (

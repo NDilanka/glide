@@ -1,0 +1,258 @@
+{
+  "suite": "stress",
+  "pcm_sha256": "66eb34a20404c21e125609d2c29d765447b459c51ef4dcc6c6396c810c7c0379",
+  "rows": [
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "bread pan",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "bread pan",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "a red pendant",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "a red pendant",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "red panda habitat",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "red panda habitat",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "have you read panda stories",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "have you read panda stories",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "red panda [pause] went home",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "red panda [pause] went home",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -30,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-gb-x-rp",
+      "level": -33,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "bread pan",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "bread pan",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "a red pendant",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "a red pendant",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "red panda habitat",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "red panda habitat",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "have you read panda stories",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "have you read panda stories",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "red panda [pause] went home",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "red panda [pause] went home",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -30,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "en-us+f3",
+      "level": -33,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    }
+  ]
+}

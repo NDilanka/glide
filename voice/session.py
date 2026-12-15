@@ -15,6 +15,20 @@ from .speech import SpeechOutput
 
 STOP_COMMAND = "glide stop"
 STOP_PHRASES = (STOP_COMMAND, "glide cancel")
+STOP_CODEWORD = "red panda"
+CODEWORD_COMPETITORS = (
+    "red pan",
+    "red pandas",
+    "red panel",
+    "red paint",
+    "bread panda",
+    "the red panda",
+    "do not say red panda",
+    "they said red panda",
+    "red panda bear",
+    "red panda now",
+    "red panda at the zoo",
+)
 PLAN_PREFIX = "glide plan "
 ADDRESSED_PREFIX = "glide please "
 REVISION_PREFIX = "glide change to "
@@ -208,6 +222,13 @@ class AudioDiagnostics:
     near_match_halt: bool = False
     other_result: bool = False
     ducked: bool = False
+    codeword_candidate: bool = False
+    device_overflow_gaps: int = 0
+    device_status_gaps: int = 0
+    queue_full_gaps: int = 0
+    max_queue_wait_ms: int = 0
+    max_worker_ms: int = 0
+    input_rate_hz: int = 0
 
     def outcome(self):
         """Summarize observations without storing a transcript or inferring cause."""
@@ -215,6 +236,8 @@ class AudioDiagnostics:
             return "precautionary_near_match"
         if self.matched:
             return "accepted"
+        if self.codeword_candidate:
+            return "unconfirmed_codeword"
         if self.low_confidence:
             return "below_confidence"
         if self.exact_partial:
@@ -250,6 +273,8 @@ class VoiceEvent:
     clap_stop: bool = False
     noise_confirmed: bool = False
     near_match_halt: bool = False
+    codeword_open_confirmed: bool = False
+    codeword_stop: bool = False
 
 
 class VoiceSession:
@@ -266,14 +291,28 @@ class VoiceSession:
         spotter_model=None,
         sensitive_stop=False,
         near_match_halt=False,
+        codeword_stop=False,
         review_questions=False,
+        prefer_16khz=False,
     ):
         if not -36 <= playback_gain_db <= 0:
             raise ValueError("Listening playback gain must be between -36 and 0 dB.")
         self.model_path = Path(model_path).expanduser() if model_path else None
+        if not isinstance(prefer_16khz, bool):
+            raise TypeError("16 kHz capture preference must be a boolean.")
+        self._prefer_16khz = prefer_16khz
         self._playback_gain_db = playback_gain_db
         self._spotter_model = spotter_model
         self._spotter = None
+        if not isinstance(codeword_stop, bool):
+            raise TypeError("Codeword Stop requires a boolean preference.")
+        if codeword_stop and (
+            vocabulary not in {"catalog", "hybrid"} or not spotter_model
+        ):
+            raise ValueError(
+                "Codeword Stop requires a catalog or hybrid vocabulary and keyword model."
+            )
+        self._codeword_stop = codeword_stop
         self._hybrid = vocabulary == "hybrid"
         self._review_questions = review_questions is True and self._hybrid
         self._hands_free = False
@@ -297,6 +336,7 @@ class VoiceSession:
                 *STOP_PHRASES,
                 *draft_phrases,
                 *STOP_NEAR_MATCHES,
+                *((STOP_CODEWORD, *CODEWORD_COMPETITORS) if codeword_stop else ()),
                 "[unk]",
             )
             self._catalog_drafts = None if self._hybrid else catalog_drafts
@@ -319,7 +359,7 @@ class VoiceSession:
         self._sensitive_stop = sensitive_stop
         self._clap_stop = False
         self._measure_audio = diagnostics
-        self._diagnostics = AudioDiagnostics()
+        self._reset_diagnostics()
         self.events = queue.SimpleQueue()
         self._state = threading.Lock()
         self._generation = 0
@@ -333,6 +373,10 @@ class VoiceSession:
         self._filtered_frames = 0
         self._reference = SpeakerReference(enabled=False) if echo_suppression else None
         self._speech = SpeechOutput(self.events, VoiceEvent, self._reference)
+
+    def _reset_diagnostics(self):
+        self._diagnostics = AudioDiagnostics()
+        self._diagnostic_window = object()
 
     def _boundary(self):
         # Called under _state. A callback delivered after this instant can contain
@@ -354,7 +398,7 @@ class VoiceSession:
             if self._sensitive_stop != enabled:
                 self._sensitive_stop = enabled
                 self._boundary()
-                self._diagnostics = AudioDiagnostics()
+                self._reset_diagnostics()
 
     def _validate_near_match_halt(self, enabled):
         if not isinstance(enabled, bool):
@@ -371,7 +415,7 @@ class VoiceSession:
             if self._near_match_halt != enabled:
                 self._near_match_halt = enabled
                 self._boundary()
-                self._diagnostics = AudioDiagnostics()
+                self._reset_diagnostics()
 
     def set_hands_free(self, enabled):
         """Allow catalog drafts while idle and addressed replacement drafts while armed."""
@@ -383,7 +427,7 @@ class VoiceSession:
             if self._hands_free != enabled:
                 self._hands_free = enabled
                 self._boundary()
-                self._diagnostics = AudioDiagnostics()
+                self._reset_diagnostics()
 
     def set_clap_stop(self, enabled):
         """Allow a pair of local clap-like impacts to interrupt an armed job."""
@@ -393,13 +437,13 @@ class VoiceSession:
             if self._clap_stop != enabled:
                 self._clap_stop = enabled
                 self._boundary()
-                self._diagnostics = AudioDiagnostics()
+                self._reset_diagnostics()
 
     def arm(self, stop_event):
         with self._state:
             self._target = stop_event
             self._boundary()
-            self._diagnostics = AudioDiagnostics()
+            self._reset_diagnostics()
 
     def disarm_finished(self, target):
         """Return to idle unless a microphone stop/revision won the race."""
@@ -407,7 +451,7 @@ class VoiceSession:
             if target is self._target and target is not None and not target.is_set():
                 self._target = None
                 self._boundary()
-                self._diagnostics = AudioDiagnostics()
+                self._reset_diagnostics()
 
     def disarm(self):
         self.arm(None)
@@ -477,6 +521,9 @@ class VoiceSession:
                 consent=consent,
                 gain_db=self._playback_gain_db if listening else 0.0,
             )
+
+    def set_yield_on_voice(self, enabled):
+        self._speech.set_yield_on_voice(enabled)
 
     def speak_text(self, text, *, consent=False, target=None):
         """Speak a local response while its optional job still owns the microphone."""
@@ -559,7 +606,9 @@ class VoiceSession:
             if self._spotter is None:
                 from .spotter import StopSpotter
 
-                self._spotter = StopSpotter(self._spotter_model)
+                self._spotter = StopSpotter(
+                    self._spotter_model, codeword=self._codeword_stop
+                )
             verifier = self._spotter.stream(rate)
         revision = (
             self._recognizer(rate, armed=False) if self._hands_free and armed else None
@@ -627,6 +676,7 @@ class VoiceSession:
         partial=False,
         keyword=None,
         noise_confirmed=False,
+        codeword_open_confirmed=False,
         endpoint=True,
     ):
         text = " ".join(result.get("text", "").split())
@@ -670,7 +720,29 @@ class VoiceSession:
                     and all(word.get("conf", 0) >= 0.50 for word in words)
                     and not self._target.is_set()
                 )
-                if near_halt:
+                codeword = (
+                    self._codeword_stop
+                    and endpoint
+                    and not partial
+                    and text == STOP_CODEWORD
+                    and [w.get("word") for w in words] == STOP_CODEWORD.split()
+                    and (
+                        (
+                            all(w.get("conf", 0) >= STOP_WORD_CONFIDENCE for w in words)
+                            and (keyword == STOP_CODEWORD or codeword_open_confirmed)
+                        )
+                        or (keyword == STOP_CODEWORD and _borderline(words))
+                    )
+                )
+                if codeword and not self._target.is_set():
+                    matched = True
+                    self._stop_locked(
+                        generation,
+                        codeword_stop=True,
+                        corroborated=keyword == STOP_CODEWORD,
+                        codeword_open_confirmed=codeword_open_confirmed,
+                    )
+                elif near_halt:
                     self._stop_locked(
                         generation, precautionary=True, near_match_halt=True
                     )
@@ -749,6 +821,8 @@ class VoiceSession:
                     ),
                     near_match=previous.near_match or text in STOP_NEAR_MATCHES,
                     near_match_halt=previous.near_match_halt or near_halt,
+                    codeword_candidate=previous.codeword_candidate
+                    or (self._codeword_stop and text == STOP_CODEWORD),
                     other_result=previous.other_result
                     or text not in (*STOP_PHRASES, *STOP_NEAR_MATCHES),
                 )
@@ -871,8 +945,14 @@ class VoiceSession:
         keyword = None
         if (
             candidate.verifier is not None
-            and result.get("text") in STOP_PHRASES
-            and _borderline(words)
+            and (
+                (result.get("text") in STOP_PHRASES and _borderline(words))
+                or (
+                    self._codeword_stop
+                    and endpoint
+                    and result.get("text") == STOP_CODEWORD
+                )
+            )
             and candidate.verifier.finish()
         ):
             keyword = candidate.verifier.phrase
@@ -883,6 +963,17 @@ class VoiceSession:
             and _rescorable(result)
             and candidate.rescorer.confirms(result["text"])
         )
+        codeword_open_confirmed = (
+            self._codeword_stop
+            and watch_partial
+            and endpoint
+            and result.get("text") == STOP_CODEWORD
+            and keyword != STOP_CODEWORD
+            and [w.get("word") for w in words] == STOP_CODEWORD.split()
+            and all(w.get("conf", 0) >= STOP_WORD_CONFIDENCE for w in words)
+            and candidate.rescorer is not None
+            and candidate.rescorer.open_confirms(STOP_CODEWORD)
+        )
         candidate.reset()
         self._accept(
             generation,
@@ -891,14 +982,25 @@ class VoiceSession:
             partial=not endpoint,
             keyword=keyword,
             noise_confirmed=bool(noise_confirmed),
+            codeword_open_confirmed=bool(codeword_open_confirmed),
         )
+
+    def _input_rate(self, device):
+        native = int(device.query_devices(kind="input")["default_samplerate"])
+        if self._prefer_16khz and native != 16000:
+            try:
+                device.check_input_settings(channels=1, dtype="int16", samplerate=16000)
+            except device.PortAudioError:
+                return native
+            return 16000
+        return native
 
     def _listen(self, stop_capture):
         audio = queue.Queue(maxsize=16)
         try:
             import sounddevice
 
-            rate = int(sounddevice.query_devices(kind="input")["default_samplerate"])
+            rate = self._input_rate(sounddevice)
             with self._state:
                 segment = self._generation
                 armed = self._target is not None
@@ -912,18 +1014,34 @@ class VoiceSession:
                     if exc.name != "numpy":
                         raise
 
-            def gap():
+            def gap(cause):
                 with self._state:
-                    if not stop_capture.is_set():
-                        self._boundary()
-                        if self._measure_audio:
-                            self._diagnostics = replace(
-                                self._diagnostics, gaps=self._diagnostics.gaps + 1
-                            )
+                    if stop_capture.is_set():
+                        return
+                    self._boundary()
+                    if self._measure_audio:
+                        previous = self._diagnostics
+                        self._diagnostics = replace(
+                            previous,
+                            gaps=previous.gaps + 1,
+                            input_rate_hz=rate,
+                            **{cause: getattr(previous, cause) + 1},
+                        )
+                # Every queued block predates the gap. Release the 16 slots now
+                # so a stalled worker can recover without repeated full-queue gaps.
+                for _ in range(audio.maxsize):
+                    try:
+                        audio.get_nowait()
+                    except queue.Empty:
+                        break
 
             def capture(data, frames, timing, status):
                 if status:
-                    gap()
+                    gap(
+                        "device_overflow_gaps"
+                        if getattr(status, "input_overflow", False)
+                        else "device_status_gaps"
+                    )
                     return
                 now = time.perf_counter()
                 at = now - frames / rate
@@ -934,9 +1052,9 @@ class VoiceSession:
                         return
                     generation = self._generation
                 try:
-                    audio.put_nowait((generation, bytes(data), at))
+                    audio.put_nowait((generation, bytes(data), at, now))
                 except queue.Full:
-                    gap()
+                    gap("queue_full_gaps")
 
             if stop_capture.is_set():
                 return
@@ -958,13 +1076,15 @@ class VoiceSession:
                     if not stream.active:
                         raise RuntimeError("The microphone stream ended.")
                     try:
-                        generation, data, at = audio.get(timeout=0.10)
+                        generation, data, at, queued_at = audio.get(timeout=0.10)
                     except queue.Empty:
                         continue
                     with self._state:
                         if generation != self._generation:
                             continue
                         armed = self._target is not None
+                        diagnostic_window = self._diagnostic_window
+                    worker_started = time.perf_counter() if self._measure_audio else 0
                     if segment != generation:
                         if self._hybrid:
                             recognizer = self._recognizer(rate, armed=armed)
@@ -987,6 +1107,23 @@ class VoiceSession:
                         raw=data if filtered is not data else None,
                         captured_at=at,
                     )
+                    if self._measure_audio:
+                        finished = time.perf_counter()
+                        with self._state:
+                            if diagnostic_window is self._diagnostic_window:
+                                previous = self._diagnostics
+                                self._diagnostics = replace(
+                                    previous,
+                                    input_rate_hz=rate,
+                                    max_queue_wait_ms=max(
+                                        previous.max_queue_wait_ms,
+                                        round((worker_started - queued_at) * 1000),
+                                    ),
+                                    max_worker_ms=max(
+                                        previous.max_worker_ms,
+                                        round((finished - worker_started) * 1000),
+                                    ),
+                                )
         except Exception as exc:  # noqa: BLE001 - report native audio and Vosk worker errors
             with self._state:
                 if not stop_capture.is_set():

@@ -2,6 +2,8 @@
 
 Enable the microphone in the panel to start listening. Say **Glide plan archive Atlas** while the panel is idle to enter a draft, then review and submit it with the existing controls. Say **Glide stop** or **Glide cancel** as a complete utterance to interrupt a job that's already running. The Stop button and Esc remain available. Enable spoken status separately to hear brief messages such as “Working.”
 
+See [how Freefall separates playback from task cancellation](FREEFALL.md), [capture recovery](CAPTURE.md) and [the latest measurements](../evidence/field/README.md).
+
 An optional [two-clap Stop](CLAP_STOP.md) can interrupt an armed job during a pause in Glide playback.
 
 The microphone and spoken status default to off. The speech engine reads an explicitly configured local model directory. Audio is processed in memory without writing recordings or sending them to a service. Recognized requests go into the editable instruction field. Only the existing panel approval control can authorize a run. When a job starts or finishes, the voice session discards pending recognition from the previous state.
@@ -88,3 +90,5 @@ Speech can miss an interruption. Keep a manual Stop control available.
 Catalog and hybrid sessions can recheck a borderline Stop or Cancel after suppressing noise in a short in-memory copy of the utterance. The resulting event only interrupts an armed job. See the [paired playback results and Windows checks](../evidence/duplex/voice-results.md) for the measured improvement, remaining misses and attended trial instructions.
 
 The separate [Pause on similar speech preference](PRECAUTION.md) can halt an armed job on a completed near-match utterance. In the two-voice synthetic holdout it recovered three additional interruptions and paused sixteen more controls.
+
+The attended check also supports the optional stop phrase “red panda.” Select it with `--phrase red-panda --spotter-model PATH`. The check requires a complete utterance and a second recognition pass. [Codeword protocol and paired replay results](CODEWORD.md)

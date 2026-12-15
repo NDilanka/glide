@@ -235,6 +235,14 @@ class SpeechOutput:
         self._playback = None
         self._last_output_end = float("-inf")
         self._reference = reference
+        self._yield_on_voice = False
+
+    def set_yield_on_voice(self, enabled):
+        """Allow the local activity detector to silence the current utterance only."""
+        if type(enabled) is not bool:
+            raise TypeError("Expected a playback preference.")
+        with self._lock:
+            self._yield_on_voice = enabled
 
     def speak(self, status, *, consent=False, gain_db=0.0):
         if consent is not True:
@@ -301,11 +309,17 @@ class SpeechOutput:
         return None
 
     def duck(self):
-        """Briefly lower an active announcement while the microphone has signal."""
+        """Lower the speaker or yield playback. Never modify a job's stop flag."""
         with self._lock:
             current = self._playback
             if not current or current.gain_db >= 0 or current.dac_window is None:
                 return False
+            if self._yield_on_voice:
+                first, last = current.dac_window
+                if not first <= time.perf_counter() < last:
+                    return False
+                self._cancel()
+                return True
             current.duck_until = time.perf_counter() + 0.8
             return True
 

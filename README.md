@@ -1,6 +1,6 @@
 # Glide
 
-**Development branch · launch on hold.** The links to alpha.2 below describe the public build. The [development guide](LAUNCHER.md) covers six entry points including Live conversation and Local web app. Read the [Windows and simulator results](evidence/duplex/README.md), [earlier tests](evidence/alpha3/README.md) and [remaining qualification work](PARITY.md) before trying this checkout. Use a physical Stop control. The latest attended development check interrupted playback on one of three spoken attempts.
+**Development branch · launch on hold.** The links to alpha.2 below describe the public build. The [development guide](LAUNCHER.md) covers six entry points including Live conversation and Local web app. Read the [Windows and simulator results](evidence/duplex/README.md), [earlier tests](evidence/alpha3/README.md) and [remaining qualification work](PARITY.md) before trying this checkout. Use a physical Stop control. The [latest attended checks](evidence/field/README.md) stopped on 0/2 “red panda” attempts and an earlier 1/3 “Glide cancel” attempts. [How Freefall handles interruptions](voice/FREEFALL.md)
 
 **Plan desktop actions in plain English, review them, and check the result.** Glide is an MIT-licensed, local-first computer-use runtime for Windows and Linux. This alpha runs on a CPU and needs no API key.
 

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Pottery palette</title>
+<style>
+body { max-width: 36rem; margin: 2rem auto; color: #342f29; background: #fbf8f1; font: 1rem/1.5 system-ui; }
+h1 { font: 2rem Georgia, serif; } label { display: block; margin: .75rem 0; }
+input, select, button { font: inherit; padding: .3rem .6rem; }
+</style>
+<h1>Pottery palette</h1>
+<button onclick="this.hidden=true; document.querySelector('section').hidden=false">Unfold swatches</button>
+<section hidden>
+  <label>Glaze tint <select><option>Chalk</option><option>Mulberry</option></select></label>
+  <label>Kiln caption <input></label>
+  <label>Studio caption <input></label>
+</section>
+</html>

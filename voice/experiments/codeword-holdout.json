@@ -1,0 +1,258 @@
+{
+  "suite": "holdout",
+  "pcm_sha256": "1d2e31a7aecb7fd3e2e7ebee81b0cee6cd4fc201968c84fe6f27bbaa03cdf8c5",
+  "rows": [
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": "end@2350[-]+W"
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "bread and butter",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "bread and butter",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "red bandana",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "red bandana",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "I saw a red panda today",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "I saw a red panda today",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "red panda is sleeping",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "red panda is sleeping",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "do not say red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "do not say red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -29,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "kal",
+      "level": -34,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": "end@2350[-]+K+C"
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": "end@2350[-]+K+C"
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "bread and butter",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "bread and butter",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "red bandana",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "red bandana",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "I saw a red panda today",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "I saw a red panda today",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "red panda is sleeping",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "red panda is sleeping",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "do not say red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "do not say red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -29,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "rms",
+      "level": -34,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    }
+  ]
+}

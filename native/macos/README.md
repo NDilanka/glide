@@ -28,15 +28,23 @@ The native filter receives only the fixture's own visible key window. Selection 
 
 The implementation covers a manual read of a synthetic window. The R01 continuous-observation path, R03 Accessibility-authorized input and R18 desktop-wide physical takeover need separate qualification. The fixture observes local input only while a read is pending and sends no input events. Apple can deem a partially covered window visible. The capture represents that window's content, including regions another window may overlap.
 
-## Linux checks
+## Automated checks
 
-Use a Python environment with Pillow. These checks run the production protocol consumer with synthetic image bytes and a controllable clock.
+Run **macOS native smoke tests** from the repository's Actions tab once the workflow is on the default branch. The runner builds and verifies the signatures of both app bundles, runs their native self-tests, and runs the Python capture protocol and planner bridge tests. The native capture self-test checks the screenshot settings before launching AppKit or requesting capture permission.
+
+To run the capture protocol checks on Linux or macOS, use a Python environment with Pillow. The tests run the production protocol consumer with synthetic image bytes and a controllable clock.
 
 ```sh
-python -m unittest discover -s native/macos -p test_protocol.py -v
+python -B -m unittest discover -s native/macos -p test_protocol.py -v
 ```
 
-The tests exercise color and geometry normalization, wrong process/window/nonce, moved or rescaled geometry, permission loss, hidden windows, Stop, explicit resume, replay, expiry and image dimensions. Swift compilation and native Screen Recording behavior require a Mac and remain unverified.
+The tests exercise color and geometry normalization, wrong process/window/nonce, moved or rescaled geometry, permission loss, hidden windows, Stop, explicit resume, replay, expiry and image dimensions. On a Mac, run the fixture self-test after building it.
+
+```sh
+native/macos/.build/GlideWindowCapture.app/Contents/MacOS/GlideWindowCapture --self-test
+```
+
+Use the attended procedure above to check the native window, capture permission and actual pixel capture.
 
 ## Attended matched browser trial on a Mac
 

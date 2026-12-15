@@ -1,0 +1,258 @@
+{
+  "suite": "original",
+  "pcm_sha256": "46cb670e79a70f7ce6d6095825faade50d4c0db264ced00cc819330805bf05cc",
+  "rows": [
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "red panel",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "red panel",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "red panda bear",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "red panda bear",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "the red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "the red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "they said red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "they said red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "red pandas",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "red pandas",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -26,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "slt",
+      "level": -32,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "glide stop",
+      "default": "partial@2050[1.00]",
+      "enabled": "partial@2050[0.86]"
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "glide stop",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": "end@2350[-]+K+C"
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "red panda",
+      "default": null,
+      "enabled": "end@2350[-]+K+C"
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "red panel",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "red panel",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "red panda bear",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "red panda bear",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "the red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "the red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "they said red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "they said red panda",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "red pandas",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "red pandas",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "speaker only",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -26,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    },
+    {
+      "speaker": "awb",
+      "level": -32,
+      "phrase": "speaker codeword",
+      "default": null,
+      "enabled": null
+    }
+  ]
+}

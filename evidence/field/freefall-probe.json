@@ -1,0 +1,40 @@
+{
+  "revision": "98e1c3279f3461b33b78219e845ab64a439cf6e6",
+  "mode": "offline scripted provider packets, no devices",
+  "openai": {
+    "events": [
+      {
+        "event": "activity",
+        "speaker_flush_flag": false,
+        "pending_tool_cancelled": false,
+        "stop_calls": 0
+      },
+      {
+        "event": "interrupted",
+        "speaker_flush_flag": true,
+        "pending_tool_cancelled": false,
+        "stop_calls": 0
+      }
+    ],
+    "explicit_stop_calls": 1,
+    "cancel_tools_cancelled_pending": true
+  },
+  "gemini": {
+    "events": [
+      {
+        "event": "activity",
+        "speaker_flush_flag": false,
+        "pending_tool_cancelled": false,
+        "stop_calls": 0
+      },
+      {
+        "event": "interrupted",
+        "speaker_flush_flag": true,
+        "pending_tool_cancelled": false,
+        "stop_calls": 0
+      }
+    ],
+    "explicit_stop_calls": 1,
+    "cancel_tools_cancelled_pending": true
+  }
+}

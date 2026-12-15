@@ -24,4 +24,4 @@ python3 -B -m unittest discover -s native/macos/companion -p test_plan.py -v
 native/macos/companion/.build/GlideCompanion.app/Contents/MacOS/GlideCompanion --self-test
 ```
 
-The Python check uses a simulated model worker with the real local protocol to verify streamed completion and cancellation after a step appears. The native self-test checks the review state and late events from an invalidated request. AppKit compilation, menu bar behavior and Screen Recording permission still need an attended Mac check.
+The Python check uses a simulated model worker with the real local protocol to verify streamed completion and cancellation after a step appears. The native self-test checks preview withdrawal, late events from an invalidated request, and the transition to reviewed. The [manual macOS workflow](../../../.github/workflows/macos-smoke.yml) builds the app and runs both checks. Verify menu bar behavior and Screen Recording permission in an attended Mac session.

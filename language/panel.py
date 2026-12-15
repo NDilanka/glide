@@ -88,6 +88,8 @@ class Panel:
         self.preload = tk.BooleanVar(root, False)
         self.preload_button = None
         self.takeover_button = None
+        self.codeword_button = None
+        self.codeword = tk.BooleanVar(root, value=False)
         self.destination = tk.StringVar(root, value="Planner · Installed GGUF")
 
         root.title("Glide")
@@ -205,7 +207,16 @@ class Panel:
                     command=lambda: self.voice.set_clap_stop(self.clap_stop.get()),
                 ).pack(side="left")
                 for widget in options.winfo_children():
+                    widget.pack_forget()
                     widget.configure(borderwidth=0, highlightthickness=0)
+                if getattr(args, "spotter_model", None):
+                    self.codeword_button = tk.Checkbutton(
+                        options, text="Stop on “red panda” (experimental)",
+                        variable=self.codeword, command=self.change_vocabulary,
+                        bg=PAPER, fg=INK, borderwidth=0, highlightthickness=0,
+                    )
+                for i, widget in enumerate(options.winfo_children()):
+                    widget.grid(row=i // 2, column=i % 2, sticky="w")
         options = tk.Frame(content, bg=PAPER)
         self.instruction_bar = options
         options.pack(fill="x", pady=(0, 7))
@@ -481,6 +492,10 @@ class Panel:
             )
         self.drafts_button.configure(state="normal" if idle else "disabled")
         if self.vocabulary_button is not None:
+            if self.codeword_button is not None:
+                self.codeword_button.configure(
+                    state="normal" if idle and not self.listen.get() else "disabled"
+                )
             self.vocabulary_button.configure(
                 state="normal" if idle and not self.listen.get() else "disabled"
             )
@@ -517,6 +532,7 @@ class Panel:
             spotter_model=getattr(self.args, "spotter_model", None),
             sensitive_stop=self.sensitive_stop.get(),
             near_match_halt=self.near_halt.get(),
+            codeword_stop=self.codeword.get(),
         )
         if self.clap_stop.get():
             replacement.set_clap_stop(True)
@@ -589,6 +605,8 @@ class Panel:
                         self.stop()
                         if getattr(event, "clap_stop", False):
                             self.status.set("Two claps detected. Stopping…")
+                        elif getattr(event, "codeword_stop", False):
+                            self.status.set("Red panda recognized. Stopping…")
                         elif getattr(event, "near_match_halt", False):
                             self.status.set("Similar speech detected. Stopping as a precaution…")
                         elif event.precautionary:

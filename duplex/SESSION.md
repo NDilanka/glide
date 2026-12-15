@@ -10,6 +10,16 @@ Type a question or turn the microphone on and say “Glide, what is on the scree
 
 Run `python -B -m duplex.room --verify --tessdata PATH` to check the UI with a generated video stream and literal label matching. Add `--edge` for Windows. This check never enables the microphone. The separate model check below exercises the speech and GGUF components.
 
+## Interrupting playback
+
+**Quiet spoken replies when I speak** defaults to off. With both the local microphone and spoken replies enabled, sustained microphone activity after echo filtering can silence an active reply without recognizing words. Echo or noise can trigger it. This setting leaves the text visible. It has no authority over desktop work. See the [comparison with Freefall](../voice/FREEFALL.md).
+
+## Optional OpenAI image review
+
+Set `GLIDE_OPENAI_API_KEY` privately in the process environment, install `websockets==17.4` in the runtime interpreter and start `python -m duplex.room --tessdata PATH --realtime` or add `--realtime` to the launcher. Use **Review for OpenAI** to inspect one RGB PNG of the shared view and a typed question. Confirming sends those contents to OpenAI. Provider charges and data policies apply. Discarding keeps the request local. Each preview is single-use, expires after 45 seconds and requires matching pixels and question. Stop cannot recall data already transmitted. Microphone audio stays local.
+
+This experimental adapter uses the [Realtime client event protocol](https://developers.openai.com/api/reference/resources/realtime/client-events) with [gpt-realtime-2.1](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) for a text reply. It offers no tools or action dispatcher. Run `python -m duplex.check_realtime --tessdata PATH` for the scripted WebSocket and browser test. Add `--edge` on Windows. The separate `--hosted-synthetic` check sends a generated image and question to the provider and may incur charges. Only the scripted transport has been verified.
+
 ## Desktop integration
 
 ```python

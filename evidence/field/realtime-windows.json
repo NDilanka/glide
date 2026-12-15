@@ -1,0 +1,13 @@
+{
+  "transport": "scripted loopback WebSocket",
+  "synthetic_video": true,
+  "platform": "Windows",
+  "local_and_discard_offline": true,
+  "stale_preview_cleared": true,
+  "exact_payload": true,
+  "streamed_text": true,
+  "cancel_observed": true,
+  "fresh_local_turn": true,
+  "requests": 2,
+  "passed": true
+}

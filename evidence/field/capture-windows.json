@@ -1,0 +1,58 @@
+[
+  {
+    "rate": 44100,
+    "stall_ms": 1200,
+    "retain_invalid_queue": true,
+    "source": "red panda",
+    "stop": true,
+    "codeword_stop": true,
+    "frames": 135,
+    "gaps": 4,
+    "queue_full_gaps": 4,
+    "max_worker_ms": 1203,
+    "max_queue_wait_ms": 0,
+    "max_simulated_callback_late_ms": 5
+  },
+  {
+    "rate": 44100,
+    "stall_ms": 1200,
+    "retain_invalid_queue": false,
+    "source": "red panda",
+    "stop": true,
+    "codeword_stop": true,
+    "frames": 141,
+    "gaps": 1,
+    "queue_full_gaps": 1,
+    "max_worker_ms": 1205,
+    "max_queue_wait_ms": 256,
+    "max_simulated_callback_late_ms": 1
+  },
+  {
+    "rate": 44100,
+    "stall_ms": 0,
+    "retain_invalid_queue": false,
+    "source": "red panda",
+    "stop": true,
+    "codeword_stop": true,
+    "frames": 160,
+    "gaps": 0,
+    "queue_full_gaps": 0,
+    "max_worker_ms": 25,
+    "max_queue_wait_ms": 0,
+    "max_simulated_callback_late_ms": 1
+  },
+  {
+    "rate": 44100,
+    "stall_ms": 0,
+    "retain_invalid_queue": false,
+    "source": "red panel",
+    "stop": false,
+    "codeword_stop": false,
+    "frames": 160,
+    "gaps": 0,
+    "queue_full_gaps": 0,
+    "max_worker_ms": 22,
+    "max_queue_wait_ms": 0,
+    "max_simulated_callback_late_ms": 1
+  }
+]

@@ -205,14 +205,18 @@ def session(data, host):
     return {"hardware": False, "text_events": data["gguf_stream_text_events"]}
 
 
-def web(data, host, headed=False):
+def web(data, host, headed=False, *, field=False):
     checks = {
         "four independently reviewed steps discover dynamically revealed controls",
         "ambiguous visible labels refused",
         "replaced target invalidates approval",
         "Escape and manual application input cancel review",
         "unchanged click result stops the sequence before the next field",
-        "credential fields, file selection, submission and links excluded",
+        (
+            "credential fields, file selection, submission, links and sensitive buttons/options excluded"
+            if field
+            else "credential fields, file selection, submission and links excluded"
+        ),
         "loopback document fetched once and copied offline",
     }
     if host == "Linux":
@@ -231,7 +235,7 @@ def web(data, host, headed=False):
     return {"checks": len(checks)}
 
 
-def launcher(data, host):
+def launcher(data, host, *, field=False):
     panels = data["panels"]
     require(
         set(panels)
@@ -269,7 +273,7 @@ def launcher(data, host):
         and editor["network_attempts"] == 0,
         "editor controls",
     )
-    web(panels["web"], host)
+    web(panels["web"], host, field=field)
     require(
         all(
             panels["conversation"][k] is True

@@ -61,6 +61,12 @@ private struct Preview {
         phase = .ready
         return true
     }
+
+    mutating func markReviewed() -> Bool {
+        guard phase == .ready else { return false }
+        phase = .reviewed
+        return true
+    }
 }
 
 private final class Child {
@@ -130,17 +136,10 @@ struct GlideCompanion {
     static func main() {
         let args = Array(CommandLine.arguments.dropFirst())
         if args == ["--self-test"] {
-            var preview = Preview()
-            let first = preview.start()
-            precondition(preview.append("Archive Atlas", index: 1, generation: first))
-            precondition(!preview.complete(count: 2, generation: first))
-            preview.clear()
-            let second = preview.start()
-            precondition(!preview.append("Archive Atlas", index: 1, generation: first))
-            precondition(!preview.complete(count: 1, generation: first))
-            precondition(preview.append("Pin Fern", index: 1, generation: second))
-            precondition(preview.complete(count: 1, generation: second))
-            precondition(preview.steps == ["Pin Fern"] && preview.phase == .ready)
+            if let error = selfTestFailure() {
+                FileHandle.standardError.write(Data("Preview lifecycle failed: \(error)\n".utf8))
+                Darwin.exit(1)
+            }
             print("Preview lifecycle passed.")
             return
         }
@@ -157,6 +156,31 @@ struct GlideCompanion {
         app.delegate = controller
         app.run()
         withExtendedLifetime(controller) {}
+    }
+
+    private static func selfTestFailure() -> String? {
+        var preview = Preview()
+        let first = preview.start()
+        guard preview.append("Archive Atlas", index: 1, generation: first),
+              !preview.append("Duplicate", index: 1, generation: first),
+              !preview.complete(count: 2, generation: first), !preview.markReviewed() else {
+            return "invalid streaming transition"
+        }
+        preview.clear()
+        guard preview.phase == .idle, preview.steps.isEmpty else { return "preview survived withdrawal" }
+
+        let second = preview.start()
+        guard !preview.append("Archive Atlas", index: 1, generation: first),
+              !preview.complete(count: 1, generation: first),
+              preview.append("Pin Fern", index: 1, generation: second),
+              preview.complete(count: 1, generation: second) else {
+            return "invalid transition after restarting"
+        }
+        guard preview.steps == ["Pin Fern"], preview.phase == .ready,
+              preview.markReviewed(), preview.phase == .reviewed, !preview.markReviewed() else {
+            return "invalid review transition"
+        }
+        return nil
     }
 }
 
@@ -395,8 +419,7 @@ private final class Companion: NSObject, NSApplicationDelegate, NSWindowDelegate
     @objc private func stopPreview() { clear("Preview stopped.") }
 
     @objc private func review() {
-        guard preview.phase == .ready else { return }
-        preview.phase = .reviewed
+        guard preview.markReviewed() else { return }
         status.stringValue = "Reviewed locally. This window only previews workflows."
         refresh()
     }

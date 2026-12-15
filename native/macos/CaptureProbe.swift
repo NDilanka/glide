@@ -4,11 +4,34 @@ import Darwin
 import Foundation
 import ScreenCaptureKit
 
+private func screenshotConfiguration(width: Int, height: Int) -> SCStreamConfiguration {
+    let config = SCStreamConfiguration()
+    config.width = width
+    config.height = height
+    config.showsCursor = false
+    config.capturesAudio = false
+    config.colorSpaceName = CGColorSpace.sRGB
+    config.includeChildWindows = false
+    config.ignoreShadowsSingleWindow = true
+    return config
+}
+
 @main
 @MainActor
 struct CaptureProbe {
     static func main() {
         let args = CommandLine.arguments
+        if Array(args.dropFirst()) == ["--self-test"] {
+            let config = screenshotConfiguration(width: 480, height: 328)
+            guard config.width == 480, config.height == 328, !config.showsCursor,
+                  !config.capturesAudio, !config.includeChildWindows, config.ignoreShadowsSingleWindow,
+                  CFEqual(config.colorSpaceName, CGColorSpace.sRGB) else {
+                FileHandle.standardError.write(Data("Window capture configuration failed.\n".utf8))
+                Darwin.exit(1)
+            }
+            print("Window capture configuration passed.")
+            return
+        }
         guard args.count == 3, args[1] == "--fixture",
               UUID(uuidString: args[2]) != nil, isatty(STDOUT_FILENO) == 0 else { return }
         let app = NSApplication.shared
@@ -175,14 +198,7 @@ final class Fixture: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 let (selected, geometry) = try await resolve()
                 guard running, serial == id else { return }
                 send("begin", ["id": id, "started_ns": started, "geometry": geometry, "permitted": true, "visible": true])
-                let config = SCStreamConfiguration()
-                config.width = Int(geometry[2])
-                config.height = Int(geometry[3])
-                config.showsCursor = false
-                config.capturesAudio = false
-                config.colorSpaceName = CGColorSpace.sRGB
-                config.includeChildWindows = false
-                config.ignoreShadowsSingleWindow = true
+                let config = screenshotConfiguration(width: Int(geometry[2]), height: Int(geometry[3]))
                 let filter = SCContentFilter(desktopIndependentWindow: selected)
                 guard eligible(), DispatchTime.now().uptimeNanoseconds - started < 5_000_000_000 else {
                     throw CaptureError.denied

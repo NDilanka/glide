@@ -30,3 +30,35 @@ xvfb-run -a python -m native.web_control.driver --verify
 ```
 
 The headed test moves focus to a second window. Both runs exercise the review UI, a dynamic four-step sequence, stale and ambiguous controls, manual intervention, unchanged results, sensitive controls, and a loopback request counter. Linux installations with Xpra also fill the Port field in the shipped Xpra connection form. No Xpra connection is made.
+
+## English requests with a local GGUF
+
+Supply `--model` to enable unquoted English for one action at a time. The included pottery palette is a disposable app with a button, a menu, and two similarly named fields. Try these requests in order, reviewing and running each one individually.
+
+1. `Could you tap the swatches button?`
+2. `For the glaze tint, I would prefer Mulberry`
+3. `I would like you to put Evening firing in the kiln caption field`
+
+The planner passes the instruction and visible control labels and option names to a fresh local Qwen2.5-1.5B-Instruct Q4_K_M process. The worker checks the existing Glide model digest. Its output grammar allows only controls of the requested kind, menu values named in the request, or a refusal. The controller checks that the request identifies one eligible action, copies field text from the instruction, and compares the current page to the original snapshot. Partial names work when the words identify a unique control. Unsupported phrasing, unknown options, ambiguity and negation can leave Run disabled. English planning uses up to 480 characters and 64 visible choices within the model context. The original quoted sequence syntax is available with or without a model.
+
+On Windows, from the runtime directory with the Glide language setup installed, open the example in Edge. PowerShell accepts this command on one line.
+
+```powershell
+.\.glide-venv\Scripts\python.exe -m native.web_control.driver --edge --model .\language\qwen.gguf --planner-python .\.glide-plan\Scripts\python.exe --file .\native\web_control\palette.html --request "Could you tap the swatches button?"
+```
+
+`--request` only fills the instruction box. Click **Review**, inspect the proposed control and value, and click **Run this step** to apply it. Omit `--planner-python` when the Python used to launch the browser already has the Glide language dependencies.
+
+For live model and browser verification on Windows, run the following command.
+
+```powershell
+.\.glide-venv\Scripts\python.exe -m native.web_control.driver --verify-model --edge --headless --model .\language\qwen.gguf --planner-python .\.glide-plan\Scripts\python.exe
+```
+
+Run the same live checks on the Linux development box with the two installed Python environments.
+
+```sh
+/tmp/glide-env/bin/python -m native.web_control.driver --verify-model --headless --model /tmp/glide-qwen.gguf --planner-python /tmp/glide-llm-env/bin/python
+```
+
+Plain `--verify` runs the original browser checks. `--verify-model` additionally exercises the live GGUF for partial names, option selection, literal text entry, and stale reviews, plus the Xpra Port field when that form is installed.

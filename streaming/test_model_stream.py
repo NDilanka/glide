@@ -1,7 +1,10 @@
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from unittest.mock import patch
 
 from .gate import decode
-from .model_stream import Decoder
+from .model_stream import GOAL_TRIALS, Decoder, main, requested_note
 
 
 class DecoderTest(unittest.TestCase):
@@ -28,3 +31,36 @@ class DecoderTest(unittest.TestCase):
                 decoder = Decoder()
                 for packet in packets:
                     decoder.feed(packet, "A")
+
+
+class GoalTest(unittest.TestCase):
+    def test_recognizes_single_note_goals(self):
+        for case, note in (
+            ("complete-fern", "Fern"),
+            ("complete-quartz", "Quartz"),
+            ("wrong-label", "Coral"),
+            ("cancel", "Coral"),
+        ):
+            with self.subTest(case=case):
+                self.assertEqual(requested_note(GOAL_TRIALS[case].prompt), note)
+        self.assertEqual(requested_note('Please pin the note named “Fern”.'), "Fern")
+
+    def test_cli_rejects_unsafe_or_mismatched_goals_before_launch(self):
+        for request, reason in (
+            ("Could you help with Fern?", "Ask to pin one named note"),
+            ("How do I pin Fern?", "Ask to pin one named note"),
+            ("Please don't pin Fern", "Ask to pin one named note"),
+            ("Pin Fern and Quartz", "Ask to pin one named note"),
+            ("Pin Fern and Maple", "Ask to pin one named note"),
+            ("Pin Maple", "Ask to pin one named note"),
+            ("Pin Coral", "The requested note and --approve-note must match"),
+        ):
+            argv = ["model_stream", "--verify", "--request", request, "--approve-note", "Fern"]
+            with (
+                self.subTest(request=request), patch("sys.argv", argv),
+                redirect_stderr(StringIO()) as error,
+            ):
+                with self.assertRaises(SystemExit) as rejected:
+                    main()
+                self.assertEqual(rejected.exception.code, 2)
+                self.assertIn(reason, error.getvalue())

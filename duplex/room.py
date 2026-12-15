@@ -5,11 +5,14 @@ import asyncio
 import base64
 import io
 import json
+import os
+from functools import partial
 from pathlib import Path
 
 from PIL import Image
 from playwright.async_api import Error, async_playwright
 
+from .realtime import Preview, RealtimeReview, openai_socket
 from .realtime_gguf import GGUFReview
 from .session import DuplexSession
 
@@ -74,7 +77,7 @@ async def verify(page):
     )
 
 
-async def run(browser, args):
+async def run(browser, args, *, connector=None, exercise=None):
     ctx = await browser.new_context(
         offline=True, accept_downloads=False, service_workers="block"
     )
@@ -104,16 +107,18 @@ async def run(browser, args):
     closed = asyncio.Event()
     sharing = False
     frame = None
+    preview = None
 
     def finish(*_):
-        nonlocal frame
+        nonlocal frame, preview
         if not closed.is_set():
             closed.set()
             frame = None
+            preview = None
             session.close()
 
     async def handle(source, op, value=None):
-        nonlocal sharing
+        nonlocal sharing, preview
         if (
             source["page"] != page
             or source["frame"] != page.main_frame
@@ -128,9 +133,30 @@ async def run(browser, args):
             sharing = True
             session.start_screen(lambda: frame, interval=0.20)
         elif op == "submit":
+            preview = None
             session.submit(value)
         elif op == "cancel":
+            preview = None
             session.cancel()
+        elif op == "preview" and connector and sharing:
+            preview = Preview.make(value, frame)
+            return preview.png
+        elif op == "withdraw":
+            preview = None
+        elif op == "send" and connector and sharing:
+            approved, preview = preview, None
+            fresh = decode_frame(value["pixels"])
+            if not approved or not approved.matches(value["question"], fresh):
+                raise ValueError("The preview changed.")
+            if (
+                session.submit(
+                    approved.question,
+                    provider=RealtimeReview(approved, connector),
+                    expected_pixels=approved.digest,
+                )
+                is None
+            ):
+                raise ValueError("Wait for a new screen reading.")
         elif (
             op == "mic"
             and args.speech_model
@@ -143,11 +169,18 @@ async def run(browser, args):
                 session.disable_microphone()
         elif op == "speak" and args.allow_speech and not args.verify:
             session.set_speech(value)
+        elif (
+            op == "yield"
+            and args.allow_speech
+            and args.speech_model
+            and not args.verify
+        ):
+            session.voice.set_yield_on_voice(value)
         else:
             raise ValueError("Unavailable operation")
 
     async def pump():
-        nonlocal frame
+        nonlocal frame, preview
         loop = asyncio.get_running_loop()
         next_frame = 0
         while not closed.is_set():
@@ -156,6 +189,9 @@ async def run(browser, args):
                 if closed.is_set():
                     break
                 frame = decode_frame(data)
+                if preview and not preview.matches(preview.question, frame):
+                    preview = None
+                    await page.evaluate("dismissPreview()")
                 del data
                 next_frame = loop.time() + 0.25
             items = [
@@ -178,16 +214,19 @@ async def run(browser, args):
     page.on("popup", lambda child: asyncio.create_task(child.close()))
     try:
         await page.expose_binding("bridge", handle)
+        if connector:
+            await page.evaluate("enableRemote()")
         await page.evaluate(
             """([mic,tts,model])=>{
             at('mic').disabled=!mic;at('speak').disabled=!tts;
+            at('yield').disabled=!(mic && tts);
             at('mode').textContent=model?'Local model · review only':'Local label lookup';
         }""",
             [bool(args.speech_model), args.allow_speech, bool(provider)],
         )
         if args.verify:
             async with asyncio.timeout(35):
-                await asyncio.gather(pump(), verify(page))
+                await asyncio.gather(pump(), (exercise or verify)(page))
         else:
             await pump()
     except Error:
@@ -208,13 +247,19 @@ async def main():
         "tessdata",
     ]:
         parser.add_argument("--" + name, type=Path, required=name == "tessdata")
-    for name in ["allow-speech", "edge", "verify", "headless"]:
+    for name in ["allow-speech", "edge", "verify", "headless", "realtime"]:
         parser.add_argument("--" + name, action="store_true")
     args = parser.parse_args()
     if bool(args.model) != bool(args.planner_python):
         parser.error("Pass --model and --planner-python together")
     if args.headless and not args.verify:
         parser.error("Headless mode is for --verify only")
+    connector = None
+    if args.realtime and not args.verify:
+        key = os.environ.pop("GLIDE_OPENAI_API_KEY", "")
+        if not key:
+            parser.error("Set GLIDE_OPENAI_API_KEY for optional Realtime review.")
+        connector = partial(openai_socket, key)
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(
             channel="msedge" if args.edge else None,
@@ -222,7 +267,7 @@ async def main():
             args=["--disable-gpu"] if args.verify else [],
         )
         try:
-            await run(browser, args)
+            await run(browser, args, connector=connector)
         finally:
             await browser.close()
 

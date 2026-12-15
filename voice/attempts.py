@@ -8,12 +8,17 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
-from .session import VoiceSession
+from .session import STOP_CODEWORD, VoiceSession
 
 
-def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
+def run(
+    model, spotter_model=None, phrase="stop", sensitive_stop=False, prefer_16khz=False
+):
+    codeword = phrase == "red-panda"
+    if codeword and not spotter_model:
+        raise ValueError("The red-panda check requires --spotter-model.")
     root = tk.Tk()
-    command = "Glide " + phrase
+    command = STOP_CODEWORD.title() if codeword else "Glide " + phrase
     root.title("Glide   /   Single-attempt voice check")
     root.geometry("580x350")
     session = VoiceSession(
@@ -23,6 +28,8 @@ def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
         playback_gain_db=-14,
         spotter_model=spotter_model,
         sensitive_stop=sensitive_stop,
+        codeword_stop=codeword,
+        prefer_16khz=prefer_16khz,
     )
     panel = ttk.Frame(root, padding=22)
     panel.pack(fill="both", expand=True)
@@ -64,7 +71,15 @@ def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
         action.configure(state="disabled")
         cancel.configure(text="Close")
         print(
-            json.dumps({"trials": results, "complete": len(results) == 3}), flush=True
+            json.dumps(
+                {
+                    "protocol": phrase,
+                    "prefer_16khz": prefer_16khz,
+                    "trials": results,
+                    "complete": len(results) == 3,
+                }
+            ),
+            flush=True,
         )
 
     def ready():
@@ -99,22 +114,35 @@ def run(model, spotter_model=None, phrase="stop", sensitive_stop=False):
 
     def record(event=None):
         nonlocal stage, deadline
-        interrupted = bool(
+        in_playback = bool(
             event and event.speech_interrupted and target.is_set() and stage == "cue"
         )
+        codeword_received = getattr(event, "codeword_stop", False)
+        interrupted = in_playback and (not codeword or codeword_received)
         diagnostics = session.diagnostics()
         session.disarm()
         session.silence()
         row = {
             "trial": len(results) + 1,
             "outcome": (
-                "outside_playback"
-                if event and not interrupted
+                "different_stop"
+                if in_playback and not interrupted
+                else "outside_playback"
+                if event and not in_playback
                 else diagnostics.outcome()
             ),
+            "codeword_candidate": getattr(diagnostics, "codeword_candidate", False),
+            "codeword_stop": codeword_received,
+            "codeword_open_confirmed": getattr(event, "codeword_open_confirmed", False),
             "frames": diagnostics.frames,
             "signal_frames": diagnostics.signal_frames,
             "gaps": diagnostics.gaps,
+            "device_overflow_gaps": getattr(diagnostics, "device_overflow_gaps", 0),
+            "device_status_gaps": getattr(diagnostics, "device_status_gaps", 0),
+            "queue_full_gaps": getattr(diagnostics, "queue_full_gaps", 0),
+            "max_queue_wait_ms": getattr(diagnostics, "max_queue_wait_ms", 0),
+            "max_worker_ms": getattr(diagnostics, "max_worker_ms", 0),
+            "input_rate_hz": getattr(diagnostics, "input_rate_hz", 0),
             "peak_dbfs": diagnostics.peak_dbfs,
             "duck_requested": diagnostics.ducked,
             "interrupted": interrupted,
@@ -195,9 +223,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--spotter-model", type=Path)
-    parser.add_argument("--phrase", choices=("stop", "cancel"), default="stop")
+    parser.add_argument(
+        "--phrase", choices=("stop", "cancel", "red-panda"), default="stop"
+    )
     parser.add_argument("--sensitive-stop", action="store_true")
+    parser.add_argument(
+        "--prefer-16khz",
+        action="store_true",
+        help="Request 16 kHz mono capture when supported by the input device.",
+    )
     args = parser.parse_args()
     raise SystemExit(
-        run(args.model, args.spotter_model, args.phrase, args.sensitive_stop)
+        run(
+            args.model,
+            args.spotter_model,
+            args.phrase,
+            args.sensitive_stop,
+            args.prefer_16khz,
+        )
     )

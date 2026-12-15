@@ -1,0 +1,266 @@
+[
+  {
+    "suite": "original",
+    "pcm_sha256": "e586a127f147d63bdca2389db78a13702adcc8d0a18ed33301bd0357a7dfc135",
+    "rows": [
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "glide stop",
+        "default": "partial@1800[1.00]",
+        "enabled": "partial@1800[1.00]"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "glide stop",
+        "default": "partial@1800[1.00]",
+        "enabled": "partial@1800[1.00]"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "red panda",
+        "default": null,
+        "enabled": "end@2100[-]+K"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "red panda",
+        "default": null,
+        "enabled": "end@2100[-]+K"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "red panel",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "red panel",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "red panda bear",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "red panda bear",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "the red panda",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "the red panda",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "they said red panda",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "they said red panda",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "red pandas",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "red pandas",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "speaker only",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "speaker only",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -26,
+        "phrase": "speaker codeword",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -32,
+        "phrase": "speaker codeword",
+        "default": null,
+        "enabled": null
+      }
+    ]
+  },
+  {
+    "suite": "holdout",
+    "pcm_sha256": "dfef50c28e6dcf3660f701e5d29a95f29d40301913d4a69ff500b70f97de9a0b",
+    "rows": [
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "glide stop",
+        "default": "partial@1800[1.00]",
+        "enabled": "partial@1800[1.00]"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "glide stop",
+        "default": "partial@1800[1.00]",
+        "enabled": "partial@1800[1.00]"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "red panda",
+        "default": null,
+        "enabled": "end@2100[-]+K"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "red panda",
+        "default": null,
+        "enabled": "end@2100[-]+K"
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "bread and butter",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "bread and butter",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "red bandana",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "red bandana",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "I saw a red panda today",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "I saw a red panda today",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "red panda is sleeping",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "red panda is sleeping",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "do not say red panda",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "do not say red panda",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "speaker only",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "speaker only",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -29,
+        "phrase": "speaker codeword",
+        "default": null,
+        "enabled": null
+      },
+      {
+        "speaker": "SAPI",
+        "level": -34,
+        "phrase": "speaker codeword",
+        "default": null,
+        "enabled": null
+      }
+    ]
+  }
+]

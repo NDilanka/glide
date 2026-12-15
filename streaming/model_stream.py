@@ -4,20 +4,75 @@ import argparse
 import json
 import platform
 import queue
+import re
 import subprocess
 import threading
 import time
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
+from .check import CASES as FIXTURE_OUTCOMES
 from .check import _replay, run_case
-from .gate import unique_pairs
-from .generate import REQUESTS
+from .gate import DEFAULT_APPROVAL, NOTES, PinApproval, decode, unique_pairs
+from .generate import REQUESTS, validate_request
 
-CASES = ("complete", "cancel", "wrong-label")
 FORMAT = "glide.gguf-command-stream.v1"
+GOAL_FORMAT = "glide.gguf-notes-goals.v1"
 MAX_CHUNKS = 96
+
+
+@dataclass(frozen=True)
+class Trial:
+    prompt: str
+    approval: PinApproval
+    outcome: str
+
+
+SCRIPTED_TRIALS = {
+    case: Trial(prompt, DEFAULT_APPROVAL, FIXTURE_OUTCOMES[case])
+    for case, prompt in REQUESTS.items()
+}
+GOAL_TRIALS = {
+    "complete-fern": Trial(
+        "Could you keep Fern up top in my notebook?", PinApproval("Fern"), "end"
+    ),
+    "complete-quartz": Trial(
+        "I'd like Quartz to stay at the top of my notes.", PinApproval("Quartz"), "end"
+    ),
+    "wrong-label": Trial(
+        "Put Coral at the top of my notebook, please.", PinApproval("Fern"), "scope"
+    ),
+    "cancel": Trial(
+        "Keep the note named Coral above the rest for me.", PinApproval("Coral"), "cancelled"
+    ),
+}
+
+
+def requested_note(request):
+    """Identify an explicit, single-note pin goal before starting a custom trial."""
+    text = validate_request(request).strip().translate(str.maketrans("’“”", "'\"\""))
+    text = " ".join(text.split())
+    courtesy = r"(?:(?:please|(?:could|would|can|will) you|i'd like you to|i want you to) )*"
+    location = r"(?: (?:in|of) (?:my|the) (?:notebook|notes(?: list)?))?"
+    position = rf"(?:at the top|up top|above the rest|first){location}"
+    for note in NOTES:
+        title = rf"(?:{note}|\"{note}\"|'{note}')"
+        target = rf"(?:(?:the )?note (?:called |named |titled )?{title}|(?:the )?{title}(?: note)?)"
+        goal = (
+            rf"(?:pin {target}{location}|(?:keep|put|place|stick|move) {target} {position}"
+            rf"|i(?:'d like| want) {target} to (?:stay|appear|be) {position})"
+        )
+        if re.fullmatch(rf"{courtesy}{goal}(?: for me)?(?:,? please)?[.!?]?", text, re.IGNORECASE):
+            return note
+    raise ValueError("Ask to pin one named note: Coral, Fern or Quartz")
+
+
+def approved_request(request, approved_note):
+    if requested_note(request) != approved_note:
+        raise ValueError("The requested note and --approve-note must match")
+    return Trial(request, PinApproval(approved_note), "end")
 
 
 def envelope(line, seq, session):
@@ -72,7 +127,7 @@ class Decoder:
 
 
 @contextmanager
-def producer(args, case):
+def producer(args, case, request=None):
     child = subprocess.Popen(
         [
             str(args.llm_python),
@@ -80,7 +135,7 @@ def producer(args, case):
             "-B",
             str(Path(__file__).with_name("generate.py")),
             str(args.gguf),
-            case,
+            case if request is None else "goal",
             "--wait",
         ],
         stdout=subprocess.PIPE,
@@ -108,7 +163,10 @@ def producer(args, case):
     decoder = Decoder()
 
     def source(session, _case):
-        child.stdin.write(b"begin\n")
+        start = b"begin\n"
+        if request is not None:
+            start += json.dumps(request).encode("ascii") + b"\n"
+        child.stdin.write(start)
         child.stdin.close()
         limit = time.monotonic() + 90
         while not decoder.ended:
@@ -135,13 +193,35 @@ def validate(report):
     try:
         from language.planner import MODEL_SHA
 
-        if report["format"] != FORMAT or report["model_sha256"] != MODEL_SHA:
+        if report["model_sha256"] != MODEL_SHA:
             return ["unknown format"]
-        errors = _replay(report, cases=CASES, asynchronous=True)
+        goal_mode = report["format"] == GOAL_FORMAT
+        if report["format"] == FORMAT:
+            trials = SCRIPTED_TRIALS
+        elif goal_mode and report["mode"] == "field-notes":
+            trials = GOAL_TRIALS
+        elif goal_mode and report["mode"] == "request" and len(report["runs"]) == 1:
+            run = report["runs"][0]
+            trials = {
+                "request": approved_request(run["model_prompt"], run["approved_note"])
+            }
+        else:
+            return ["unknown format"]
+        if report["gguf"] is not False:
+            return ["unexpected decision classifier"]
+        errors = _replay(
+            report,
+            cases={case: trial.outcome for case, trial in trials.items()},
+            asynchronous=True,
+            approvals={case: trial.approval for case, trial in trials.items()},
+        )
         for run in report["runs"]:
             case = run["case"]
-            if run["model_prompt"] != REQUESTS[case]:
+            trial = trials[case]
+            if run["model_prompt"] != trial.prompt:
                 errors.append(case + ": model prompt")
+            if goal_mode and run["approved_note"] != trial.approval.note:
+                errors.append(case + ": approved note")
             decoder = Decoder()
             ready = []
             trace = run["source_chunks"]
@@ -155,7 +235,15 @@ def validate(report):
                     "ascii"
                 ) != row["wire"]:
                     errors.append(case + ": source provenance")
-            if case == "complete":
+            if goal_mode and case == "wrong-label":
+                rejected = rows[-1]
+                if (
+                    decode(rejected["wire"].encode("ascii")).label != "Coral"
+                    or "authorized" in rejected["at_us"]
+                    or "controller" in rejected
+                ):
+                    errors.append(case + ": Coral must be rejected before authorization")
+            if trial.outcome == "end":
                 if (
                     not decoder.ended
                     or rows[0]["at_us"]["verified"] >= rows[-1]["sent_us"]
@@ -187,7 +275,22 @@ def main():
     parser.add_argument("--llm-python", type=Path)
     parser.add_argument("--edge", action="store_true")
     parser.add_argument("--out", type=Path)
+    goals = parser.add_mutually_exclusive_group()
+    goals.add_argument("--field-notes", action="store_true", help="exercise four freeform requests")
+    goals.add_argument("--request", help="pin one note from a freeform goal")
+    parser.add_argument("--approve-note", choices=NOTES, help="explicitly approve pinning this exact note")
     args = parser.parse_args()
+    if bool(args.approve_note) != (args.request is not None):
+        parser.error("pair --request with --approve-note")
+    goal_mode = args.request is not None or args.field_notes
+    if args.replay and goal_mode:
+        parser.error("--field-notes and --request require --verify")
+    trials = GOAL_TRIALS if args.field_notes else SCRIPTED_TRIALS
+    if args.request is not None:
+        try:
+            trials = {"request": approved_request(args.request, args.approve_note)}
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.replay:
         report = json.loads(args.replay.read_text(encoding="utf-8"))
     else:
@@ -197,7 +300,7 @@ def main():
         from sim.trials import controller, sync_playwright
 
         report = {
-            "format": FORMAT,
+            "format": GOAL_FORMAT if goal_mode else FORMAT,
             "version": 1,
             "host": platform.system(),
             "model_sha256": MODEL_SHA,
@@ -206,6 +309,8 @@ def main():
             "gguf": False,
             "runs": [],
         }  # gguf in the shared scorer means decision classifier.
+        if goal_mode:
+            report["mode"] = "field-notes" if args.field_notes else "request"
         with (
             sync_playwright() as p,
             controller(SimpleNamespace(warm_ocr=args.tessdata, vlm=None)) as worker,
@@ -215,8 +320,9 @@ def main():
             )
             try:
                 report["browser"] = browser.version
-                for case in CASES:
-                    with producer(args, case) as (source, trace, decoder):
+                for case, trial in trials.items():
+                    request = trial.prompt if goal_mode else None
+                    with producer(args, case, request) as (source, trace, decoder):
                         # Keep the iterator to drain the EOS packet after the terminal action.
                         iterator = None
 
@@ -231,12 +337,15 @@ def main():
                             SimpleNamespace(gguf=None),
                             case,
                             source=receive,
+                            approval=trial.approval,
                         )
                         if record["terminal"] == "end" and (
                             list(iterator) or not decoder.ended
                         ):
                             raise ValueError("unexpected data after end")
-                        record.update(model_prompt=REQUESTS[case], source_chunks=trace)
+                        record.update(model_prompt=trial.prompt, source_chunks=trace)
+                        if goal_mode:
+                            record["approved_note"] = trial.approval.note
                         report["runs"].append(record)
             finally:
                 browser.close()

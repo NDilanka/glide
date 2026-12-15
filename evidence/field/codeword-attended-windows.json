@@ -1,0 +1,42 @@
+{
+  "protocol": "red-panda",
+  "trials": [
+    {
+      "trial": 1,
+      "outcome": "capture_gap",
+      "codeword_candidate": false,
+      "codeword_stop": false,
+      "codeword_open_confirmed": false,
+      "frames": 149,
+      "signal_frames": 11,
+      "gaps": 8,
+      "peak_dbfs": -32,
+      "duck_requested": true,
+      "interrupted": false,
+      "corroborated": false,
+      "precautionary": false,
+      "noise_confirmed": false,
+      "echo_available": true,
+      "filtered_frames": 11
+    },
+    {
+      "trial": 2,
+      "outcome": "unconfirmed_codeword",
+      "codeword_candidate": true,
+      "codeword_stop": false,
+      "codeword_open_confirmed": false,
+      "frames": 180,
+      "signal_frames": 19,
+      "gaps": 0,
+      "peak_dbfs": -31,
+      "duck_requested": true,
+      "interrupted": false,
+      "corroborated": false,
+      "precautionary": false,
+      "noise_confirmed": false,
+      "echo_available": true,
+      "filtered_frames": 8
+    }
+  ],
+  "complete": false
+}

@@ -1,6 +1,5 @@
 """Local, review-only voice and pixel session. All event payloads stay in memory."""
 
-import hashlib
 import queue
 import re
 import threading
@@ -9,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from voice.session import VoiceSession
+
+from .realtime import fingerprint
 
 
 @dataclass(frozen=True)
@@ -190,7 +191,7 @@ class DuplexSession:
                     raise ValueError("Invalid capture.")
                 rgb = image.convert("RGB")
                 # Hash full-resolution pixels and geometry even when OCR downsamples.
-                digest = (rgb.size, hashlib.sha256(rgb.tobytes()).digest())
+                digest = fingerprint(rgb)
                 with self._lock:
                     if stop.is_set():
                         return
@@ -257,11 +258,15 @@ class DuplexSession:
         with self._lock:
             self._invalidate("cancelled")
 
-    def submit(self, text):
+    def submit(self, text, *, provider=None, expected_pixels=None):
         if not isinstance(text, str) or not 1 <= len(text.strip()) <= 640:
             raise ValueError("Supply a draft of 1 to 640 characters.")
         with self._lock:
             self._check_open()
+            if provider is not None and (
+                expected_pixels is None or self._digest != expected_pixels
+            ):
+                raise ValueError("The shared frame changed.")
             if self._screen is not None and self._lines is None:
                 self._event(
                     "error", "Wait for the first screen reading and submit again."
@@ -274,15 +279,20 @@ class DuplexSession:
             self._event("draft", text.strip())
             threading.Thread(
                 target=self._respond,
-                args=(text.strip(), self._lines or (), stop),
+                args=(
+                    text.strip(),
+                    self._lines or (),
+                    stop,
+                    provider if provider is not None else self._provider,
+                ),
                 daemon=True,
             ).start()
             return self._turn
 
-    def _respond(self, draft, lines, stop):
+    def _respond(self, draft, lines, stop, provider):
         answer = ""
         try:
-            for item in self._provider.stream(draft, lines, stop):
+            for item in provider.stream(draft, lines, stop):
                 with self._lock:
                     if self._stop is not stop or stop.is_set():
                         return
@@ -308,7 +318,7 @@ class DuplexSession:
             with self._lock:
                 if self._stop is stop and not stop.is_set():
                     self._invalidate("cancelled")
-                    self._event("error", "The local response provider failed.")
+                    self._event("error", "The response provider failed.")
 
     def close(self):
         with self._lock:

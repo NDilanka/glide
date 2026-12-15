@@ -5,14 +5,14 @@
 <h1>Reviewed app control</h1><p id="scope"></p>
 <label for="request">Instruction</label> <input id="request" placeholder='Click "Options" then select "Blue" from "Color"'>
 <button id="prepare">Review</button> <button id="run" disabled>Run this step</button> <button id="stop">Stop</button>
-<p>Use click “Label”, fill “Label” with “Text”, or select “Option” from “Label”. Type straight quotation marks and join steps with “then”.</p>
+<p id="help">Use click “Label”, fill “Label” with “Text”, or select “Option” from “Label”. Type straight quotation marks and join steps with “then”.</p>
 <p id="review" aria-live="polite">Enter an instruction to review.</p><p id="available"></p>
 </main><iframe title="Selected application" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
 <script>
-let task='', generation=0, armed=false;
+let task='', generation=0, armed=false, planning=false;
 const by=id=>document.getElementById(id);
-function cancel(reason){generation++;armed=false;task='';by('run').disabled=true;by('review').textContent=reason;}
-by('prepare').onclick=()=>{cancel('Reading the current controls…');task='prepare'};
+function cancel(reason){generation++;armed=false;planning=false;task='';by('run').disabled=true;by('review').textContent=reason;}
+by('prepare').onclick=()=>{cancel('Reading the current controls…');planning=true;task='prepare'};
 by('run').onclick=()=>{if(armed){task='run';by('run').disabled=true}};
 by('stop').onclick=()=>cancel('Stopped.');
 by('request').oninput=()=>cancel('Instruction changed. Review again.');
@@ -20,10 +20,10 @@ for(const type of ['keydown','pointerdown','wheel','touchstart']){
   addEventListener(type,e=>{
     if(!e.isTrusted)return;
     if(e.key==='Escape')cancel('Stopped by Escape.');
-    else if(armed && !['run','stop'].includes(e.target.id))cancel('Manual input. Review again.');
+    else if((armed || planning) && !['run','stop'].includes(e.target.id))cancel('Manual input. Review again.');
   },true);
 }
-addEventListener('blur',()=>{if(armed)cancel('Focus changed. Review again.')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden && armed)cancel('Window hidden. Review again.')});
-addEventListener('message',e=>{if(armed&&e.source===document.querySelector('iframe').contentWindow&&e.data==='glide-stop')cancel('Application received manual input. Review again.')});
+addEventListener('blur',()=>{if(armed || planning)cancel('Focus changed. Review again.')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden && (armed || planning))cancel('Window hidden. Review again.')});
+addEventListener('message',e=>{if((armed||planning)&&e.source===document.querySelector('iframe').contentWindow&&e.data==='glide-stop')cancel('Application received manual input. Review again.')});
 </script>
