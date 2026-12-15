@@ -43,8 +43,11 @@ class SpeakerReference:
         reference = np.zeros(count, dtype=np.float32)
         for at, pcm, hz, channels in frames:
             values = np.frombuffer(pcm, dtype=np.int16).reshape(-1, channels)[:, 0]
-            left = np.searchsorted(times, at)
-            right = np.searchsorted(times, at + len(values) / hz)
+            # A mathematically aligned first sample can precede the frame by
+            # a few floating-point ulps when the device clock is converted.
+            tolerance = 1e-8
+            left = np.searchsorted(times, at - tolerance)
+            right = np.searchsorted(times, at + len(values) / hz - tolerance)
             reference[left:right] = np.interp(
                 (times[left:right] - at) * hz, np.arange(len(values)), values
             )
@@ -64,9 +67,17 @@ def _correlations(np, reference, spoken):
     )
     energies = squared[len(spoken) :] - squared[: -len(spoken)]
     mic_energy = np.dot(spoken, spoken)
-    return np.correlate(reference, spoken) / np.sqrt(
-        np.maximum(1.0, energies * mic_energy)
-    )
+    if len(spoken) > 1000 and len(energies) > 1000:
+        # Only valid lags are needed, so circular wrap never enters the result.
+        size = 1 << (len(reference) - 1).bit_length()
+        product = (
+            np.fft.rfft(reference.astype(np.float64), size)
+            * np.fft.rfft(spoken.astype(np.float64), size).conj()
+        )
+        dots = np.fft.irfft(product, size)[: len(energies)]
+    else:
+        dots = np.correlate(reference, spoken)
+    return dots / np.sqrt(np.maximum(1.0, energies * mic_energy))
 
 
 class EchoSuppressor:
@@ -193,16 +204,11 @@ class EchoSuppressor:
             self._reset()
             return pcm
 
-        # Decimate only the search. Confirm the best lag and fit at the microphone rate.
-        stride = max(1, self._rate // 8000)
-        coarse = _correlations(np, reference[::stride], mic[::stride])
-        guess = int(np.argmax(np.abs(coarse))) * stride
-        lower = max(0, guess - 2 * stride)
-        upper = min(len(reference) - len(mic), guess + 2 * stride)
-        scores = _correlations(np, reference[lower : upper + len(mic)], mic)
-        local = int(np.argmax(np.abs(scores)))
-        delay = lower + local
-        score = abs(float(scores[local]))
+        # Search every sample. Decimation can skip the only aligned copy
+        # of a transient, especially at 44.1 kHz.
+        scores = _correlations(np, reference, mic)
+        delay = int(np.argmax(np.abs(scores)))
+        score = abs(float(scores[delay]))
         if score < _CONFIDENT and self._stable >= 2:
             # When a user speaks, the strongest match can be an unrelated
             # syllable. Do not fit the user's voice as a new playback path.

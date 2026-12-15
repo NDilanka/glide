@@ -56,6 +56,25 @@ class EchoTest(unittest.TestCase):
                 mic = (voice + echo).astype(np.int16).tobytes()
                 self.assertIs(self.filter.filter(mic, at + 0.08), mic)
 
+    def test_broadband_playback_between_coarse_delay_steps(self):
+        for rate in (16000, 44100, 48000):
+            with self.subTest(rate=rate):
+                speaker = SpeakerReference()
+                suppressor = EchoSuppressor(speaker, rate)
+                # Delay by an odd number of samples to exercise every rate.
+                delay = (rate // 10 + 1) / rate
+                for i in range(5):
+                    signal = self.rng.integers(
+                        -5000, 5000, size=rate // 20, dtype=np.int16
+                    )
+                    speaker.append(np.repeat(signal, 2).tobytes(), rate, 2, i / 20)
+                    mic = (signal * 0.6 + self.rng.normal(0, 40, len(signal))).astype(
+                        np.int16
+                    )
+                    result = suppressor.filter(mic.tobytes(), i / 20 + delay)
+                    self.assertLess(np.std(np.frombuffer(result, dtype=np.int16)), 50)
+                self.assertEqual(suppressor.filtered_frames, 5)
+
     def test_disabled_reference_drops_buffer(self):
         self.prime()
         self.speaker.enable(False)
