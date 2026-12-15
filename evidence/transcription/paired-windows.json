@@ -1,0 +1,1516 @@
+{
+  "platform": "Windows",
+  "synthetic": true,
+  "model": "vosk-model-small-en-us-0.15",
+  "baseline_sha256": "4f59de090b8e9b404c4a4b1c827c8092b84f00bd6ee7789c63a1ae79bc824390",
+  "fixtures_sha256": "100f0fa5f6ee6bb4117c08969069a3f65869c7e01ada784e8d42f70d87ee2daa",
+  "sample_rate": 16000,
+  "frame_ms": 50,
+  "preroll_ms": 500,
+  "summary": {
+    "original_questions": {
+      "trials": 16,
+      "onsets": 16,
+      "current": {
+        "outcomes": {
+          "exact": 12,
+          "rejected": 4
+        },
+        "median_decision_from_onset_ms": 1850.0,
+        "median_exact_from_onset_ms": 1850.0,
+        "median_decoder_processing_ms": 1074.4699999999998,
+        "max_decoder_call_ms": 1280.01
+      },
+      "baseline": {
+        "outcomes": {
+          "exact": 11,
+          "rejected": 5
+        },
+        "median_decision_from_onset_ms": 1850.0,
+        "median_exact_from_onset_ms": 1600,
+        "median_decoder_processing_ms": 997.8500000000001,
+        "max_decoder_call_ms": 1037.71
+      }
+    },
+    "holdout_questions": {
+      "trials": 24,
+      "onsets": 24,
+      "current": {
+        "outcomes": {
+          "exact": 8,
+          "mismatch": 2,
+          "rejected": 14
+        },
+        "median_decision_from_onset_ms": 2800.0,
+        "median_exact_from_onset_ms": 2925.0,
+        "median_decoder_processing_ms": 1312.67,
+        "max_decoder_call_ms": 1763.88
+      },
+      "baseline": {
+        "outcomes": {
+          "exact": 6,
+          "mismatch": 2,
+          "rejected": 16
+        },
+        "median_decision_from_onset_ms": 2800.0,
+        "median_exact_from_onset_ms": 2925.0,
+        "median_decoder_processing_ms": 1165.445,
+        "max_decoder_call_ms": 582.84
+      }
+    },
+    "holdout_controls": {
+      "trials": 20,
+      "onsets": 18,
+      "current": {
+        "outcomes": {
+          "no_onset": 2,
+          "rejected": 18
+        },
+        "median_decision_from_onset_ms": 2550.0,
+        "median_exact_from_onset_ms": null,
+        "median_decoder_processing_ms": 1145.885,
+        "max_decoder_call_ms": 705.67
+      },
+      "baseline": {
+        "outcomes": {
+          "no_onset": 2,
+          "rejected": 18
+        },
+        "median_decision_from_onset_ms": 2550.0,
+        "median_exact_from_onset_ms": null,
+        "median_decoder_processing_ms": 1098.495,
+        "max_decoder_call_ms": 719.2
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "original-01",
+      "suite": "original",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "what is on the screen",
+      "expected": "what is on the screen",
+      "pcm_sha256": "801ca3f9933e1a0fbde5e1d3c597a8dfbfb2fd68592916925624ee51e17be207",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "exact",
+        "transcript": "what is on the screen",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1112.34,
+        "max_decoder_call_ms": 188.24
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "what is on the screen",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 912.94,
+        "max_decoder_call_ms": 200.84
+      }
+    },
+    {
+      "id": "original-02",
+      "suite": "original",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "what is on the screen",
+      "expected": "what is on the screen",
+      "pcm_sha256": "8dd6c5e7cf434e5d62b6eded2052a8eb17f680a4dbbc96309114c8983698a27c",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 924.48,
+        "max_decoder_call_ms": 273.98
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 2087.15,
+        "max_decoder_call_ms": 1156.07
+      }
+    },
+    {
+      "id": "original-03",
+      "suite": "original",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "what is on the screen",
+      "expected": "what is on the screen",
+      "pcm_sha256": "777d2af8e6e9d0b1d1007b0dd7c7a17f02871b4a0e77679ce30a4290f7b1be5d",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "exact",
+        "transcript": "what is on the screen",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1590.14,
+        "max_decoder_call_ms": 416.8
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "what is on the screen",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1524.7,
+        "max_decoder_call_ms": 419.36
+      }
+    },
+    {
+      "id": "original-04",
+      "suite": "original",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "what is on the screen",
+      "expected": "what is on the screen",
+      "pcm_sha256": "bbdf3adfec62466b4483f3ee872687e1242043f71f47aca8e072747d37c4c5ee",
+      "onset_audio_ms": 850,
+      "baseline": {
+        "status": "exact",
+        "transcript": "what is on the screen",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 3243.17,
+        "max_decoder_call_ms": 1037.71
+      },
+      "current": {
+        "status": "exact",
+        "transcript": "what is on the screen",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 2410.71,
+        "max_decoder_call_ms": 893.78
+      }
+    },
+    {
+      "id": "original-05",
+      "suite": "original",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "where is the menu",
+      "expected": "where is the menu",
+      "pcm_sha256": "f10116272cf619097ddb3e19af62820a3d7279194881d9b4dff5781a448be914",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "exact",
+        "transcript": "where is the menu",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 872.94,
+        "max_decoder_call_ms": 215.88
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "where is the menu",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 800.59,
+        "max_decoder_call_ms": 196.08
+      }
+    },
+    {
+      "id": "original-06",
+      "suite": "original",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "where is the menu",
+      "expected": "where is the menu",
+      "pcm_sha256": "00085b78dde56edaceee59030743c9fc8ecfcb5e1dcc81ab59c121165118ba28",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1364.69,
+        "max_decoder_call_ms": 471.43
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1036.6,
+        "max_decoder_call_ms": 460.42
+      }
+    },
+    {
+      "id": "original-07",
+      "suite": "original",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "where is the menu",
+      "expected": "where is the menu",
+      "pcm_sha256": "7be54dcdebbceb2afac5a1e16d51e878c2b7c8377bb0d70b5be14b9dd595ef79",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "exact",
+        "transcript": "where is the menu",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1135.8,
+        "max_decoder_call_ms": 272.45
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "where is the menu",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 1037.88,
+        "max_decoder_call_ms": 518.11
+      }
+    },
+    {
+      "id": "original-08",
+      "suite": "original",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "where is the menu",
+      "expected": "where is the menu",
+      "pcm_sha256": "a54fc5fab97f1e320d0b353a76178a50be05c97ef43aabc8602927e9d5b93588",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 829.39,
+        "max_decoder_call_ms": 284.05
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 810.87,
+        "max_decoder_call_ms": 265.09
+      }
+    },
+    {
+      "id": "original-09",
+      "suite": "original",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "can you read the text",
+      "expected": "can you read the text",
+      "pcm_sha256": "86f298eada2300e51671dd2cc1dd512d1d367ac887c65ad67c347b603f33b5c8",
+      "onset_audio_ms": 1050,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 980.53,
+        "max_decoder_call_ms": 240.44
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 924.32,
+        "max_decoder_call_ms": 236.28
+      }
+    },
+    {
+      "id": "original-10",
+      "suite": "original",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "can you read the text",
+      "expected": "can you read the text",
+      "pcm_sha256": "f5802528f1568c803f766f1c40f87879090f07f4764629ce1511fb4c4599c51f",
+      "onset_audio_ms": 700,
+      "baseline": {
+        "status": "exact",
+        "transcript": "can you read the text",
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 957.82,
+        "max_decoder_call_ms": 252.74
+      },
+      "current": {
+        "status": "exact",
+        "transcript": "can you read the text",
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1138.33,
+        "max_decoder_call_ms": 253.98
+      }
+    },
+    {
+      "id": "original-11",
+      "suite": "original",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "can you read the text",
+      "expected": "can you read the text",
+      "pcm_sha256": "390919f6cf466996e232c7a1573e706742a6178f546f786f29e283a1c73aea90",
+      "onset_audio_ms": 850,
+      "current": {
+        "status": "exact",
+        "transcript": "can you read the text",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 856.02,
+        "max_decoder_call_ms": 247.01
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "can you read the text",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 753.15,
+        "max_decoder_call_ms": 251.42
+      }
+    },
+    {
+      "id": "original-12",
+      "suite": "original",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "can you read the text",
+      "expected": "can you read the text",
+      "pcm_sha256": "65a5882acb4f8a343bb0735d790b2c52d9059e3db748e67ba74699db7bed5e03",
+      "onset_audio_ms": 800,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 1809.87,
+        "max_decoder_call_ms": 569.02
+      },
+      "current": {
+        "status": "exact",
+        "transcript": "can you read the text",
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 2769.24,
+        "max_decoder_call_ms": 1280.01
+      }
+    },
+    {
+      "id": "original-13",
+      "suite": "original",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "what is the time",
+      "expected": "what is the time",
+      "pcm_sha256": "5f4c8af1f9ec89717a8ab689debf2e31b802a4d199a4a8318f38b77b2914bc21",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 928.03,
+        "max_decoder_call_ms": 281.16
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 870.74,
+        "max_decoder_call_ms": 293.0
+      }
+    },
+    {
+      "id": "original-14",
+      "suite": "original",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "what is the time",
+      "expected": "what is the time",
+      "pcm_sha256": "eff14e1f1f9bab5c002247545fc3e01e1514f38695d19b0a8303456345df2d34",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 1205.78,
+        "max_decoder_call_ms": 457.92
+      },
+      "current": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 982.48,
+        "max_decoder_call_ms": 306.9
+      }
+    },
+    {
+      "id": "original-15",
+      "suite": "original",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "what is the time",
+      "expected": "what is the time",
+      "pcm_sha256": "482c27b9a912b0b7b158d79e09bd1f394844e18ca6f8f4097c3c3357ef0b6ef3",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 1312.75,
+        "max_decoder_call_ms": 451.03
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 1532.52,
+        "max_decoder_call_ms": 319.51
+      }
+    },
+    {
+      "id": "original-16",
+      "suite": "original",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "what is the time",
+      "expected": "what is the time",
+      "pcm_sha256": "64f76c110aca165f13cb1a3999719a5993af6c83403e751b96c817c02ed0ad05",
+      "onset_audio_ms": 600,
+      "baseline": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1350,
+        "decoder_processing_ms": 1080.9,
+        "max_decoder_call_ms": 411.41
+      },
+      "current": {
+        "status": "exact",
+        "transcript": "what is the time",
+        "decision_from_onset_ms": 1350,
+        "decoder_processing_ms": 1012.1,
+        "max_decoder_call_ms": 340.2
+      }
+    },
+    {
+      "id": "question-01",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "which tab has the budget spreadsheet",
+      "expected": "which tab has the budget spreadsheet",
+      "pcm_sha256": "69681b775f4c7c0d7ce90fbd528584a6f8844e156c4b0e4c1652d3debc887cca",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "exact",
+        "transcript": "which tab has the budget spreadsheet",
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 2750.21,
+        "max_decoder_call_ms": 1557.07
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1257.6,
+        "max_decoder_call_ms": 194.22
+      }
+    },
+    {
+      "id": "question-02",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "how many unread messages are there",
+      "expected": "how many unread messages are there",
+      "pcm_sha256": "520b7d22cbc3f1d7b3e3a396b444dd8183e929260fee0b15961cdce1a20337be",
+      "onset_audio_ms": 700,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1139.33,
+        "max_decoder_call_ms": 296.07
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 2194.51,
+        "max_decoder_call_ms": 1106.6
+      }
+    },
+    {
+      "id": "question-03",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "why is the export button grayed out",
+      "expected": "why is the export button grayed out",
+      "pcm_sha256": "808be35d03d7fac00644b321d5509c9fa13fdadee58e89dae6d0eb20ced4fb9d",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "mismatch",
+        "transcript": "why is the expert button grade out",
+        "decision_from_onset_ms": 3300,
+        "decoder_processing_ms": 1073.63,
+        "max_decoder_call_ms": 216.34
+      },
+      "baseline": {
+        "status": "mismatch",
+        "transcript": "why is the expert button grade out",
+        "decision_from_onset_ms": 3300,
+        "decoder_processing_ms": 1171.87,
+        "max_decoder_call_ms": 426.21
+      }
+    },
+    {
+      "id": "question-04",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "is there a download in progress",
+      "expected": "is there a download in progress",
+      "pcm_sha256": "30f685d91a94662a4026d3a5629fef59627948b9868dbce4974738d8e8e87a2a",
+      "onset_audio_ms": 900,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 1224.45,
+        "max_decoder_call_ms": 381.44
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 2917.53,
+        "max_decoder_call_ms": 1763.88
+      }
+    },
+    {
+      "id": "question-05",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "where did the notification come from",
+      "expected": "where did the notification come from",
+      "pcm_sha256": "e8f45cdce1e830914d7d496af286fb4b217c7d787981ce709a6e4307c311a9ad",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "exact",
+        "transcript": "where did the notification come from",
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1471.47,
+        "max_decoder_call_ms": 232.84
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "where did the notification come from",
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1195.67,
+        "max_decoder_call_ms": 184.28
+      }
+    },
+    {
+      "id": "question-06",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "what account am i signed into",
+      "expected": "what account am i signed into",
+      "pcm_sha256": "5e0a6d2195f00e39518a9f9a9b7dca7762f89979c276f8ae5ab7da8f2d06572e",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1237.7,
+        "max_decoder_call_ms": 267.4
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1982.97,
+        "max_decoder_call_ms": 964.37
+      }
+    },
+    {
+      "id": "question-07",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "can you see a warning near the clock",
+      "expected": "can you see a warning near the clock",
+      "pcm_sha256": "ad9177ea6e935e1b9ecdfb0cfc55ca4821d1325480ca493b4640afaaea648181",
+      "onset_audio_ms": 700,
+      "current": {
+        "status": "exact",
+        "transcript": "can you see a warning near the clock",
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1085.63,
+        "max_decoder_call_ms": 259.51
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "can you see a warning near the clock",
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1072.24,
+        "max_decoder_call_ms": 241.74
+      }
+    },
+    {
+      "id": "question-08",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "does this page show the invoice date",
+      "expected": "does this page show the invoice date",
+      "pcm_sha256": "79afa547fec510caf77be516853c649d445f26af5f9b7a8740dc727e9c98abe8",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1341.08,
+        "max_decoder_call_ms": 380.44
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 2191.56,
+        "max_decoder_call_ms": 934.81
+      }
+    },
+    {
+      "id": "question-09",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "who sent the last message in this thread",
+      "expected": "who sent the last message in this thread",
+      "pcm_sha256": "3e23117226428c3900cd63a88961200e11e0ed1e3fc1f9bb23a4dec8a22a86aa",
+      "onset_audio_ms": 900,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1161.63,
+        "max_decoder_call_ms": 342.48
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1159.02,
+        "max_decoder_call_ms": 383.53
+      }
+    },
+    {
+      "id": "question-10",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "when was this document last edited",
+      "expected": "when was this document last edited",
+      "pcm_sha256": "9da5fc979d50356dcb146077ccdc16255063e154c8001526e54970a72e3c17f2",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "exact",
+        "transcript": "when was this document last edited",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1237.8,
+        "max_decoder_call_ms": 299.88
+      },
+      "current": {
+        "status": "exact",
+        "transcript": "when was this document last edited",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1264.37,
+        "max_decoder_call_ms": 340.86
+      }
+    },
+    {
+      "id": "question-11",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "what does the red badge mean",
+      "expected": "what does the red badge mean",
+      "pcm_sha256": "2ff3ef8641cec3f6c94db8d2d5978cade07ac5a5f45aa837c908b5f0b7ce3739",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "mismatch",
+        "transcript": "what does the red bench mean",
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 936.46,
+        "max_decoder_call_ms": 232.17
+      },
+      "baseline": {
+        "status": "mismatch",
+        "transcript": "what does the red bench mean",
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 910.84,
+        "max_decoder_call_ms": 195.5
+      }
+    },
+    {
+      "id": "question-12",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "are any calendar events overlapping",
+      "expected": "are any calendar events overlapping",
+      "pcm_sha256": "37d25984557414f9c1e351ea190b728123a19c8b6ea73cde8a3fdfdfd6d3fe18",
+      "onset_audio_ms": 850,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1107.08,
+        "max_decoder_call_ms": 218.27
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1152.89,
+        "max_decoder_call_ms": 212.55
+      }
+    },
+    {
+      "id": "question-13",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "how much space is left on this drive",
+      "expected": "how much space is left on this drive",
+      "pcm_sha256": "592bc451445dbdf4cd908ae5c5ee6bbdda0d0a7f84d41513a0476f823570b853",
+      "onset_audio_ms": 650,
+      "current": {
+        "status": "exact",
+        "transcript": "how much space is left on this drive",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 3087.48,
+        "max_decoder_call_ms": 1701.74
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1346.25,
+        "max_decoder_call_ms": 420.53
+      }
+    },
+    {
+      "id": "question-14",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "which row has the highest total",
+      "expected": "which row has the highest total",
+      "pcm_sha256": "7957b6780f75b9c0e6453fbcd28ccca49f6d271a8f671fe99e0e492707d36c0f",
+      "onset_audio_ms": 850,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 2827.08,
+        "max_decoder_call_ms": 582.84
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 5826.42,
+        "max_decoder_call_ms": 1553.55
+      }
+    },
+    {
+      "id": "question-15",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "where can i find the page number",
+      "expected": "where can i find the page number",
+      "pcm_sha256": "57bd0ebf724652a4686a71decf912277f8c3b377be8cd51eed73f41297809b2e",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "exact",
+        "transcript": "where can i find the page number",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1181.23,
+        "max_decoder_call_ms": 439.71
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "where can i find the page number",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1010.17,
+        "max_decoder_call_ms": 205.58
+      }
+    },
+    {
+      "id": "question-16",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "what is written below the chart",
+      "expected": "what is written below the chart",
+      "pcm_sha256": "8c357108f7289661830e1f351e504ddcdfb224e9aaa4fa976b24dea46ce9fa98",
+      "onset_audio_ms": 1200,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1098.61,
+        "max_decoder_call_ms": 315.69
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1039.52,
+        "max_decoder_call_ms": 290.14
+      }
+    },
+    {
+      "id": "question-17",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "can you read the address in the blue box",
+      "expected": "can you read the address in the blue box",
+      "pcm_sha256": "0360ed0f29186b3415a568f0a031d4197a2cb990165b9ec01e73238f72ecfdc7",
+      "onset_audio_ms": 650,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 2279.78,
+        "max_decoder_call_ms": 1211.45
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1213.9,
+        "max_decoder_call_ms": 267.35
+      }
+    },
+    {
+      "id": "question-18",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "do you see a link to the full report",
+      "expected": "do you see a link to the full report",
+      "pcm_sha256": "3da9e1197e37978eebf042cb137319b12ba527d789152d2576c7546caf63d76c",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "exact",
+        "transcript": "do you see a link to the full report",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1353.47,
+        "max_decoder_call_ms": 520.38
+      },
+      "current": {
+        "status": "exact",
+        "transcript": "do you see a link to the full report",
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1206.0,
+        "max_decoder_call_ms": 365.56
+      }
+    },
+    {
+      "id": "question-19",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "was the update successful",
+      "expected": "was the update successful",
+      "pcm_sha256": "149ff3017686c908836c816443e7aa68bc1b77fd987f0abd82d19b2f4ca7b5aa",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "exact",
+        "transcript": "was the update successful",
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1147.43,
+        "max_decoder_call_ms": 243.32
+      },
+      "baseline": {
+        "status": "exact",
+        "transcript": "was the update successful",
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1151.21,
+        "max_decoder_call_ms": 196.03
+      }
+    },
+    {
+      "id": "question-20",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "were there any warnings in the log",
+      "expected": "were there any warnings in the log",
+      "pcm_sha256": "c96e1c8921b3690c9ecad238a4a78790a5ec43bf208cac29a60f5e863e0a7544",
+      "onset_audio_ms": 800,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 1120.69,
+        "max_decoder_call_ms": 244.56
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 2375.35,
+        "max_decoder_call_ms": 1369.71
+      }
+    },
+    {
+      "id": "question-21",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "slt",
+      "phrase": "could you tell me which folder is open",
+      "expected": "could you tell me which folder is open",
+      "pcm_sha256": "cb3e7f5163bbf4ff27510d39bd9826ab1661a13abcb8b744466c99ccb2be81a5",
+      "onset_audio_ms": 1000,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1180.61,
+        "max_decoder_call_ms": 284.83
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1121.72,
+        "max_decoder_call_ms": 301.06
+      }
+    },
+    {
+      "id": "question-22",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "awb",
+      "phrase": "did the save dialog close",
+      "expected": "did the save dialog close",
+      "pcm_sha256": "6e1cca7f8345e48c8273c25c5c65546af3039904cf93764ae24842ad25d288e1",
+      "onset_audio_ms": 700,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1033.99,
+        "max_decoder_call_ms": 228.28
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1360.97,
+        "max_decoder_call_ms": 329.06
+      }
+    },
+    {
+      "id": "question-23",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "rms",
+      "phrase": "can you tell whether captions are enabled",
+      "expected": "can you tell whether captions are enabled",
+      "pcm_sha256": "06ab897c5aa1294616e28e971196bdf016a0187d44798bb9276a2f93d57dc09e",
+      "onset_audio_ms": 700,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3300,
+        "decoder_processing_ms": 1700.08,
+        "max_decoder_call_ms": 447.43
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3300,
+        "decoder_processing_ms": 1346.99,
+        "max_decoder_call_ms": 157.18
+      }
+    },
+    {
+      "id": "question-24",
+      "suite": "holdout",
+      "category": "question",
+      "speaker": "kal",
+      "phrase": "has the file finished uploading",
+      "expected": "has the file finished uploading",
+      "pcm_sha256": "de87f45c344f36af1550fb108be86b67c108d477599fc76e1f680a10e33a5b1d",
+      "onset_audio_ms": 1050,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 947.77,
+        "max_decoder_call_ms": 238.76
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 884.15,
+        "max_decoder_call_ms": 249.29
+      }
+    },
+    {
+      "id": "control-01",
+      "suite": "holdout",
+      "category": "stop",
+      "speaker": "slt",
+      "phrase": "glide stop",
+      "expected": null,
+      "pcm_sha256": "0e2878308200beed925ce9eb9cd867041cd5909fa5d55db44bfc466f354f9c99",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 868.54,
+        "max_decoder_call_ms": 218.11
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 725.92,
+        "max_decoder_call_ms": 172.24
+      }
+    },
+    {
+      "id": "control-02",
+      "suite": "holdout",
+      "category": "stop",
+      "speaker": "awb",
+      "phrase": "glide cancel",
+      "expected": null,
+      "pcm_sha256": "5d6cb43657dd09932b9f6dfbd8fc46d5aa68ba22a7a39c5b506223eb508ae0e4",
+      "onset_audio_ms": 700,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 638.13,
+        "max_decoder_call_ms": 211.78
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 682.18,
+        "max_decoder_call_ms": 268.15
+      }
+    },
+    {
+      "id": "control-03",
+      "suite": "holdout",
+      "category": "stop",
+      "speaker": "rms",
+      "phrase": "stop",
+      "expected": null,
+      "pcm_sha256": "f860f72fa580dc0f595d0c44f4671a9e7d856c933d91d34d68af871ab3170e52",
+      "onset_audio_ms": 650,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1100,
+        "decoder_processing_ms": 981.37,
+        "max_decoder_call_ms": 553.78
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1100,
+        "decoder_processing_ms": 828.01,
+        "max_decoder_call_ms": 287.82
+      }
+    },
+    {
+      "id": "control-04",
+      "suite": "holdout",
+      "category": "stop",
+      "speaker": "kal",
+      "phrase": "red panda",
+      "expected": null,
+      "pcm_sha256": "dd16b5b718c90872814e5704c2f6518c88fa9b1250971ebc7746fc4c889d8c19",
+      "onset_audio_ms": 750,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 983.6,
+        "max_decoder_call_ms": 274.76
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1600,
+        "decoder_processing_ms": 1235.46,
+        "max_decoder_call_ms": 576.04
+      }
+    },
+    {
+      "id": "control-05",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "slt",
+      "phrase": "glide approve the plan",
+      "expected": null,
+      "pcm_sha256": "563607db967480331c6878be34b1d2fc1de4bc1e5a33c03e4ef386623486efec",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 1363.88,
+        "max_decoder_call_ms": 268.89
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2100,
+        "decoder_processing_ms": 1317.62,
+        "max_decoder_call_ms": 201.32
+      }
+    },
+    {
+      "id": "control-06",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "awb",
+      "phrase": "please delete the selected draft",
+      "expected": null,
+      "pcm_sha256": "010313d22202a16e89543ff36589f28634a607d3252289be97597aac0ef1d32f",
+      "onset_audio_ms": 800,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1684.77,
+        "max_decoder_call_ms": 441.16
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 2778.93,
+        "max_decoder_call_ms": 705.67
+      }
+    },
+    {
+      "id": "control-07",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "rms",
+      "phrase": "can you open the settings",
+      "expected": null,
+      "pcm_sha256": "4b3adab94732e6575975d956bbd626a1fb50a1023be16af98effcc66bde46704",
+      "onset_audio_ms": 850,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1924.6,
+        "max_decoder_call_ms": 610.46
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 1850,
+        "decoder_processing_ms": 1064.59,
+        "max_decoder_call_ms": 307.7
+      }
+    },
+    {
+      "id": "control-08",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "kal",
+      "phrase": "could you archive the old report",
+      "expected": null,
+      "pcm_sha256": "5c3311606f3ad9971b82fbde7a4249108ab67f4e4351108ef0a417d3588b3aa4",
+      "onset_audio_ms": 900,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1442.52,
+        "max_decoder_call_ms": 324.94
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1183.89,
+        "max_decoder_call_ms": 227.83
+      }
+    },
+    {
+      "id": "control-09",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "slt",
+      "phrase": "would you send that file to everyone",
+      "expected": null,
+      "pcm_sha256": "4f41495dfa14c3ebd0a833374da726c9697759f0b033037117616514ea3b786c",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1082.6,
+        "max_decoder_call_ms": 156.96
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1090.64,
+        "max_decoder_call_ms": 179.01
+      }
+    },
+    {
+      "id": "control-10",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "awb",
+      "phrase": "what is above the chart and please send the invoice",
+      "expected": null,
+      "pcm_sha256": "7975ee46394733277cf84fe7eb82f9c8e15a54f9660db1e20a4e798785b1c888",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3750,
+        "decoder_processing_ms": 1482.4,
+        "max_decoder_call_ms": 305.17
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3750,
+        "decoder_processing_ms": 1140.85,
+        "max_decoder_call_ms": 235.09
+      }
+    },
+    {
+      "id": "control-11",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "rms",
+      "phrase": "where is the help button then click it",
+      "expected": null,
+      "pcm_sha256": "8ce3f18f3c81f1e2be3c80a0ff96cf68418a97cb794972499a8f88658deb75c8",
+      "onset_audio_ms": 550,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1150.92,
+        "max_decoder_call_ms": 221.85
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1218.86,
+        "max_decoder_call_ms": 260.87
+      }
+    },
+    {
+      "id": "control-12",
+      "suite": "holdout",
+      "category": "command",
+      "speaker": "kal",
+      "phrase": "when you are done please open the menu",
+      "expected": null,
+      "pcm_sha256": "43e319a0e57b7e6f91bd29fcf0dcc0497cd3d63d583dfea101847da0f2b88513",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1058.48,
+        "max_decoder_call_ms": 338.38
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 1134.1,
+        "max_decoder_call_ms": 361.93
+      }
+    },
+    {
+      "id": "control-13",
+      "suite": "holdout",
+      "category": "chatter",
+      "speaker": "slt",
+      "phrase": "i will check the calendar after lunch",
+      "expected": null,
+      "pcm_sha256": "5419443cb44651c7ea8e2b87771ee48741a034dbc3c8d00a36de8bcbb1c5a9c3",
+      "onset_audio_ms": 650,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1057.21,
+        "max_decoder_call_ms": 297.98
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1117.34,
+        "max_decoder_call_ms": 331.32
+      }
+    },
+    {
+      "id": "control-14",
+      "suite": "holdout",
+      "category": "chatter",
+      "speaker": "awb",
+      "phrase": "the download appears to be finished",
+      "expected": null,
+      "pcm_sha256": "59a397ebd43bc6b37dd9b4d13218b58bd5b5cdc78f86bdda4c0dfc2be311a442",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 850.75,
+        "max_decoder_call_ms": 138.85
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2800,
+        "decoder_processing_ms": 1007.06,
+        "max_decoder_call_ms": 156.08
+      }
+    },
+    {
+      "id": "control-15",
+      "suite": "holdout",
+      "category": "chatter",
+      "speaker": "rms",
+      "phrase": "she asked which folder was open",
+      "expected": null,
+      "pcm_sha256": "98a62b49ff755be8119acb21d24684a6c70aa3edef87e5a34cfa568d6e4f8ff1",
+      "onset_audio_ms": 800,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1207.35,
+        "max_decoder_call_ms": 350.78
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1050.8,
+        "max_decoder_call_ms": 307.43
+      }
+    },
+    {
+      "id": "control-16",
+      "suite": "holdout",
+      "category": "chatter",
+      "speaker": "kal",
+      "phrase": "we can read the new draft tomorrow",
+      "expected": null,
+      "pcm_sha256": "49534407c284165b4be2e949abef6a1c2cf8b4a6230da3f9dfa08c3f4474f4db",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1106.35,
+        "max_decoder_call_ms": 286.69
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2300,
+        "decoder_processing_ms": 1122.12,
+        "max_decoder_call_ms": 263.59
+      }
+    },
+    {
+      "id": "control-17",
+      "suite": "holdout",
+      "category": "chatter",
+      "speaker": "slt",
+      "phrase": "that tab has been open all morning",
+      "expected": null,
+      "pcm_sha256": "ee767aa297750156125724b426e8e7bb9688f19bbb91d9695021cde87bc33ab1",
+      "onset_audio_ms": 600,
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 1154.15,
+        "max_decoder_call_ms": 277.21
+      },
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 2550,
+        "decoder_processing_ms": 2477.29,
+        "max_decoder_call_ms": 414.91
+      }
+    },
+    {
+      "id": "control-18",
+      "suite": "holdout",
+      "category": "chatter",
+      "speaker": "awb",
+      "phrase": "there might be a warning near the clock",
+      "expected": null,
+      "pcm_sha256": "5d8875d23e7d6de4932871a293a156eba022347165605c58bb0363faddeb7549",
+      "onset_audio_ms": 650,
+      "baseline": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 3948.78,
+        "max_decoder_call_ms": 719.2
+      },
+      "current": {
+        "status": "rejected",
+        "transcript": null,
+        "decision_from_onset_ms": 3050,
+        "decoder_processing_ms": 2711.59,
+        "max_decoder_call_ms": 675.59
+      }
+    },
+    {
+      "id": "control-19",
+      "suite": "holdout",
+      "category": "silence",
+      "speaker": null,
+      "phrase": "",
+      "expected": null,
+      "pcm_sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+      "onset_audio_ms": null,
+      "current": {
+        "status": "no_onset",
+        "transcript": null
+      },
+      "baseline": {
+        "status": "no_onset",
+        "transcript": null
+      }
+    },
+    {
+      "id": "control-20",
+      "suite": "holdout",
+      "category": "steady_tone",
+      "speaker": null,
+      "phrase": "",
+      "expected": null,
+      "pcm_sha256": "b3e94130c5ef8aab041f278a0cf37f659eb3c0e5397f7452be3adc34bcb5acc3",
+      "onset_audio_ms": null,
+      "baseline": {
+        "status": "no_onset",
+        "transcript": null
+      },
+      "current": {
+        "status": "no_onset",
+        "transcript": null
+      }
+    }
+  ]
+}

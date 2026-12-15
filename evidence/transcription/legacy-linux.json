@@ -1,0 +1,119 @@
+{
+  "platform": "Linux",
+  "synthetic": true,
+  "rate": 16000,
+  "trials": [
+    {
+      "question": "what is on the screen",
+      "speaker": "slt",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "what is on the screen",
+      "speaker": "awb",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "rejected"
+    },
+    {
+      "question": "what is on the screen",
+      "speaker": "rms",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "what is on the screen",
+      "speaker": "kal",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "rejected"
+    },
+    {
+      "question": "where is the menu",
+      "speaker": "slt",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "where is the menu",
+      "speaker": "awb",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "where is the menu",
+      "speaker": "rms",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "different"
+    },
+    {
+      "question": "where is the menu",
+      "speaker": "kal",
+      "onset": true,
+      "preroll_500_ms": "rejected",
+      "preroll_1000_ms": "rejected"
+    },
+    {
+      "question": "can you read the text",
+      "speaker": "slt",
+      "onset": true,
+      "preroll_500_ms": "rejected",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "can you read the text",
+      "speaker": "awb",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "can you read the text",
+      "speaker": "rms",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "can you read the text",
+      "speaker": "kal",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "what is the time",
+      "speaker": "slt",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "what is the time",
+      "speaker": "awb",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "what is the time",
+      "speaker": "rms",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    },
+    {
+      "question": "what is the time",
+      "speaker": "kal",
+      "onset": true,
+      "preroll_500_ms": "exact",
+      "preroll_1000_ms": "exact"
+    }
+  ]
+}

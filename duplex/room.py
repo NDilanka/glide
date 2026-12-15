@@ -103,6 +103,7 @@ async def run(browser, args, *, connector=None, exercise=None):
         args.tessdata,
         provider=provider,
         spotter_model=args.spotter_model,
+        question_model=getattr(args, "question_model", None),
     )
     closed = asyncio.Event()
     sharing = False
@@ -248,6 +249,7 @@ async def main():
         "planner-python",
         "speech-model",
         "spotter-model",
+        "question-model",
         "tessdata",
     ]:
         parser.add_argument("--" + name, type=Path, required=name == "tessdata")

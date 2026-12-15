@@ -1,0 +1,121 @@
+"""Independent local transcription of a short completed question candidate."""
+
+import hashlib
+import re
+from pathlib import Path
+from threading import Lock
+
+# Validate the int8 files before handing paths to the native model loader.
+_FILES = {
+    "encoder-epoch-99-avg-1.int8.onnx": "52a48f46c17b19a36fe3927c4d59479bb16eeb2493313ed82c4bf775c2cb8bc8",
+    "decoder-epoch-99-avg-1.int8.onnx": "783cd6b23b8db8e14a43804ecf972ae96e71499cce799e334ab95c961800d797",
+    "joiner-epoch-99-avg-1.int8.onnx": "48de5d6467a2ab1e72cb5c4d828330be06524d877bc458118b6a4198ca031357",
+    "tokens.txt": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb",
+}
+
+
+_WHISPER_SHA256 = "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f"
+
+
+def _whisper_text(text):
+    if any(mark in text for mark in "[](){}<>♪♫"):
+        return ""
+    return " ".join(
+        re.findall(r"[^\W_]+(?:'[^\W_]+)*", text.casefold().replace("’", "'"))
+    )
+
+
+def _whisper_samples(samples, rate):
+    import numpy as np
+
+    if rate == 16000:
+        return samples
+    if rate > 16000:
+        # Windowed-sinc low-pass removes frequencies above the new Nyquist limit.
+        x = np.arange(-40, 41)
+        kernel = np.sinc(2 * 7200 / rate * x) * np.hamming(len(x))
+        samples = np.convolve(
+            samples, (kernel / kernel.sum()).astype(np.float32), mode="same"
+        )
+    return np.interp(
+        np.arange(0, len(samples), rate / 16000), np.arange(len(samples)), samples
+    ).astype(np.float32)
+
+
+class QuestionVerifier:
+    """Load a local Whisper file or Zipformer directory once for short endpoints."""
+
+    def __init__(self, model_directory):
+        root = Path(model_directory).expanduser()
+        self._whisper = None
+        if root.is_file():
+            with root.open("rb") as source:
+                if hashlib.file_digest(source, "sha256").hexdigest() != _WHISPER_SHA256:
+                    raise ValueError(
+                        f"Unexpected Whisper question model file: {root.name}"
+                    )
+            from pywhispercpp.model import Model
+
+            self._whisper = Model(
+                str(root.resolve()),
+                n_threads=2,
+                context_params={"use_gpu": False},
+                language="en",
+                no_context=True,
+                no_timestamps=True,
+                initial_prompt="",
+                max_tokens=26,
+                greedy={"best_of": 1},
+                temperature_inc=0.0,
+                single_segment=True,
+                print_progress=False,
+                print_timestamps=False,
+                print_realtime=False,
+                audio_ctx=384,
+            )
+            self._lock = Lock()
+            return
+
+        if not root.is_dir():
+            raise FileNotFoundError(f"Question model path does not exist: {root}")
+        import sherpa_onnx
+
+        paths = {}
+        for name, digest in _FILES.items():
+            path = root / name
+            with path.open("rb") as source:
+                if hashlib.file_digest(source, "sha256").hexdigest() != digest:
+                    raise ValueError(
+                        f"Unexpected Zipformer question model file: {name}"
+                    )
+            paths[path.stem.split("-")[0]] = str(path)
+
+        self._engine = sherpa_onnx.OfflineRecognizer.from_transducer(
+            **paths, provider="cpu", num_threads=1, decoding_method="greedy_search"
+        )
+
+    def __call__(self, pcm, rate):
+        import numpy as np
+
+        if (
+            not isinstance(rate, int)
+            or not 8000 <= rate <= 192000
+            or len(pcm) % 2
+            or not rate // 2 <= len(pcm) <= 8 * rate
+        ):
+            return ""
+        samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+        if self._whisper is not None:
+            # Retired and current capture workers may briefly overlap. Whisper
+            # has one mutable native context, so a busy verifier abstains.
+            if not self._lock.acquire(blocking=False):
+                return ""
+            try:
+                segments = self._whisper.transcribe(_whisper_samples(samples, rate))
+                return _whisper_text(" ".join(segment.text for segment in segments))
+            finally:
+                self._lock.release()
+        stream = self._engine.create_stream()
+        stream.accept_waveform(rate, samples)
+        self._engine.decode_stream(stream)
+        return " ".join(stream.result.text.lower().split())

@@ -20,11 +20,13 @@ Turn on **Microphone** and **Spoken replies** separately. Under **When I speak o
 | Quiet the reply | Detect speech after echo filtering and interrupt the active reply. The displayed answer stays visible. |
 | Quiet and answer my question | Interrupt the reply, decode one question locally, and start a new local turn if accepted. |
 
-Try sharing a window showing a few lines of sample text. Type “What is on the screen?” During the spoken reply ask “Where is the menu?” without saying Glide. Between replies, start spoken questions with “Glide”. If recognition fails, use the text box. The optional GGUF can answer more broadly than the literal text reader. A question can produce an incorrect answer.
+Try sharing a window showing a few lines of sample text. Type “What is on the screen?” During the spoken reply ask “Where is the menu?” without saying Glide. Between replies, start spoken questions with “Glide”. Use **Edit question** to correct the last question or **Type missed question** to enter one that Glide missed. **Ask locally** submits the edited text to the local responder. It leaves the separate text box for remote previews untouched. The optional GGUF can answer more broadly than the literal text reader. A question can produce an incorrect answer.
 
 This is experimental. Anyone nearby could trigger it. On a speech onset, the recognizer uses up to 500 ms of recent echo-filtered audio in memory to preserve the beginning of the question and processes at most eight seconds in total. It accepts one completed question per interruption. Changing the mode, losing the microphone, stopping the reply, replacing the turn or changing the shared view invalidates an unfinished question. The follow-up never inherits a remote send approval. The session has no desktop action dispatcher. Keep Stop and Escape available.
 
-See the [measurements and reproduction steps](../evidence/conversation/README.md) and the [comparison with Freefall](../voice/FREEFALL.md).
+A separate worker decodes the question so that Stop can continue listening. A short, uncertain question can receive a second reading at 95% speed. With an [optional local verifier](../voice/SETUP.md#optional-question-verifier), **Review wording** can offer an uncertain transcript for editing. Read it carefully. It can contain incorrect words. Glide waits for **Ask locally** before using a suggestion. **Discard** clears the edit field. A replacement turn, a changed view or Escape clears the correction.
+
+See the [transcription comparison](../evidence/transcription/README.md), [interruption measurements and reproduction steps](../evidence/conversation/README.md) and the [comparison with Freefall](../voice/FREEFALL.md).
 
 ## Optional OpenAI image review
 

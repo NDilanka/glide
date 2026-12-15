@@ -4,6 +4,7 @@ import argparse
 import json
 import platform
 import queue
+import re
 import threading
 import time
 import tkinter as tk
@@ -15,11 +16,26 @@ from .session import VoiceSession
 CONTROL_SECONDS = 4
 FOLLOWUP_SECONDS = 5
 TRIALS = 3
+SCORED_QUESTIONS = (
+    "What is on the screen?",
+    "Where is the menu?",
+    "Can you read the text?",
+)
+
+
+def spoken_words(text):
+    return re.findall(r"\w+(?:['’]\w+)*", text.casefold())
 
 
 class ConversationCheck:
-    def __init__(self, root, session, *, control_only=False):
+    def __init__(self, root, session, *, control_only=False, score_questions=False):
+        if control_only and score_questions:
+            raise ValueError(
+                "The silent control and scored questions are separate modes."
+            )
         self.trials = 0 if control_only else TRIALS
+        self.control_trials = 0 if score_questions else 1
+        self.score_questions = score_questions
         self.root = root
         self.session = session
         self.stage = "consent"
@@ -61,6 +77,12 @@ class ConversationCheck:
                 "Silent check only. Stay silent for four seconds while Glide speaks. "
                 "Glide stops playback when the green cue ends. No questions in this check. "
                 "The report contains only timing, levels and outcomes."
+            )
+        elif score_questions:
+            self.instruction.set(
+                "This local check uses your microphone and speaker. Read one displayed "
+                "question aloud in each of three trials. The report records whether the "
+                "words matched exactly. It contains no audio or transcripts."
             )
         message = ttk.Frame(panel, width=width, height=line_height * 5)
         message.pack(fill="x", pady=(12, 0))
@@ -126,13 +148,13 @@ class ConversationCheck:
             self.session.set_yield_on_voice(True, followups=True)
             self.session.start(consent=True)
         elif self.stage == "ready":
-            control = not self.results
+            trial = len(self.results) + 1 - self.control_trials
             self.target = threading.Event()
             self.session.arm(self.target)
             self.before = self.session.filtered_frames
             self.observation = {
-                "control": control,
-                "trial": len(self.results),
+                "control": trial == 0,
+                "trial": trial,
                 "cue_ms": None,
                 "yielded": False,
                 "yield_detection_ms": None,
@@ -142,6 +164,8 @@ class ConversationCheck:
                 "explicit_stop": False,
                 "speaker_report": None,
             }
+            if self.score_questions:
+                self.observation["matched_exact"] = False
             self.cued_at = None
             self.yield_at = None
             self.playback_ended = None
@@ -154,13 +178,20 @@ class ConversationCheck:
     def ready(self):
         self.stage = "ready"
         self.deadline = time.monotonic() + 55
-        trial = len(self.results)
+        trial = len(self.results) + 1 - self.control_trials
         if trial:
             self.progress.set(f"Question {trial} of {TRIALS}")
-            self.instruction.set(
-                "When the cue turns green, ask any natural question once. "
-                "For example, “What is on the screen?” No wake word. Then pause."
-            )
+            if self.score_questions:
+                self.instruction.set(
+                    "When the cue turns green, read this question aloud once. "
+                    "No wake word. Then pause.\n\n"
+                    f"{SCORED_QUESTIONS[trial - 1]}"
+                )
+            else:
+                self.instruction.set(
+                    "When the cue turns green, ask any natural question once. "
+                    "For example, “What is on the screen?” No wake word. Then pause."
+                )
             self.action.configure(text=f"Start question {trial}", state="normal")
         else:
             self.progress.set("Silent control")
@@ -246,7 +277,7 @@ class ConversationCheck:
         self.observation = None
         for button in self.review_buttons:
             button.pack_forget()
-        if len(self.results) == self.trials + 1:
+        if len(self.results) == self.trials + self.control_trials:
             self.finish(
                 "completed",
                 "All observations were recorded. You can close this window.",
@@ -266,7 +297,7 @@ class ConversationCheck:
         self.stage = "finished"
         self.status = status
         self.deadline = time.monotonic() + 35
-        complete = len(self.results) == self.trials + 1 and all(
+        complete = len(self.results) == self.trials + self.control_trials and all(
             row["speaker_report"] is not None for row in self.results
         )
         self.passed = (
@@ -275,15 +306,24 @@ class ConversationCheck:
                 not row["explicit_stop"] and row["cue_ms"] is not None
                 for row in self.results
             )
-            and not self.results[0]["yielded"]
-            and self.results[0]["playback_pending_before_cutoff"]
-            and self.results[0]["cue_ms"] >= 1000 * CONTROL_SECONDS
-            and self.results[0]["speaker_report"] == "kept_speaking"
+            and (
+                not self.control_trials
+                or (
+                    not self.results[0]["yielded"]
+                    and self.results[0]["playback_pending_before_cutoff"]
+                    and self.results[0]["cue_ms"] >= 1000 * CONTROL_SECONDS
+                    and self.results[0]["speaker_report"] == "kept_speaking"
+                )
+            )
             and all(
                 row["yielded"]
                 and row["followup"]
                 and row["speaker_report"] == "went_quiet"
-                for row in self.results[1:]
+                and (
+                    not self.score_questions
+                    or (row["matched_exact"] and row["gaps"] == 0)
+                )
+                for row in self.results[self.control_trials :]
             )
         )
         self.progress.set("Check complete" if complete else "Check ended")
@@ -294,22 +334,20 @@ class ConversationCheck:
         for button in self.review_buttons:
             button.pack_forget()
         self.cancel.focus_set()
-        print(
-            json.dumps(
-                {
-                    "protocol": "conversation_check",
-                    "version": 2,
-                    "control_only": self.trials == 0,
-                    "platform": platform.system(),
-                    "status": status,
-                    "complete": complete,
-                    "passed": self.passed,
-                    "echo_available": self.echo_available,
-                    "trials": self.results,
-                }
-            ),
-            flush=True,
-        )
+        report = {
+            "protocol": "conversation_check",
+            "version": 2,
+            "control_only": self.trials == 0,
+            "platform": platform.system(),
+            "status": status,
+            "complete": complete,
+            "passed": self.passed,
+            "echo_available": self.echo_available,
+            "trials": self.results,
+        }
+        if self.score_questions:
+            report["score_questions"] = True
+        print(json.dumps(report), flush=True)
 
     def close(self):
         self.finish("declined" if self.stage == "consent" else "ended_early", "")
@@ -351,6 +389,11 @@ class ConversationCheck:
                     observation["followup"] = event.kind == "followup"
                     observation["unheard"] = event.kind == "unheard"
                     observation["followup_ms"] = round((now - self.yield_at) * 1000)
+                    if self.score_questions and observation["followup"]:
+                        expected = SCORED_QUESTIONS[observation["trial"] - 1]
+                        observation["matched_exact"] = spoken_words(
+                            event.text
+                        ) == spoken_words(expected)
                 self.ask()
 
     def tick(self):
@@ -388,13 +431,19 @@ class ConversationCheck:
         self.poll_timer = self.root.after(35, self.tick)
 
 
-def run(model, *, control_only=False):
+def run(model, *, control_only=False, score_questions=False, question_model=None):
     root = tk.Tk()
     session = VoiceSession(
-        model, vocabulary="hybrid", diagnostics=True, review_questions=True
+        model,
+        vocabulary="hybrid",
+        diagnostics=True,
+        review_questions=True,
+        question_model=question_model,
     )
     try:
-        check = ConversationCheck(root, session, control_only=control_only)
+        check = ConversationCheck(
+            root, session, control_only=control_only, score_questions=score_questions
+        )
         root.mainloop()
     finally:
         session.close()
@@ -406,6 +455,22 @@ def run(model, *, control_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
-    parser.add_argument("--control-only", action="store_true")
+    parser.add_argument("--question-model", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--control-only", action="store_true", help="run the silent control alone"
+    )
+    mode.add_argument(
+        "--score-questions",
+        action="store_true",
+        help="score the words in three scripted questions",
+    )
     args = parser.parse_args()
-    raise SystemExit(run(args.model, control_only=args.control_only))
+    raise SystemExit(
+        run(
+            args.model,
+            control_only=args.control_only,
+            score_questions=args.score_questions,
+            question_model=args.question_model,
+        )
+    )

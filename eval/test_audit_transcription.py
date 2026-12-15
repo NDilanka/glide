@@ -1,0 +1,132 @@
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from eval import audit_transcription as transcription
+
+
+def fixture():
+    path = transcription.ROOT / transcription.EVIDENCE / "paired-linux.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def unpaired_fixture(verifier):
+    data = fixture()
+    del data["baseline_sha256"]
+    data["verifier"] = verifier
+    for row in data["trials"]:
+        del row["baseline"]
+    for group in data["summary"].values():
+        del group["baseline"]
+    return data
+
+
+class TranscriptionAuditTests(unittest.TestCase):
+    def test_saved_reports_are_consistent_and_distinguish_pcm(self):
+        result = transcription.audit()
+        self.assertTrue(result["ok"], result["failures"])
+        pcm = result["cross_platform_pcm"]
+        self.assertFalse(pcm["same_fixture_sha256"])
+        self.assertTrue(pcm["differing_pcm_trials"])
+        self.assertEqual(
+            pcm["matching_pcm_trials"] + len(pcm["differing_pcm_trials"]),
+            len(transcription.corpus("all")),
+        )
+
+    def test_report_rejects_changes_to_baseline_metadata_labels_and_totals(self):
+        for path, value, message in (
+            (("baseline_sha256",), "0" * 64, "baseline SHA-256"),
+            (("trials", 0, "phrase"), "changed phrase", "metadata"),
+            (
+                ("trials", 0, "current", "transcript"),
+                "different words",
+                "status should",
+            ),
+            (("summary", "original_questions", "onsets"), 0, "summary disagrees"),
+        ):
+            with self.subTest(path=path):
+                data = fixture()
+                field = data
+                for key in path[:-1]:
+                    field = field[key]
+                field[path[-1]] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    transcription.audit_report(data, "Linux")
+
+    def test_optional_replays_require_same_platform_pcm(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            evidence = root / transcription.EVIDENCE
+            evidence.mkdir(parents=True)
+            for path in (transcription.ROOT / transcription.EVIDENCE).glob(
+                "paired-*.json"
+            ):
+                shutil.copyfile(path, evidence / path.name)
+            self.assertTrue(transcription.audit(root)["ok"])
+
+            for kind, verifier in (
+                ("single", None),
+                ("verified", "test-verifier"),
+                ("whisper", transcription.WHISPER_VERIFIER),
+            ):
+                with self.subTest(kind=kind):
+                    data = unpaired_fixture(verifier)
+                    path = evidence / f"{kind}-linux.json"
+                    name = path.relative_to(root).as_posix()
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    result = transcription.audit(root)
+                    self.assertTrue(result["ok"], result["failures"])
+                    self.assertIn(name, result["reports"])
+
+                    data["trials"][0]["pcm_sha256"] = "0" * 64
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    result = transcription.audit(root)
+                    self.assertFalse(result["ok"])
+                    self.assertIn("pcm_sha256 differs", result["failures"][name])
+                    path.unlink()
+
+    def test_whisper_counts_drafts_separately_from_outcomes(self):
+        data = unpaired_fixture(transcription.WHISPER_VERIFIER)
+        rejected = [
+            row for row in data["trials"] if row["current"]["status"] == "rejected"
+        ]
+        exact, mismatch = [row for row in rejected if row["expected"] is not None][:2]
+        control = next(row for row in rejected if row["expected"] is None)
+        exact["current"]["suggestion"] = exact["expected"]
+        mismatch["current"]["suggestion"] = "where did the report go"
+        control["current"]["suggestion"] = "where is the menu"
+        data["trials"][-1]["current"]["suggestion"] = None
+
+        report = transcription.audit_report(data, "Linux", kind="whisper")
+        self.assertEqual(report["summary"], data["summary"])
+        self.assertEqual(
+            report["suggestions"], {"exact": 1, "mismatch": 1, "control": 1}
+        )
+
+        for row, suggestion in (
+            (exact, "please send the invoice"),
+            (exact, 1),
+            (data["trials"][0], "where is the menu"),
+            (data["trials"][-1], "where is the menu"),
+        ):
+            with self.subTest(trial=row["id"], suggestion=suggestion):
+                old = row["current"].get("suggestion")
+                row["current"]["suggestion"] = suggestion
+                with self.assertRaisesRegex(
+                    ValueError, "suggestion must be a question"
+                ):
+                    transcription.audit_report(data, "Linux", kind="whisper")
+                row["current"]["suggestion"] = old
+
+    def test_suggestions_cannot_appear_in_other_replays_or_baseline(self):
+        data = unpaired_fixture(None)
+        data["trials"][0]["current"]["suggestion"] = None
+        with self.assertRaisesRegex(ValueError, "current: fields"):
+            transcription.audit_report(data, "Linux", kind="single")
+        data = fixture()
+        data["verifier"] = transcription.WHISPER_VERIFIER
+        data["trials"][0]["baseline"]["suggestion"] = None
+        with self.assertRaisesRegex(ValueError, "baseline: fields"):
+            transcription.audit_report(data, "Linux", kind="whisper")

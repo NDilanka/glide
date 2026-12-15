@@ -12,6 +12,8 @@ from .speech import _Playback
 
 class ConversationTests(unittest.TestCase):
     def test_config_and_review_scope(self):
+        with self.assertRaises(ValueError):
+            VoiceSession(vocabulary="hybrid", question_model="unused")
         with closing(VoiceSession(vocabulary="hybrid")) as v:
             with self.assertRaises(ValueError):
                 v.set_yield_on_voice(True, followups=True)
@@ -92,6 +94,7 @@ class ConversationTests(unittest.TestCase):
             "stop",
             "mute",
             "replace",
+            "playback",
             "gap",
             "mode",
             "end",
@@ -119,9 +122,16 @@ class ConversationTests(unittest.TestCase):
             detector.return_value.onset_ms = 150
             detector.return_value.feed.side_effect = [False] * 14 + [True]
             decoder.return_value.expired = False
-            decoder.return_value.feed.return_value = None
+            preroll_done = threading.Event()
+
+            def feed(block):
+                if decoder.return_value.feed.call_count == 10:
+                    preroll_done.set()
+
+            decoder.return_value.feed.side_effect = feed
             for _ in range(15):
                 voice._conversation(*args)
+            self.assertTrue(preroll_done.wait(2))
             self.assertEqual(decoder.return_value.feed.call_count, 10)
             event = voice.events.get_nowait()
             self.assertEqual((event.kind, event.latency_ms), ("yield", 150))
@@ -136,6 +146,11 @@ class ConversationTests(unittest.TestCase):
                 voice.dismiss_followup()
             elif boundary == "replace":
                 voice.arm(threading.Event())
+            elif boundary == "playback":
+                with patch.object(voice._speech, "speak_text"):
+                    voice.speak_text(
+                        "A replacement reply.", consent=True, target=target
+                    )
             elif boundary == "gap":
                 with voice._state:
                     voice._boundary()
@@ -143,8 +158,12 @@ class ConversationTests(unittest.TestCase):
                 voice.set_yield_on_voice(False)
             elif boundary == "end":
                 voice.close()
+            decoder.return_value.feed.side_effect = None
             decoder.return_value.feed.return_value = "where is the menu"
             voice._conversation(*args)
+            voice._followup_worker.thread.join(2)
+            self.assertFalse(voice._followup_worker.thread.is_alive())
+            voice._advance_followup(candidate, generation, target, capture)
             if boundary == "none":
                 answer = voice.events.get_nowait()
                 self.assertEqual(answer.kind, "followup")

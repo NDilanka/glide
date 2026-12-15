@@ -34,8 +34,10 @@ class StartReview:
 def conversation(args, rate):
     # The mock device context restores sys.modules. Keep native bindings
     # loaded across rates so pybind types are registered only once.
-    if args.spotter_model:
+    if args.spotter_model or (args.question_model and args.question_model.is_dir()):
         importlib.import_module("sherpa_onnx")
+    if args.question_model and args.question_model.is_file():
+        importlib.import_module("pywhispercpp.model")
     importlib.import_module("vosk")
     device = OfflineAudio()
     device.rate = rate
@@ -54,6 +56,7 @@ def conversation(args, rate):
                 provider=StartReview(provider),
                 speak=True,
                 spotter_model=args.spotter_model,
+                question_model=args.question_model,
             )
         ) as session,
     ):
@@ -61,8 +64,10 @@ def conversation(args, rate):
         events = Events(session)
         session.start_screen(lambda: source, 0.1)
         assert "Lemon" in events.wait("screen").text
+        startup = time.perf_counter()
         session.enable_microphone(consent=True)
-        events.wait("ready")
+        events.wait("ready", 35)
+        startup_ms = round((time.perf_counter() - startup) * 1000)
         first = session.submit("read sample summary")
         assert events.wait("draft").turn == first
         assert events.wait("done").turn == first and device.rendered.wait(10)
@@ -91,8 +96,10 @@ def conversation(args, rate):
         session.cancel()
         return {
             "rate": rate,
+            "startup_ms": startup_ms,
             "provider": "local GGUF" if args.gguf else "literal",
             "spotter": bool(args.spotter_model),
+            "question_verifier": bool(args.question_model),
             "synthesized_reply": True,
             "speaker_aborted": True,
             "onset_to_observed_abort_ms": delay,
@@ -111,6 +118,7 @@ if __name__ == "__main__":
     parser.add_argument("--planner-python", type=Path)
     parser.add_argument("--gguf", type=Path)
     parser.add_argument("--spotter-model", type=Path)
+    parser.add_argument("--question-model", type=Path)
     args = parser.parse_args()
     if bool(args.gguf) != bool(args.planner_python):
         parser.error("Pass --planner-python and --gguf together.")

@@ -40,3 +40,11 @@ Rerunning Linux language setup can remove the optional voice packages. With your
 ```
 
 On Windows, use `windows\Setup-Voice.cmd --repair-deps` from the runtime folder. Repair reads existing model folders and uses PyPI for any missing packages. If a model fails verification, choose an empty model location for a fresh installation.
+
+## Optional question verifier
+
+Live conversation works with Vosk alone. For a second local reading of uncertain questions, install `pywhispercpp==1.5.1` in the same panel environment and supply the [base.en Q5_1 model file](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.en-q5_1.bin). Add `--question-model PATH_TO_GGML_FILE` to `glide_launcher.py` or `python -m duplex.room`. Use the ordinary speech model alongside it. The file is checked against SHA-256 `4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f` before loading.
+
+For comparison, the same flag accepts a directory with the three int8 ONNX files and tokens.txt from [Zipformer English 2023-06-26](https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-en-2023-06-26/tree/11a70a47ec5fd969c17b8d0818681d222a147781). Use `sherpa-onnx==2.0.4` for this backend. The [loader](question_verifier.py) checks the four files. If a requested model fails validation or the package is missing, audio startup fails. Remove the flag to return to the default.
+
+Neither verifier is bundled or downloaded automatically. Both add CPU and memory cost. They only process short question candidates after an interruption, with microphone and follow-up mode enabled. They cannot approve or execute a task. See the [measured trade-offs](../evidence/transcription/README.md).

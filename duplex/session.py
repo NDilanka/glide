@@ -71,12 +71,14 @@ class DuplexSession:
         speak=False,
         provider=None,
         spotter_model=None,
+        question_model=None,
     ):
         self.voice = VoiceSession(
             model_path,
             vocabulary="hybrid",
             spotter_model=spotter_model,
             review_questions=True,
+            question_model=question_model,
         )
         self.voice.set_hands_free(True)
         self._speak = speak is True
@@ -105,7 +107,8 @@ class DuplexSession:
                 result = [
                     e
                     for e in result
-                    if e.kind not in {"text", "tool", "done", "yield", "unheard"}
+                    if e.kind
+                    not in {"text", "tool", "done", "yield", "unheard", "suggestion"}
                 ]
             return result
 
@@ -185,6 +188,8 @@ class DuplexSession:
                             "unheard",
                             "I missed the question. Try typing it or start with Glide.",
                         )
+                        if event.text:
+                            self._event("suggestion", event.text)
                 elif event.kind == "dictation" and event.target is None:
                     self.submit(event.text)
                 elif event.kind == "error":
@@ -304,7 +309,8 @@ class DuplexSession:
             (
                 e
                 for e in self._events
-                if e.kind not in {"text", "tool", "done", "yield", "unheard"}
+                if e.kind
+                not in {"text", "tool", "done", "yield", "unheard", "suggestion"}
             ),
             maxlen=128,
         )

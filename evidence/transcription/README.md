@@ -1,0 +1,57 @@
+# Follow-up transcription · December 15, 2026
+
+[Use Live conversation](../../duplex/SESSION.md#talking-over-a-reply) · [Previous checks](../conversation/README.md) · [Offline verifier setup](../../voice/SETUP.md#optional-question-verifier)
+
+## Exact words in synthetic speech
+
+The original Linux sweep scored 10/16 exact. Running that same two-buffer script with the changed recognizer produced [14/16 on Linux](legacy-linux.json) and [12/16 on Windows](legacy-windows.json) at the production 500 ms buffer. These are four English questions in four synthetic voices. A word-for-word match is stricter than triggering playback interruption or recognizing that someone asked a question.
+
+In the primary comparison, both decoders received the same audio on each machine. We alternated which decoder ran first on successive trials. The baseline is the decoder from commit `245220c`. The candidate uses the default local Vosk model and a second reading of short uncertain endpoints at 95% speed. Each row counts the full set of questions, including rejects.
+
+| Paired replay | Baseline exact | New exact | New wrong wording | New rejected |
+| --- | ---: | ---: | ---: | ---: |
+| [Linux, original](paired-linux.json) | 10/16 | 13/16 | 0 | 3 |
+| [Windows, original](paired-windows.json) | 11/16 | 12/16 | 0 | 4 |
+| [Linux, additional questions](paired-linux.json) | 6/24 | 8/24 | 2 | 14 |
+| [Windows, additional questions](paired-windows.json) | 6/24 | 8/24 | 2 | 14 |
+
+All 40 questions triggered voice activity on each platform. Each decoder accepted zero of the 20 controls on each platform. The 18 spoken controls include Stop phrases, commands and conversation. Silence and a steady tone did not trigger speech activity. These controls test question acceptance. They do not establish that a Stop command will be recognized by the separate command listener.
+
+The [60-case corpus](../../voice/bench_questions.py) adds 24 distinct questions and 20 controls to the original 16. The additional questions were held back from the initial decoder work. They are now a regression set. FFmpeg with Flite generated audio independently on each machine at 16 kHz. Only 16 of the 60 PCM hashes were identical across platforms. We compare within each machine. Independent native decoder runs can also give different results when other decodes are interleaved. The [Linux candidate-only replay](single-linux.json) scored 14/16 and 7/24. The data do not justify a single accuracy percentage for human speech.
+
+The median decision point on the audio timeline stayed at 1.85 seconds after detected onset for the original prompts and 2.8 seconds for the additional questions. Median decoder compute on the additional questions rose from 801 to 969 ms on Linux and 1,165 to 1,313 ms on Windows. These are offline timings. The live session moves recognition off the Stop listener, bounds queued audio to 40 frames of 50 ms each, and discards an interrupted or incomplete capture. A Stop result on the same frame takes priority. [Worker tests](../../voice/test_followup_worker.py) exercise late results, a stalled recognizer and a real Vosk Stop fixture.
+
+## Optional second models
+
+Zipformer made no difference to automatic transcripts across all 60 cases when compared with the separate Linux candidate-only and Windows paired candidate runs. See [Linux](verified-linux.json) and [Windows](verified-windows.json). These two captures predate the manual suggestion field. Neither verifier is enabled by default.
+
+The optional local Whisper model runs on uncertain question endpoints of at most four seconds. The [Linux replay](whisper-linux.json) automatically matched 14/16 original and 8/24 additional questions. The [Windows replay](whisper-windows.json) matched 12/16 and 8/24. On each platform two of the additional questions were accepted with wrong wording. No controls produced an answer or a suggestion. In addition to the automatic answers, each platform produced seven review suggestions. On Linux four additional questions had exact suggestions. On Windows one original and three additional questions had exact suggestions. Three suggestions on each machine were wrong.
+
+**Review wording** opens an editable local draft. **Ask locally** explicitly starts a new turn. Suggestions do not count as automatic answers. A separate field keeps corrections out of the remote preview. The browser tests inject a suggestion to exercise the review controls deterministically. The decoder tests above measure actual suggestions.
+
+## Reproduce
+
+Run the following from the runtime root. Only the first command uses solely the saved reports and Python's standard library. It recalculates the outcome labels and totals, checks the baseline source digest and compares the reported hashes of individual clips. It cannot authenticate a capture or reconstruct its audio.
+
+```sh
+python -B -S eval/audit_transcription.py
+git show 245220c:voice/followup.py > /tmp/glide-original.py
+python -m voice.bench_questions --model VOSK --baseline /tmp/glide-original.py --write-fixtures questions.zip --output paired.json
+python -m voice.bench_questions --model VOSK --fixtures questions.zip --output single.json
+python -m voice.bench_questions --model VOSK --fixtures questions.zip --question-model ggml-base.en-q5_1.bin --output whisper.json
+python -m voice.check_questions --model VOSK
+python -m duplex.check_room_conversation --model VOSK --tessdata TESSDATA --question-model ggml-base.en-q5_1.bin --repeat 3
+python -m duplex.check_conversation --model VOSK --tessdata TESSDATA --gguf QWEN --planner-python PYTHON --spotter-model SHERPA
+```
+
+Replace the model, interpreter and OCR paths with local paths. The baseline comparison requires the historical Git revision. Only pass a trusted Python file to `--baseline`, which imports it. For a cross-machine comparison on identical audio, copy the generated ZIP and use `--fixtures` on both machines. The archive contains only generated PCM and prompt metadata. Add `--edge` to the browser command on Windows.
+
+For an attended check use `python -m voice.conversation_check --model VOSK --score-questions`. It requires local consent and displays three scripted questions. It compares words locally, ignoring capitalization and punctuation, and records only match flags, timing, levels and outcomes. A complete pass also requires audible cutoff reported by the participant, no Stop and zero capture gaps.
+
+## Integrated device-free tests
+
+The final browser sequence passed three times in [Chromium on Linux](review-linux.json) and three times in [Edge on Windows](review-windows.json). Each trial used generated window pixels and simulated audio devices. It checked opt-in, speaker interruption, a recognized follow-up, a visible label from OCR, editing, discard, local resubmission, a simulated uncertain suggestion with zero automatic submissions, and Escape cleanup. The browser runs used the optional Whisper model.
+
+An [earlier Edge batch](correction-early-windows.json) with Zipformer timed out once in three attempts. It recorded no stage. The updated harness records a stage for failures and remembers the microphone-ready event even if another status immediately replaces it. It allows 20 seconds for startup, previously 10, and 60 seconds for the whole test, previously 42. The original timeout remains unexplained.
+
+Local Qwen with the Stop keyword verifier and default question recognizer passed at 16 and 44.1 kHz on [Linux](gguf-linux.json) and [Windows](gguf-windows.json). Each test interrupted a synthesized reply, accepted exactly one question and produced an answer containing the visible label. Simulated cancellation was observed at 180 ms, sampled at 50 ms intervals. These values cannot measure a physical speaker or microphone. One earlier Windows attempt failed the 12-second readiness deadline. With startup measured separately and a 35-second readiness budget, the final Windows runs took 2.23 and 2.17 seconds to become ready. This does not establish a worst-case startup time.

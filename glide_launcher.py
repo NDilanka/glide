@@ -93,6 +93,11 @@ def arguments(argv=None):
     parser.add_argument(
         "--speech-model", type=Path, default=ROOT / "vosk-model-small-en-us-0.15"
     )
+    parser.add_argument(
+        "--question-model",
+        type=Path,
+        help="Optional local Whisper file or Zipformer folder for Live conversation",
+    )
     parser.add_argument("--spotter-model", type=Path, default=ROOT / SPOTTER_DIR)
     parser.add_argument(
         "--edge", action=argparse.BooleanOptionalAction, default=WINDOWS
@@ -114,6 +119,7 @@ def arguments(argv=None):
         "output_dir",
         "speech_model",
         "spotter_model",
+        "question_model",
         "vlm_python",
         "model_dir",
     ):
@@ -318,6 +324,8 @@ def panel_command(args, readiness, panel):
             command.extend(["--vocabulary", "catalog"])
             if not readiness.spoken_status:
                 command.append("--no-spoken-status")
+        if panel == "conversation" and getattr(args, "question_model", None):
+            command.extend(["--question-model", str(args.question_model)])
         if readiness.spotter:
             command.extend(["--spotter-model", str(args.spotter_model)])
     return command

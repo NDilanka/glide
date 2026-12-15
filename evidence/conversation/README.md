@@ -2,6 +2,8 @@
 
 [Use the feature](../../duplex/SESSION.md#talking-over-a-reply) · [Freefall source notes](../../voice/FREEFALL.md) · [Previous experiments](../field/README.md)
 
+The [new transcription comparison](../transcription/README.md) tests changes made after these measurements.
+
 ## Attended Windows check
 
 The laptop user enabled audio locally and started each trial. A neutral, synthesized status message played during a green cue. All three spoken attempts generated a playback interruption and one accepted local question each. The participant reported that the speaker went quiet each time. The 44.1 kHz stream reported zero gaps and zero explicit Stop commands. This check never opens an application, sends data to a provider, or performs a desktop action.

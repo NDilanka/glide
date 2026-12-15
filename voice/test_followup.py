@@ -80,6 +80,84 @@ class FollowupTest(unittest.TestCase):
                 self.assertIsNone(self.capture.feed(self.block))
                 self.assertTrue(self.capture.expired)
 
+    def test_read_only_question_forms_and_imperatives(self):
+        self.decoder.AcceptWaveform.return_value = True
+        for phrase, allowed in (
+            ("can you tell me where the header is", True),
+            ("could you read these headings", True),
+            ("would you explain the highlighted warning", True),
+            ("did the dialog close", True),
+            ("do they match", True),
+            ("does that look right", True),
+            ("has the spinner stopped", True),
+            ("have we reached the bottom", True),
+            ("can this panel scroll", True),
+            ("would you click the highlighted button", False),
+            ("could you read this then approve the plan", False),
+            ("would you tell me the title and erase the file", False),
+            ("do this now", False),
+            ("have the app open the file", False),
+        ):
+            with self.subTest(phrase=phrase):
+                self.capture.reset()
+                self.decoder.Result.return_value = result(phrase)
+                self.assertEqual(
+                    self.capture.feed(self.block), phrase if allowed else None
+                )
+
+    def test_retry_requires_agreement_and_full_confidence(self):
+        cases = [
+            ("which it folder is open", "it", "which folder is open", 1, True),
+            ("where is the button", "is", "where is the button", 1, True),
+            ("have you read this label", "have", "can you read this label", 1, True),
+            ("where is the button", "is", "where is the button", 0.6, False),
+            ("where is the button", "is", "where is the menu", 1, False),
+            ("which file is not open", "not", "which file is open", 1, False),
+        ]
+        self.decoder.AcceptWaveform.return_value = True
+        for original, weak, reread, conf, accepted in cases:
+            with self.subTest(original=original, reread=reread, confidence=conf):
+                self.capture.reset()
+                primary = json.loads(result(original))
+                for word in primary["result"]:
+                    if word["word"] == weak:
+                        word["conf"] = 0.4
+                self.decoder.Result.return_value = json.dumps(primary)
+                with patch(
+                    "voice.followup.slower_reading",
+                    return_value=json.loads(result(reread, conf)),
+                ) as retry:
+                    self.assertEqual(
+                        self.capture.feed(self.block), reread if accepted else None
+                    )
+                    retry.assert_called_once()
+                self.assertTrue(self.capture.expired)
+                self.assertFalse(self.capture._audio)
+
+    def test_retry_skips_commands_and_long_captures(self):
+        with patch("voice.followup.slower_reading") as retry:
+            self.decoder.AcceptWaveform.return_value = True
+            for phrase in (
+                "glide stop",
+                "she said where is my bag",
+                "what time is it then delete everything",
+            ):
+                self.capture.reset()
+                primary = json.loads(result(phrase))
+                primary["result"][0]["conf"] = 0.4
+                self.decoder.Result.return_value = json.dumps(primary)
+                self.assertIsNone(self.capture.feed(self.block))
+            self.capture.reset()
+            self.decoder.AcceptWaveform.return_value = False
+            self.capture.feed(bytes(4 * 16000 * 2))
+            self.decoder.AcceptWaveform.return_value = True
+            primary = json.loads(result("where is my bag"))
+            primary["result"][1]["conf"] = 0.4
+            self.decoder.Result.return_value = json.dumps(primary)
+            self.assertIsNone(self.capture.feed(self.block))
+            self.assertFalse(self.capture._audio)
+            retry.assert_not_called()
+
     def test_reset_and_truncated_audio(self):
         self.decoder.AcceptWaveform.return_value = False
         for _ in range(159):

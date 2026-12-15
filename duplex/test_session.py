@@ -5,7 +5,7 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
-from voice.session import VoiceSession
+from voice.session import VoiceEvent, VoiceSession
 
 from .check_session import Events
 from .session import DuplexSession, ReviewTool
@@ -34,6 +34,28 @@ class SessionTests(unittest.TestCase):
             send(voice, question)
             draft = Events(session).wait("draft")
             self.assertEqual((draft.text, draft.turn), ("what is on the screen", 1))
+
+    def test_uncertain_followup_never_submits_without_local_review(self):
+        with closing(DuplexSession()) as session:
+            voice = session.voice
+            target = threading.Event()
+            with session._lock:
+                session._stop = target
+                session._finished = True
+                voice.arm(target)
+                suggestion = VoiceEvent(
+                    "unheard", "which word is highlighted", target, voice._generation
+                )
+                voice.events.put(suggestion)
+            poll = Events(session)
+            result = poll.wait("suggestion", 2)
+            self.assertEqual(result.text, suggestion.text)
+            self.assertEqual(session._turn, 0)
+            self.assertFalse(any(e.kind == "draft" for e in poll.pending))
+            with session._lock:
+                session._event("suggestion", suggestion.text)
+                session.cancel()
+                self.assertFalse(any(e.kind == "suggestion" for e in session.poll()))
 
     def test_late_worker_after_replacement(self):
         entered, release, exited = (threading.Event() for _ in range(3))

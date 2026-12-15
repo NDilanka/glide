@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .echo import EchoSuppressor, SpeakerReference
 from .followup import confident_utterance as _confident_utterance
+from .followup_worker import FollowupWorker, ReviewSuggestion
 from .speech import SpeechOutput
 
 STOP_COMMAND = "glide stop"
@@ -287,6 +288,7 @@ class VoiceSession:
         near_match_halt=False,
         codeword_stop=False,
         review_questions=False,
+        question_model=None,
         prefer_16khz=False,
     ):
         if not -36 <= playback_gain_db <= 0:
@@ -312,6 +314,11 @@ class VoiceSession:
         self._yield_on_voice = False
         self._followups = False
         self._followup_until = 0.0
+        self._followup_worker = None
+        if question_model and not self._review_questions:
+            raise ValueError("A question model requires hybrid review questions.")
+        self._question_model = question_model
+        self._question_verifier = None
         self._hands_free = False
         self._hands_free_catalog = frozenset()
         if vocabulary in {"catalog", "hybrid"}:
@@ -379,6 +386,8 @@ class VoiceSession:
         # Called under _state. A callback delivered after this instant can contain
         # samples acquired before it. Reject the entire crossing block.
         self._followup_until = 0.0
+        if self._followup_worker is not None:
+            self._followup_worker.cancel()
         self._generation += 1
         self._audio_since = time.perf_counter()
 
@@ -523,6 +532,8 @@ class VoiceSession:
                 consent=consent,
                 gain_db=self._playback_gain_db if listening else 0.0,
             )
+            if self._followup_until:
+                self._boundary()
 
     def set_yield_on_voice(self, enabled, *, followups=False):
         """Silence active replies. Decoding a question needs a separate opt-in."""
@@ -538,75 +549,96 @@ class VoiceSession:
     def _conversation(self, candidate, generation, target, capture, data, raw, at):
         """Observe only the active local reply. Keep recognition off the audio callback."""
         rate = (len(data) // 2) * (1000 // FRAME_MS)
-        blocks = (data,)
-        if candidate.followup is None:
-            reply = self._speech.interruptible(at)
-            if reply is not candidate.reply:
-                candidate.reply = reply
-                candidate.activity = None
-                candidate.preroll.clear()
-            if reply is None:
-                return
-            if candidate.activity is None:
-                from .activity import SpeechActivity
+        if candidate.followup is not None:
+            self._advance_followup(candidate, generation, target, capture, data)
+            return
+        reply = self._speech.interruptible(at)
+        if reply is not candidate.reply:
+            candidate.reply = reply
+            candidate.activity = None
+            candidate.preroll.clear()
+        if reply is None:
+            return
+        if candidate.activity is None:
+            from .activity import SpeechActivity
 
-                candidate.activity = SpeechActivity()
-            if self._followups:
-                candidate.preroll.append(data)
-            if not candidate.activity.feed(data, rate, raw=raw):
+            candidate.activity = SpeechActivity()
+        if self._followups:
+            candidate.preroll.append(data)
+        if not candidate.activity.feed(data, rate, raw=raw):
+            return
+        with self._state:
+            if (
+                generation != self._generation
+                or capture.is_set()
+                or target is not self._target
+                or target.is_set()
+                or not self._speech.interrupt(reply)
+            ):
                 return
-            with self._state:
-                if (
-                    generation != self._generation
-                    or capture.is_set()
-                    or target is not self._target
-                    or target.is_set()
-                    or not self._speech.interrupt(reply)
-                ):
-                    return
-                if not self._followups:
-                    return
-                # Keep this exact turn armed while Vosk finishes the question.
-                self._followup_until = time.monotonic() + 9
-                delay = candidate.activity.onset_ms
-                if at is not None:
-                    delay += max(0, round((time.perf_counter() - at) * 1000) - FRAME_MS)
-                self.events.put(
-                    VoiceEvent(
-                        "yield",
-                        target=target,
-                        generation=generation,
-                        speech_interrupted=True,
-                        latency_ms=delay,
-                    )
+            if not self._followups:
+                return
+            # Keep this exact turn armed while Vosk finishes the question.
+            self._followup_until = time.monotonic() + 9
+            delay = candidate.activity.onset_ms
+            if at is not None:
+                delay += max(0, round((time.perf_counter() - at) * 1000) - FRAME_MS)
+            self.events.put(
+                VoiceEvent(
+                    "yield",
+                    target=target,
+                    generation=generation,
+                    speech_interrupted=True,
+                    latency_ms=delay,
                 )
-            from .followup import Followup
-
-            candidate.followup = Followup(self._model, rate)
-            blocks = tuple(candidate.preroll)
+            )
+            previous = self._followup_worker
+            if previous is not None and previous.thread.is_alive():
+                # A revoked native call may still be unwinding. Do not stack decoders.
+                self.events.put(
+                    VoiceEvent("unheard", target=target, generation=generation)
+                )
+            else:
+                self._followup_worker = candidate.followup = FollowupWorker(
+                    self._model,
+                    rate,
+                    candidate.preroll,
+                    self._followup_until,
+                    self._question_verifier,
+                )
             candidate.preroll.clear()
             candidate.reply = None
-        for block in blocks:
-            text = candidate.followup.feed(block)
-            if text or candidate.followup.expired:
-                candidate.followup = None
-                with self._state:
-                    if (
-                        generation == self._generation
-                        and not capture.is_set()
-                        and target is self._target
-                        and not target.is_set()
-                        and time.monotonic() < self._followup_until
-                    ):
-                        self.events.put(
-                            VoiceEvent(
-                                "followup" if text else "unheard",
-                                text=text or "",
-                                target=target,
-                                generation=generation,
-                            )
-                        )
+
+    def _advance_followup(self, candidate, generation, target, capture, block=None):
+        with self._state:
+            worker = candidate.followup
+            if worker is None:
                 return
+            if (
+                worker is not self._followup_worker
+                or generation != self._generation
+                or capture.is_set()
+                or target is not self._target
+                or target is None
+                or target.is_set()
+                or not self._followups
+            ):
+                worker.cancel()
+                candidate.followup = None
+                return
+            finished, text = worker.advance(block)
+            if finished:
+                worker.cancel()
+                candidate.followup = None
+                suggestion = isinstance(text, ReviewSuggestion)
+                self.events.put(
+                    VoiceEvent(
+                        "followup" if text and not suggestion else "unheard",
+                        text=text.text if suggestion else text or "",
+                        target=target,
+                        generation=generation,
+                    )
+                )
 
     def speak_text(self, text, *, consent=False, target=None):
         """Speak a local response while its optional job still owns the microphone."""
@@ -623,6 +655,8 @@ class VoiceSession:
                 consent=consent,
                 gain_db=self._playback_gain_db if listening else 0.0,
             )
+            if self._followup_until:
+                self._boundary()
 
     def playback_pending(self):
         return self._speech.pending()
@@ -729,6 +763,8 @@ class VoiceSession:
 
     def _stop_locked(self, generation, *, kind="stop", text="", **evidence):
         self._target.set()
+        if self._followup_worker is not None:
+            self._followup_worker.cancel()
         speech_started_at = self._speech.silence()
         self.events.put(
             VoiceEvent(
@@ -931,6 +967,31 @@ class VoiceSession:
         captured_at=None,
     ):
         target = self._target
+        self._consume_commands(
+            recognizer,
+            candidate,
+            generation,
+            data,
+            stop_capture,
+            raw=raw,
+            captured_at=captured_at,
+        )
+        # Give explicit Stop on this frame priority over any ready follow-up.
+        if (
+            self._grammar
+            and self._yield_on_voice
+            and stop_capture is not None
+            and target is not None
+            and (candidate.followup is not None or not target.is_set())
+        ):
+            self._conversation(
+                candidate, generation, target, stop_capture, data, raw, captured_at
+            )
+
+    def _consume_commands(
+        self, recognizer, candidate, generation, data, stop_capture, *, raw, captured_at
+    ):
+        target = self._target
         if candidate.claps is not None and target is not None and not target.is_set():
             if self._speech.blocks_claps(captured_at):
                 candidate.claps.reset()
@@ -961,10 +1022,6 @@ class VoiceSession:
             )
         # Rearm the optional draft decoder only after continuous quiet. A
         # discontinuity could otherwise turn "do not [gap] archive atlas" into a draft.
-        if watch_partial and stop_capture is not None and self._yield_on_voice:
-            self._conversation(
-                candidate, generation, target, stop_capture, data, raw, captured_at
-            )
         if self._hands_free:
             blocked = candidate.followup is not None or self._speech.blocks_claps(
                 captured_at
@@ -1103,6 +1160,10 @@ class VoiceSession:
             # Prepare it before microphone capture even for an initially idle
             # hybrid session. Per-turn streams still start with empty state.
             self._prepare_spotter()
+            if self._question_model and self._question_verifier is None:
+                from .question_verifier import QuestionVerifier
+
+                self._question_verifier = QuestionVerifier(self._question_model)
             with self._state:
                 segment = self._generation
                 armed = self._target is not None
@@ -1180,6 +1241,10 @@ class VoiceSession:
                     try:
                         generation, data, at, queued_at = audio.get(timeout=0.10)
                     except queue.Empty:
+                        if candidate.followup is not None:
+                            self._advance_followup(
+                                candidate, segment, self._target, stop_capture
+                            )
                         continue
                     with self._state:
                         if generation != self._generation:
