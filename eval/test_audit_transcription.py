@@ -143,6 +143,38 @@ class TranscriptionAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "baseline: fields"):
             transcription.audit_report(data, "Linux", kind="whisper")
 
+    def test_paced_drafts_are_separate_and_stage_times_fit_the_worker_interval(self):
+        path = transcription.ROOT / "evidence/generalization/paced-linux.json"
+        data = json.loads(path.read_text())
+        result = transcription.audit_paced(data, "Linux", 44100)
+        self.assertEqual((result["automatic_exact"], result["drafts_exact"]), (2, 1))
+        row = data["trials"][0]
+        row["stage_max_ms"]["commands"] = row["max_worker_ms"] + 1
+        with self.assertRaisesRegex(ValueError, "paced trial"):
+            transcription.audit_paced(data, "Linux", 44100)
+
+    def test_stage_timing_receipt_requires_every_counter_and_consistent_gaps(self):
+        path = (
+            transcription.ROOT
+            / transcription.EVIDENCE
+            / "attended-crosscheck-windows.json"
+        )
+        data = json.loads(path.read_text())
+        data["version"] = 4
+        with self.assertRaises(ValueError):
+            transcription.audit_attended(data)
+        for row in data["trials"]:
+            row.update(
+                max_echo_ms=5,
+                max_generation_setup_ms=8,
+                max_commands_ms=15,
+                max_conversation_ms=1,
+            )
+        self.assertEqual(transcription.audit_attended(data)["gaps"], 5)
+        data["trials"][0]["queue_full_gaps"] = 0
+        with self.assertRaises(ValueError):
+            transcription.audit_attended(data)
+
     def test_drafts_never_count_as_automatic_accepts(self):
         path = transcription.ROOT / transcription.EVIDENCE / "attended-windows.json"
         data = json.loads(path.read_text())

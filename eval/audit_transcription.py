@@ -213,10 +213,10 @@ def audit_attended(data):
         "control_only": False,
         "echo_available": True,
     }
-    has_drafts = isinstance(data, dict) and data.get("version") == 3
+    has_drafts = isinstance(data, dict) and data.get("version") in (3, 4)
     if has_drafts:
         require(type(data.get("cross_check")) is bool, "missing cross-check mode")
-        expected.update(version=3, cross_check=data["cross_check"])
+        expected.update(version=data["version"], cross_check=data["cross_check"])
     require(
         isinstance(data, dict)
         and data.keys() == expected.keys() | {"passed", "trials"}
@@ -247,6 +247,15 @@ def audit_attended(data):
         "max_worker_ms",
         "input_rate_hz",
     }
+    if expected["version"] == 4:
+        counts.update(
+            {
+                "max_generation_setup_ms",
+                "max_echo_ms",
+                "max_commands_ms",
+                "max_conversation_ms",
+            }
+        )
     times = {"cue_ms", "yield_detection_ms", "followup_ms"}
     metrics = {"primary_exact", "primary_confident", "verifier_exact"}
     for index, row in enumerate(rows, start=1):
@@ -273,6 +282,15 @@ def audit_attended(data):
                 row[k] is None or type(row[k]) is int and row[k] >= 0 for k in times
             )
             and type(row["peak_dbfs"]) in (float, int)
+            and row["gaps"]
+            == sum(
+                row[key]
+                for key in (
+                    "queue_full_gaps",
+                    "device_overflow_gaps",
+                    "device_status_gaps",
+                )
+            )
             and row["trial"] == index
             and not row["control"]
             and row["speaker_report"]
@@ -327,6 +345,74 @@ def audit_attended(data):
     }
 
 
+def audit_paced(data, platform, rate):
+    """Validate timing and outcome flags without treating drafts as automatic."""
+    require(
+        isinstance(data, dict)
+        and data.get("platform") == platform
+        and data.get("hardware") is False
+        and data.get("synthetic") is True
+        and data.get("input_rate_hz") == rate
+        and data.get("cross_check") is True
+        and data.get("question_verifier") is True,
+        "invalid paced replay configuration",
+    )
+    rows = data.get("trials")
+    require(isinstance(rows, list) and len(rows) == 3, "expected three paced trials")
+    stages = {"commands", "echo_filter", "conversation", "generation_setup"}
+    for index, row in enumerate(rows, start=1):
+        require(isinstance(row, dict), "invalid paced row")
+        timings = row.get("stage_max_ms")
+        outcome = row.get("followup")
+        require(
+            type(row.get("trial")) is int
+            and row["trial"] == index
+            and is_sha256(row.get("pcm_sha256"))
+            and all(
+                type(row.get(k)) is bool
+                for k in ("yielded", "speaker_aborted", "explicit_stop")
+            )
+            and outcome in ("exact", "mismatch", "suggested", "no_followup", "unheard")
+            and (row["yielded"] or outcome == "no_followup")
+            and "draft_exact" in row
+            and (
+                type(row["draft_exact"]) is bool
+                if outcome == "suggested"
+                else row["draft_exact"] is None
+            )
+            and all(
+                type(row.get(k)) is int and row[k] >= 0
+                for k in (
+                    "frames",
+                    "gaps",
+                    "queue_full_gaps",
+                    "device_overflow_gaps",
+                    "max_worker_ms",
+                    "max_queue_wait_ms",
+                )
+            )
+            and row["gaps"] == row["queue_full_gaps"] + row["device_overflow_gaps"]
+            and isinstance(timings, dict)
+            and timings.keys() == stages
+            and all(
+                type(v) is int and 0 <= v <= row["max_worker_ms"]
+                for v in timings.values()
+            ),
+            f"invalid paced trial {index}",
+        )
+    return {
+        "platform": platform,
+        "rate": rate,
+        "yielded": sum(t["yielded"] for t in rows),
+        "automatic_exact": sum(t["followup"] == "exact" for t in rows),
+        "automatic_wrong": sum(t["followup"] == "mismatch" for t in rows),
+        "drafts": sum(t["followup"] == "suggested" for t in rows),
+        "drafts_exact": sum(t["draft_exact"] is True for t in rows),
+        "gaps": sum(t["gaps"] for t in rows),
+        "max_worker_ms": max(t["max_worker_ms"] for t in rows),
+    }
+
+
 def audit(root=ROOT):
     reports, failures, paired = {}, {}, {}
     for platform in PLATFORMS:
@@ -359,6 +445,23 @@ def audit(root=ROOT):
             reports[name] = {"sha256": hashlib.sha256(raw).hexdigest(), **scores}
         except (OSError, ValueError, KeyError, OverflowError) as error:
             failures[name] = str(error)
+
+    for platform in PLATFORMS:
+        for prefix, rate in (
+            ("paced", 44100),
+            ("paced-original", 44100),
+            ("paced-16k", 16000),
+        ):
+            path = Path("evidence/generalization") / f"{prefix}-{platform.lower()}.json"
+            if not (root / path).is_file():
+                continue
+            name = path.as_posix()
+            try:
+                raw = (root / path).read_bytes()
+                summary = audit_paced(parse(raw.decode("utf-8-sig")), platform, rate)
+                reports[name] = {"sha256": hashlib.sha256(raw).hexdigest(), **summary}
+            except (OSError, ValueError, KeyError) as error:
+                failures[name] = str(error)
 
     comparison = None
     if len(paired) == len(PLATFORMS):

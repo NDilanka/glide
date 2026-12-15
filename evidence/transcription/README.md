@@ -26,6 +26,18 @@ In the [attended side-by-side comparison](attended-comparison-windows.json) on W
 
 The second question had one full input queue and a maximum worker interval of 1,048 ms. No device overflow was reported. The report cannot tell whether the gap affected recognition. The audio and words were discarded, so we cannot replay the human trials under the new policy. See [worker measurements and the new question set](../generalization/README.md).
 
+### Attended Windows cross-check
+
+In the [next physical run](attended-crosscheck-windows.json), the same participant reported that playback stopped on all three attempts. **No automatic transcript or review draft was returned.** The estimated onset delays were 157, 157 and 158 ms. This fails the spoken question test. We keep cross-checking opt-in.
+
+| Prompt | Queue gaps | Longest worker interval | Result from yield | Comparison |
+| --- | ---: | ---: | ---: | --- |
+| What is on the screen? | 2 | 1,063 ms | 3,655 ms | No score available |
+| Where is the menu? | 0 | 791 ms | 2,525 ms | Both recognizers differed from the prompt |
+| Can you read the text? | 3 | 1,210 ms | 3,878 ms | No score available |
+
+All five gaps came from a full queue. The device reported no overflow. No score was recorded for questions one and three, so they cannot be classified as incorrect words from either recognizer. A gap invalidates pending speech. The [silent-block benchmark](../generalization/README.md#time-spent-on-the-first-audio-block) measured the first block after a turn change. It did not predict the longest interval during continuous capture.
+
 ## Exact words in synthetic speech
 
 The original Linux sweep scored 10/16 exact. Running that same two-buffer script with the changed recognizer produced [14/16 on Linux](legacy-linux.json) and [12/16 on Windows](legacy-windows.json) at the production 500 ms buffer. These are four English questions in four synthetic voices. A word-for-word match is stricter than triggering playback interruption or recognizing that someone asked a question.

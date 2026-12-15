@@ -224,6 +224,10 @@ class AudioDiagnostics:
     max_queue_wait_ms: int = 0
     max_worker_ms: int = 0
     input_rate_hz: int = 0
+    max_generation_setup_ms: int = 0
+    max_echo_ms: int = 0
+    max_commands_ms: int = 0
+    max_conversation_ms: int = 0
 
     def outcome(self):
         """Summarize observations without storing a transcript or inferring cause."""
@@ -754,7 +758,7 @@ class VoiceSession:
                 self._spotter_model, codeword=self._codeword_stop
             )
 
-    def _candidate(self, rate, *, armed=True, revision=None):
+    def _candidate(self, rate, *, armed=True, revision=None, defer_revision=False):
         claps = verifier = None
         if self._clap_stop and armed:
             from .claps import ClapPair
@@ -763,7 +767,7 @@ class VoiceSession:
         if self._spotter_model and (armed or not self._hybrid):
             self._prepare_spotter()
             verifier = self._spotter.stream(rate)
-        if self._hands_free and armed and revision is None:
+        if self._hands_free and armed and revision is None and not defer_revision:
             revision = self._recognizer(rate, armed=False)
         draft_verifier = None
         if self._hands_free:
@@ -1002,6 +1006,7 @@ class VoiceSession:
             raw=raw,
             captured_at=captured_at,
         )
+        commands_finished = time.perf_counter() if self._measure_audio else None
         # Give explicit Stop on this frame priority over any ready follow-up.
         if (
             self._grammar
@@ -1013,6 +1018,7 @@ class VoiceSession:
             self._conversation(
                 candidate, generation, target, stop_capture, data, raw, captured_at
             )
+        return commands_finished
 
     def _consume_commands(
         self, recognizer, candidate, generation, data, stop_capture, *, raw, captured_at
@@ -1194,6 +1200,7 @@ class VoiceSession:
     def _listen(self, stop_capture, mic_epoch=None):
         audio = queue.Queue(maxsize=16)
         spare = None
+        deferred_revision = False
         try:
             import sounddevice
 
@@ -1305,34 +1312,57 @@ class VoiceSession:
                     worker_started = time.perf_counter() if self._measure_audio else 0
                     if segment != generation:
                         revision = None
+                        deferred_revision = False
                         if spare is not None:
-                            if not armed or self._hands_free:
+                            if armed:
+                                recognizer = self._recognizer(rate, armed=True)
+                                if self._hands_free:
+                                    if spare.done():
+                                        revision = spare.result()
+                                        spare = self._prepare_decoder(rate)
+                                    else:
+                                        # Stop must keep every frame, including
+                                        # when a gap outruns decoder preparation.
+                                        deferred_revision = True
+                            else:
                                 while not spare.done():
                                     if stop_capture.wait(0.01):
                                         return
-                                fresh = spare.result()
+                                    if generation != self._generation:
+                                        break
+                                if generation != self._generation:
+                                    continue
+                                recognizer = spare.result()
                                 spare = self._prepare_decoder(rate)
-                                if armed:
-                                    revision = fresh
-                                else:
-                                    recognizer = fresh
-                            if armed:
-                                recognizer = self._recognizer(rate, armed=True)
                         elif self._hybrid:
                             recognizer = self._recognizer(rate, armed=armed)
                         else:
                             recognizer.Reset()
                         candidate = self._candidate(
-                            rate, armed=armed, revision=revision
+                            rate,
+                            armed=armed,
+                            revision=revision,
+                            defer_revision=deferred_revision,
                         )
                         segment = generation
+                    elif deferred_revision and spare.done():
+                        candidate.revision = spare.result()
+                        spare = self._prepare_decoder(rate)
+                        deferred_revision = False
+                        # Never decode the suffix of speech that began while
+                        # the revision decoder was unavailable.
+                        candidate.draft_ready = False
+                        candidate.draft_quiet_ms = 0
+                        candidate.draft_verifier.clear()
+                    setup_finished = time.perf_counter() if self._measure_audio else 0
                     filtered = (
                         suppressor.filter(data, at) if suppressor is not None else data
                     )
                     if filtered is not data:
                         with self._state:
                             self._filtered_frames += 1
-                    self._consume(
+                    echo_finished = time.perf_counter() if self._measure_audio else 0
+                    commands_finished = self._consume(
                         recognizer,
                         candidate,
                         generation,
@@ -1348,6 +1378,28 @@ class VoiceSession:
                                 previous = self._diagnostics
                                 self._diagnostics = replace(
                                     previous,
+                                    max_generation_setup_ms=max(
+                                        previous.max_generation_setup_ms,
+                                        round((setup_finished - worker_started) * 1000),
+                                    ),
+                                    max_echo_ms=max(
+                                        previous.max_echo_ms,
+                                        round((echo_finished - setup_finished) * 1000),
+                                    ),
+                                    max_commands_ms=max(
+                                        previous.max_commands_ms,
+                                        round(
+                                            (commands_finished - echo_finished) * 1000
+                                        )
+                                        if commands_finished is not None
+                                        else 0,
+                                    ),
+                                    max_conversation_ms=max(
+                                        previous.max_conversation_ms,
+                                        round((finished - commands_finished) * 1000)
+                                        if commands_finished is not None
+                                        else 0,
+                                    ),
                                     input_rate_hz=rate,
                                     max_queue_wait_ms=max(
                                         previous.max_queue_wait_ms,

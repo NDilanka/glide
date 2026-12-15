@@ -54,3 +54,26 @@ python -m duplex.check_conversation --model VOSK --tessdata TESSDATA --question-
 ```
 
 Add `--edge` to the browser test on Windows. For an attended run, `python -m voice.conversation_check --model VOSK --question-model WHISPER --cross-check --score-questions` requests local opt-in. Version 3 records whether cross-checking was enabled. Each draft is scored separately. No recorded text or audio is stored. Only exact automatic matches with confirmed cutoff and no gaps pass.
+
+## Paced audio and worker stalls
+
+[The physical test](../transcription/README.md#attended-windows-cross-check) returned zero exact automatic questions. We followed it with a real-time replay through the same input callback. The replay uses the SLT voice on the three displayed questions and generated speaker output. It feeds 50 ms input blocks at wall-clock speed. The microphone signal does not include a reconstruction of the room or the participant’s voice. A PCM digest identifies the input to each trial. Each platform used its own earlier set of generated 16 kHz clips. For 44.1 kHz the harness resampled those clips before playback.
+
+| Run | Max worker time per question in ms | Automatic exact | Exact drafts | Queue gaps |
+| --- | --- | ---: | ---: | ---: |
+| [Linux, 44.1 kHz](paced-linux.json) | 16, 19, 27 | 2 | 1 | 0 |
+| [Windows, first 44.1 kHz run](paced-original-windows.json) | 453, 373, 338 | 2 | 1 | 0 |
+| [Linux, 16 kHz](paced-16k-linux.json) | 31, 10, 9 | 2 | 1 | 0 |
+| [Windows, 16 kHz](paced-16k-windows.json) | 483, 369, 431 | 2 | 1 | 0 |
+| [Windows, latest 44.1 kHz run](paced-windows.json) | 417, 658, 246 | 2 | 1 | 0 |
+
+A separate [Windows timing probe](native-timing-windows.json) wrapped native recognizer calls with a wall-clock timer. In the default run a single Vosk AcceptWaveform call on the input thread took 1,104 ms. One trial had a queue gap. A separate process with OPENBLAS_NUM_THREADS, OMP_NUM_THREADS and MKL_NUM_THREADS all set to one also recorded a queue gap, with zero exact automatic answers. CPU load and instrumentation affect these figures. We did not change the default thread or input rate settings. The attended check did not record individual call durations, so these data cannot identify the exact cause of its gaps.
+
+After a gap the optional revision recognizer can be unready. The [regression test](../../voice/test_late_revision_decoder.py) holds that recognizer back, injects a gap and exercises Stop on the first valid frame. The Stop recognizer can now proceed while the optional decoder initializes. Revisions wait for 350 ms of fresh quiet when it becomes available. This fix cannot prevent stalls inside the primary recognizer itself.
+
+To replay the synthetic inputs, use the fixture ZIP from the [transcription benchmark](../transcription/README.md#reproduce). Substitute 16000 to compare input rates. The standard library audit checks the saved timing and outcome fields, including negative results.
+
+```sh
+python -m voice.check_capture_load --model VOSK --question-model WHISPER --cross-check --fixtures questions.zip --rate 44100
+python -B -S eval/audit_transcription.py
+```

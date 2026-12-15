@@ -1,0 +1,75 @@
+{
+  "hardware": false,
+  "platform": "Windows",
+  "synthetic": true,
+  "input_rate_hz": 44100,
+  "runs": [
+    {
+      "threads": "single",
+      "max_call_ms": {
+        "glide-voice-input-VoiceSession._recognizer": 3665.1,
+        "glide-voice-input-VoiceSession._measure": 3.3,
+        "glide-voice-input-KaldiRecognizer.AcceptWaveform": 855.7,
+        "glide-voice-input-KaldiRecognizer.PartialResult": 16.3,
+        "glide-voice-input-VoiceSession._consume_commands": 857.9,
+        "glide-decoder-prep-VoiceSession._recognizer": 349.7,
+        "glide-voice-input-KaldiRecognizer.Reset": 11.1,
+        "glide-voice-input-KaldiRecognizer.Result": 39.6,
+        "glide-followup-KaldiRecognizer.AcceptWaveform": 887.8,
+        "glide-followup-Followup.feed": 2502.5,
+        "glide-followup-KaldiRecognizer.Result": 6,
+        "glide-followup-QuestionVerifier.__call__": 2396.7
+      },
+      "trials": [
+        {
+          "max_worker_ms": 797,
+          "gaps": 0,
+          "outcome": "unheard"
+        },
+        {
+          "max_worker_ms": 860,
+          "gaps": 1,
+          "outcome": "unheard"
+        },
+        {
+          "max_worker_ms": 420,
+          "gaps": 0,
+          "outcome": "unheard"
+        }
+      ]
+    },
+    {
+      "threads": "default",
+      "max_call_ms": {
+        "glide-voice-input-VoiceSession._recognizer": 1215.8,
+        "glide-voice-input-VoiceSession._measure": 11.5,
+        "glide-voice-input-KaldiRecognizer.AcceptWaveform": 1103.8,
+        "glide-voice-input-KaldiRecognizer.PartialResult": 17.6,
+        "glide-voice-input-VoiceSession._consume_commands": 1131.4,
+        "glide-decoder-prep-VoiceSession._recognizer": 327.8,
+        "glide-followup-KaldiRecognizer.AcceptWaveform": 683.7,
+        "glide-followup-Followup.feed": 1346.2,
+        "glide-followup-KaldiRecognizer.Result": 3.7,
+        "glide-voice-input-KaldiRecognizer.Result": 5.2,
+        "glide-followup-QuestionVerifier.__call__": 1241
+      },
+      "trials": [
+        {
+          "max_worker_ms": 373,
+          "gaps": 0,
+          "outcome": "exact"
+        },
+        {
+          "max_worker_ms": 1132,
+          "gaps": 1,
+          "outcome": "exact"
+        },
+        {
+          "max_worker_ms": 450,
+          "gaps": 0,
+          "outcome": "suggested"
+        }
+      ]
+    }
+  ]
+}

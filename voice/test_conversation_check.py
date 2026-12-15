@@ -109,7 +109,8 @@ class ConversationCheckTests(unittest.TestCase):
             self.check.confirm("went_quiet")
         report = json.loads(self.out.getvalue())
         self.assertTrue(report["cross_check"])
-        self.assertEqual(report["version"], 3)
+        self.assertEqual(report["version"], 4)
+        self.assertEqual(report["trials"][0]["max_echo_ms"], 0)
         self.assertFalse(report["passed"])
         self.assertEqual(
             [t["draft_exact"] for t in report["trials"]], [True, False, None]

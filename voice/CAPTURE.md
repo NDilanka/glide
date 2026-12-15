@@ -13,6 +13,8 @@ New attended records contain the following per-trial measurements. They retain n
 | `max_queue_wait_ms` | Longest interval from callback arrival to starting work on a processed block. |
 | `max_worker_ms` | Longest measured block on the worker, including any boundary reset, echo filtering and recognition. A block still in progress at the time the trial is read has not contributed its final duration. |
 
+Version 4 of the scored conversation check also records four stage maxima. The stages are turn setup (`max_generation_setup_ms`), echo filtering (`max_echo_ms`), command recognition (`max_commands_ms`) and the conversation handoff (`max_conversation_ms`). They are wall-clock intervals and include scheduling delays. Work performed independently by the question decoder may overlap these measurements. Maxima can come from different blocks and should never be added together.
+
 The three gap counters sum to `gaps`. Each discontinuity invalidates the current recognition generation. The callback now empties the expired queue entries immediately, with at most 16 nonblocking removals. This frees room for later valid audio during a worker stall. Each 50 ms callback still has the same queue capacity and recognition gates. A worker stalled for more than another queue length may lose additional audio.
 
 ## Paced Linux replay

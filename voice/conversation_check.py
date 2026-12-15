@@ -265,6 +265,13 @@ class ConversationCheck:
             max_worker_ms=observed.max_worker_ms,
             input_rate_hz=observed.input_rate_hz,
         )
+        if self.score_questions:
+            self.observation.update(
+                max_generation_setup_ms=observed.max_generation_setup_ms,
+                max_echo_ms=observed.max_echo_ms,
+                max_commands_ms=observed.max_commands_ms,
+                max_conversation_ms=observed.max_conversation_ms,
+            )
         self.session.disarm()
         self.session.silence()
         self.target = None
@@ -377,7 +384,7 @@ class ConversationCheck:
             "trials": self.results,
         }
         if self.score_questions:
-            report.update(version=3, score_questions=True, cross_check=self.cross_check)
+            report.update(version=4, score_questions=True, cross_check=self.cross_check)
         print(json.dumps(report), flush=True)
 
     def close(self):
@@ -476,12 +483,14 @@ def run(
     score_questions=False,
     question_model=None,
     cross_check=False,
+    prefer_16khz=False,
 ):
     root = tk.Tk()
     session = VoiceSession(
         model,
         vocabulary="hybrid",
         diagnostics=True,
+        prefer_16khz=prefer_16khz,
         review_questions=True,
         question_model=question_model,
         cross_check=cross_check,
@@ -520,6 +529,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Require two local recognizers to agree before answering an interruption",
     )
+    parser.add_argument(
+        "--prefer-16khz",
+        action="store_true",
+        help="Try 16 kHz microphone input when supported by the local device",
+    )
     args = parser.parse_args()
     if args.cross_check and not args.question_model:
         parser.error("--cross-check requires --question-model")
@@ -530,5 +544,6 @@ if __name__ == "__main__":
             score_questions=args.score_questions,
             question_model=args.question_model,
             cross_check=args.cross_check,
+            prefer_16khz=args.prefer_16khz,
         )
     )
