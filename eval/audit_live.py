@@ -18,6 +18,28 @@ def require(ok, message):
 
 
 def audit():
+    synthetic = "".join(
+        (REPORTS / name).read_text(encoding="utf8")
+        for name in ("echo-linux.txt", "echo-stress-linux.txt")
+    )
+    require(
+        synthetic == (REPORTS / "echo-windows.txt").read_text(encoding="utf8"),
+        "Synthetic speech reports disagree across platforms",
+    )
+    voice = read("voice-windows")
+    trials = voice["trials"]
+    require(
+        voice["complete"]
+        and [row["trial"] for row in trials] == [1, 2, 3]
+        and [row["interrupted"] for row in trials] == [True, False, True]
+        and all(
+            row["echo_available"]
+            and row["filtered_frames"] > 0
+            and row["interrupted"] == (row.get("cue_to_receipt_ms", 0) > 0)
+            for row in trials
+        ),
+        "Attended speech results inconsistent or miss omitted",
+    )
     runner = hashlib.sha256((ROOT / "live" / "transfer.py").read_bytes()).hexdigest()
     fixture = None
     for name in ("linux", "windows"):

@@ -1,0 +1,43 @@
+Input                   Delay   Gain   Raw        Filtered   Filtered frames
+Stop speaker A           37ms  0.42   —          Stop       78
+Stop speaker A           94ms  0.70   —          Stop       79
+Stop speaker A          176ms  0.93   —          Stop       80
+Stop speaker B           37ms  0.42   —          Stop       77
+Stop speaker B           94ms  0.70   —          Stop       79
+Stop speaker B          176ms  0.93   —          Stop       80
+Near phrase              37ms  0.42   —          —          78
+Near phrase              94ms  0.70   —          —          79
+Near phrase             176ms  0.93   —          —          80
+Longer phrase            37ms  0.42   —          —          78
+Longer phrase            94ms  0.70   —          —          77
+Longer phrase           176ms  0.93   —          —          80
+Status only              37ms  0.42   —          —          78
+Status only              94ms  0.70   —          —          79
+Status only             176ms  0.93   —          —          80
+Injected self-Stop       37ms  0.42   Stop       —          17
+Injected self-Stop       94ms  0.70   Stop       —          22
+Injected self-Stop      176ms  0.93   Stop       —          22
+Misses of 6 first attempts   raw 6   filtered 0
+False Stops in 12 controls   raw 3   filtered 0
+Stress run. Add one sample to each delay. Reflection at +21 ms, noise SD 65.
+Input                   Delay   Gain   Raw        Filtered   Filtered frames
+Stop speaker A           23ms  0.28   —          Stop       78
+Stop speaker A          113ms  0.55   —          Stop       80
+Stop speaker A          202ms  0.83   —          Stop       80
+Stop speaker B           23ms  0.28   —          —          78
+Stop speaker B          113ms  0.55   —          —          79
+Stop speaker B          202ms  0.83   —          Stop       80
+Near phrase              23ms  0.28   —          —          77
+Near phrase             113ms  0.55   —          —          78
+Near phrase             202ms  0.83   —          —          80
+Longer phrase            23ms  0.28   —          —          78
+Longer phrase           113ms  0.55   —          —          80
+Longer phrase           202ms  0.83   —          —          80
+Status only              23ms  0.28   —          —          78
+Status only             113ms  0.55   —          —          80
+Status only             202ms  0.83   —          —          80
+Injected self-Stop       23ms  0.28   —          —          16
+Injected self-Stop      113ms  0.55   Stop       —          17
+Injected self-Stop      202ms  0.83   Stop       —          17
+Misses of 6 first attempts   raw 6   filtered 2
+False Stops in 12 controls   raw 2   filtered 0

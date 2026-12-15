@@ -26,9 +26,15 @@ The Linux experiment used two synthetic voices. Each run mixed three simulated e
 | [Updated filter, same cases](echo-linux.txt) | 0/6 | 6/6 | 3/12 | 0/12 |
 | [Updated filter, alternate delays and more noise](echo-stress-linux.txt) | 0/6 | 4/6 | 2/12 | 0/12 |
 
-The first two runs used the recordings and settings used to tune the filter. The third reused those voices at different delays and gains with a later reflection and new noise. Both misses were on the same synthetic voice. No test with a physical microphone has yet evaluated this revision.
+The first two runs used the recordings and settings used to tune the filter. The third reused those voices at different delays and gains with a later reflection and new noise. Both misses were on the same synthetic voice. The [Windows synthetic runs](echo-windows.txt) of the updated filter matched both Linux reports, including each false activation and miss.
 
-An attended Windows test recognized the draft and interrupted the spoken response during active device playback on the second attempt. The first command was missed. An earlier test stopped the task after the reply ended. Two timeouts had uncertain timing. A later three-trial protocol with playback-reference filtering returned only one completed trial, without a registered interruption. That incomplete run cannot estimate first-attempt reliability. Keep manual Stop available. No participant audio, transcripts or device identifiers are included.
+### Attended Windows interruption
+
+The [completed three-trial check](voice-windows.json) on the updated filter registered **2 of 3** first attempts during active playback. The participant confirmed a single utterance on green in each trial. The synthetic task and playback stopped in trials 1 and 3. Trial 2 missed. The check correctly returned a failing exit status because all three trials must succeed. Keep manual Stop available.
+
+The two successes took 2.853 and 3.353 seconds from the visual cue to receipt. Those times include human reaction, speech and recognition. They cannot measure recognition latency alone. All trials used the same microphone setup, local Vosk catalog grammar and −14 dB playback setting. With only three attempts and no paired hardware baseline, the test gives no estimate of the filter's causal effect. We retained counts and timing only. The cause of the miss is unknown.
+
+Earlier development checks recognized a draft and interrupted playback on a second attempt after a miss. Another registered Stop after playback ended. Two timeouts had uncertain timing. A separate run before the update lost its connection after one unsuccessful trial. We excluded that incomplete run from the three-trial result.
 
 ## Reproduction
 
