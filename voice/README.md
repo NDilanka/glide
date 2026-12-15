@@ -2,6 +2,8 @@
 
 Enable the microphone in the panel to start listening. Say **Glide plan archive Atlas** while the panel is idle to enter a draft, then review and submit it with the existing controls. Say **Glide stop** or **Glide cancel** as a complete utterance to interrupt a job that's already running. The Stop button and Esc remain available. Enable spoken status separately to hear brief messages such as “Working.”
 
+Live conversation offers [speech interruption and local follow-up questions](../duplex/SESSION.md#talking-over-a-reply). The [Windows and simulator evidence](../evidence/conversation/README.md) separates audible cutoff from transcription and task cancellation.
+
 See [how Freefall separates playback from task cancellation](FREEFALL.md), [capture recovery](CAPTURE.md) and [the latest measurements](../evidence/field/README.md).
 
 An optional [two-clap Stop](CLAP_STOP.md) can interrupt an armed job during a pause in Glide playback.

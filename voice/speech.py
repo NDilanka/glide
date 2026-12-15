@@ -22,6 +22,12 @@ STATUS_MESSAGES = {
     "finished": "The work is finished.",
     "stopped": "The run was interrupted.",
     "error": "Review the results in the window.",
+    "conversation_check": (
+        "Here is a quick summary of the sample project. The team has finished "
+        "reviewing the design and is now checking the desktop interface. "
+        "The next meeting will cover the schedule for next week and the "
+        "remaining items on the project checklist."
+    ),
     "audio_check": (
         "The audio check is running. Say the interruption phrase now. "
         "This announcement will keep playing while the test waits for your response. "
@@ -120,6 +126,7 @@ class _Playback:
     process: subprocess.Popen | None = None
     dac_window: tuple[float, float] | None = None
     duck_until: float = 0.0
+    final_buffer: bool = False
 
 
 def _pcm_for_device(path, sounddevice, gain_db):
@@ -200,6 +207,7 @@ def _play_pcm(path, playback):
             first = (
                 playback.dac_window[0] if playback.dac_window is not None else dac_time
             )
+            playback.final_buffer = position == len(pcm)
             playback.dac_window = first, dac_time + len(chunk) / (rate * frame_bytes)
             if playback.reference is not None:
                 frame_at = first + (position - len(chunk)) / (rate * frame_bytes)
@@ -235,14 +243,6 @@ class SpeechOutput:
         self._playback = None
         self._last_output_end = float("-inf")
         self._reference = reference
-        self._yield_on_voice = False
-
-    def set_yield_on_voice(self, enabled):
-        """Allow the local activity detector to silence the current utterance only."""
-        if type(enabled) is not bool:
-            raise TypeError("Expected a playback preference.")
-        with self._lock:
-            self._yield_on_voice = enabled
 
     def speak(self, status, *, consent=False, gain_db=0.0):
         if consent is not True:
@@ -309,18 +309,41 @@ class SpeechOutput:
         return None
 
     def duck(self):
-        """Lower the speaker or yield playback. Never modify a job's stop flag."""
+        """Temporarily lower the speaker. Never modify a job's stop flag."""
         with self._lock:
             current = self._playback
             if not current or current.gain_db >= 0 or current.dac_window is None:
                 return False
-            if self._yield_on_voice:
-                first, last = current.dac_window
-                if not first <= time.perf_counter() < last:
-                    return False
-                self._cancel()
-                return True
             current.duck_until = time.perf_counter() + 0.8
+            return True
+
+    def interruptible(self, captured_at):
+        """Identify the reply that was audible when this mic block began."""
+        with self._lock:
+            current = self._playback
+            if current is None or current.gain_db >= 0 or current.dac_window is None:
+                return None
+            start, end = current.dac_window
+            at = time.perf_counter() if captured_at is None else captured_at
+            return current if start <= at < end else None
+
+    def interrupt(self, expected):
+        """Never transfer a detected onset to a replacement utterance."""
+        with self._lock:
+            if expected is None or self._playback is not expected:
+                return False
+            window = expected.dac_window
+            # interruptible() already bound the captured sound to this reply.
+            # A scheduler delay between output callbacks can put the worker a
+            # few milliseconds past the last supplied sample. Allow one input
+            # block of jitter only while more audio remains to be scheduled.
+            slack = 0.0 if expected.final_buffer else 0.05
+            if (
+                window is None
+                or not window[0] <= time.perf_counter() < window[1] + slack
+            ):
+                return False
+            self._cancel()
             return True
 
     def blocks_claps(self, captured_at):

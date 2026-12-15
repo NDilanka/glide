@@ -1,0 +1,411 @@
+"""Run a local, attended check of interruption and follow-up recognition."""
+
+import argparse
+import json
+import platform
+import queue
+import threading
+import time
+import tkinter as tk
+from pathlib import Path
+from tkinter import font, ttk
+
+from .session import VoiceSession
+
+CONTROL_SECONDS = 4
+FOLLOWUP_SECONDS = 5
+TRIALS = 3
+
+
+class ConversationCheck:
+    def __init__(self, root, session, *, control_only=False):
+        self.trials = 0 if control_only else TRIALS
+        self.root = root
+        self.session = session
+        self.stage = "consent"
+        self.deadline = time.monotonic() + 180
+        self.target = None
+        self.observation = None
+        self.results = []
+        self.status = None
+        self.passed = False
+        self.echo_available = False
+
+        root.title("Glide conversation check")
+        root.resizable(False, False)
+        root.protocol("WM_DELETE_WINDOW", self.close)
+        root.bind("<Escape>", lambda _: self.close())
+        root.attributes("-topmost", True)
+        self.lower_timer = root.after(900, self.release_topmost)
+
+        default_font = font.nametofont("TkDefaultFont")
+        title_font = default_font.copy()
+        title_font.configure(size=abs(default_font.cget("size")) + 7, weight="bold")
+        cue_font = default_font.copy()
+        cue_font.configure(size=abs(default_font.cget("size")) + 3, weight="bold")
+        line_height = default_font.metrics("linespace")
+        width = min(line_height * 35, root.winfo_screenwidth() - 100)
+
+        panel = ttk.Frame(root, padding=(24, 20))
+        panel.pack(fill="both", expand=True)
+        self.progress = tk.StringVar(value="Glide conversation check")
+        ttk.Label(panel, textvariable=self.progress, font=title_font).pack(anchor="w")
+        self.instruction = tk.StringVar(
+            value="This local check uses your microphone and speaker. First, stay "
+            "silent for one control. Then ask one question in each of three trials. "
+            "The report records whether your questions were recognized. It contains "
+            "no audio or transcripts."
+        )
+        if control_only:
+            self.instruction.set(
+                "Silent check only. Stay silent for four seconds while Glide speaks. "
+                "Glide stops playback when the green cue ends. No questions in this check. "
+                "The report contains only timing, levels and outcomes."
+            )
+        message = ttk.Frame(panel, width=width, height=line_height * 5)
+        message.pack(fill="x", pady=(12, 0))
+        message.pack_propagate(False)
+        ttk.Label(
+            message, textvariable=self.instruction, wraplength=width, justify="left"
+        ).pack(anchor="w")
+
+        self.cue = tk.Label(panel, font=cue_font, padx=12, pady=12)
+        self.cue.pack(fill="x", pady=(4, 15))
+        self.show_cue("Microphone off")
+        review = ttk.Frame(panel, height=line_height * 2)
+        review.pack(fill="x")
+        review.pack_propagate(False)
+        self.review_buttons = []
+        for caption, outcome in (
+            ("Went quiet", "went_quiet"),
+            ("Kept speaking", "kept_speaking"),
+            ("Skip / mistimed", "skip_mistimed"),
+        ):
+            button = ttk.Button(
+                review, text=caption, command=lambda value=outcome: self.confirm(value)
+            )
+            self.review_buttons.append(button)
+
+        controls = ttk.Frame(panel)
+        controls.pack(fill="x", pady=(7, 0))
+        self.action = ttk.Button(
+            controls, text="Enable microphone and speaker", command=self.start
+        )
+        self.action.pack(side="left")
+        self.cancel = ttk.Button(controls, text="Decline", command=self.close)
+        self.cancel.pack(side="right")
+        root.update_idletasks()
+        x = max(0, (root.winfo_screenwidth() - root.winfo_reqwidth()) // 2)
+        y = max(0, (root.winfo_screenheight() - root.winfo_reqheight()) // 2)
+        root.geometry(f"+{x}+{y}")
+        root.lift()
+        self.action.focus_set()
+        self.poll_timer = root.after(35, self.tick)
+
+    def release_topmost(self):
+        self.lower_timer = None
+        self.root.attributes("-topmost", False)
+
+    def show_cue(self, text, *, green=False):
+        background, foreground = (
+            ("#096849", "white") if green else ("#e8eeeb", "#233c33")
+        )
+        self.cue.configure(text=text, bg=background, fg=foreground)
+
+    def start(self):
+        if self.stage == "consent":
+            self.stage = "opening"
+            self.deadline = time.monotonic() + 25
+            self.action.configure(state="disabled")
+            self.cancel.configure(text="End check")
+            self.instruction.set(
+                "Starting local speech recognition and the playback reference."
+            )
+            self.show_cue("Opening microphone…")
+            self.session.set_hands_free(True)
+            self.session.set_yield_on_voice(True, followups=True)
+            self.session.start(consent=True)
+        elif self.stage == "ready":
+            control = not self.results
+            self.target = threading.Event()
+            self.session.arm(self.target)
+            self.before = self.session.filtered_frames
+            self.observation = {
+                "control": control,
+                "trial": len(self.results),
+                "cue_ms": None,
+                "yielded": False,
+                "yield_detection_ms": None,
+                "followup": False,
+                "followup_ms": None,
+                "unheard": False,
+                "explicit_stop": False,
+                "speaker_report": None,
+            }
+            self.cued_at = None
+            self.yield_at = None
+            self.playback_ended = None
+            self.stage = "queued"
+            self.deadline = time.monotonic() + 18
+            self.action.configure(state="disabled")
+            self.show_cue("Wait for green…")
+            self.session.speak("conversation_check", consent=True)
+
+    def ready(self):
+        self.stage = "ready"
+        self.deadline = time.monotonic() + 55
+        trial = len(self.results)
+        if trial:
+            self.progress.set(f"Question {trial} of {TRIALS}")
+            self.instruction.set(
+                "When the cue turns green, ask any natural question once. "
+                "For example, “What is on the screen?” No wake word. Then pause."
+            )
+            self.action.configure(text=f"Start question {trial}", state="normal")
+        else:
+            self.progress.set("Silent control")
+            self.instruction.set(
+                "The speaker will play an announcement. Stay silent for all four "
+                "seconds of the green cue. The app will stop the announcement "
+                "automatically when green ends."
+            )
+            self.action.configure(text="Start silent control", state="normal")
+        self.show_cue("Microphone on · Ready")
+        self.action.focus_set()
+
+    def green(self, now):
+        self.stage = "green"
+        self.cued_at = now
+        control = self.observation["control"]
+        self.deadline = now + (CONTROL_SECONDS if control else 18)
+        self.show_cue(
+            "Stay silent" if control else "Ask your question once", green=True
+        )
+
+    def collect(self):
+        observed = self.session.diagnostics()
+        self.observation.update(
+            cue_ms=(
+                round(((self.yield_at or time.monotonic()) - self.cued_at) * 1000)
+                if self.cued_at is not None
+                else None
+            ),
+            playback_pending_before_cutoff=self.session.playback_pending(),
+            capture_frames=observed.frames,
+            signal_frames=observed.signal_frames,
+            filtered_frames=max(0, self.session.filtered_frames - self.before),
+            peak_dbfs=observed.peak_dbfs,
+            gaps=observed.gaps,
+            device_overflow_gaps=observed.device_overflow_gaps,
+            device_status_gaps=observed.device_status_gaps,
+            queue_full_gaps=observed.queue_full_gaps,
+            max_queue_wait_ms=observed.max_queue_wait_ms,
+            max_worker_ms=observed.max_worker_ms,
+            input_rate_hz=observed.input_rate_hz,
+        )
+        self.session.disarm()
+        self.session.silence()
+        self.target = None
+
+    def ask(self):
+        self.collect()
+        self.stage = "confirm"
+        self.deadline = time.monotonic() + 55
+        observation = self.observation
+        if observation["explicit_stop"]:
+            detail = "An explicit Stop was recognized. "
+        elif observation["cue_ms"] is None:
+            detail = "Playback ended before the green cue. "
+        else:
+            detail = ""
+        prompt = (
+            "The check stops sound when green ends. Did it cut out EARLY or "
+            "keep speaking until the end of green?"
+            if observation["control"]
+            else "Did the speaker go quiet as you asked your question?"
+        )
+        self.instruction.set(
+            detail + prompt + " Choose Skip / mistimed if you are unsure."
+        )
+        self.show_cue("What did you hear?")
+        labels = (
+            ("Stopped early", "Spoke until end")
+            if observation["control"]
+            else ("Went quiet", "Kept speaking")
+        )
+        for button, caption in zip(
+            self.review_buttons, (*labels, "Skip / mistimed"), strict=True
+        ):
+            button.configure(text=caption)
+            button.pack(side="left", padx=(0, 10))
+        self.cue.focus_set()
+
+    def confirm(self, outcome):
+        self.observation["speaker_report"] = outcome
+        self.results.append(self.observation)
+        self.observation = None
+        for button in self.review_buttons:
+            button.pack_forget()
+        if len(self.results) == self.trials + 1:
+            self.finish(
+                "completed",
+                "All observations were recorded. You can close this window.",
+            )
+        else:
+            self.ready()
+
+    def finish(self, status, message):
+        if self.status is not None:
+            return
+        if self.observation is not None:
+            if self.target is not None:
+                self.collect()
+            self.results.append(self.observation)
+            self.observation = None
+        self.session.close()
+        self.stage = "finished"
+        self.status = status
+        self.deadline = time.monotonic() + 35
+        complete = len(self.results) == self.trials + 1 and all(
+            row["speaker_report"] is not None for row in self.results
+        )
+        self.passed = (
+            complete
+            and all(
+                not row["explicit_stop"] and row["cue_ms"] is not None
+                for row in self.results
+            )
+            and not self.results[0]["yielded"]
+            and self.results[0]["playback_pending_before_cutoff"]
+            and self.results[0]["cue_ms"] >= 1000 * CONTROL_SECONDS
+            and self.results[0]["speaker_report"] == "kept_speaking"
+            and all(
+                row["yielded"]
+                and row["followup"]
+                and row["speaker_report"] == "went_quiet"
+                for row in self.results[1:]
+            )
+        )
+        self.progress.set("Check complete" if complete else "Check ended")
+        self.instruction.set(message)
+        self.show_cue("Microphone off")
+        self.action.configure(state="disabled")
+        self.cancel.configure(text="Close")
+        for button in self.review_buttons:
+            button.pack_forget()
+        self.cancel.focus_set()
+        print(
+            json.dumps(
+                {
+                    "protocol": "conversation_check",
+                    "version": 2,
+                    "control_only": self.trials == 0,
+                    "platform": platform.system(),
+                    "status": status,
+                    "complete": complete,
+                    "passed": self.passed,
+                    "echo_available": self.echo_available,
+                    "trials": self.results,
+                }
+            ),
+            flush=True,
+        )
+
+    def close(self):
+        self.finish("declined" if self.stage == "consent" else "ended_early", "")
+        for timer in (self.lower_timer, self.poll_timer):
+            if timer is not None:
+                self.root.after_cancel(timer)
+        self.root.destroy()
+
+    def receive(self, event, now):
+        if event.kind == "ready" and self.stage == "opening":
+            self.echo_available = self.session.echo_available
+            if self.echo_available:
+                self.ready()
+            else:
+                self.finish(
+                    "no_echo_reference", "The playback reference is unavailable."
+                )
+        elif event.kind in {"error", "speech_error"}:
+            self.finish(
+                "audio_error", "Could not open local audio or load the speech model."
+            )
+        elif self.target is not None and event.target is self.target:
+            observation = self.observation
+            if event.kind == "stop":
+                observation["explicit_stop"] = True
+                self.ask()
+            elif event.kind == "yield" and not observation["yielded"]:
+                observation["yielded"] = True
+                observation["yield_detection_ms"] = event.latency_ms
+                if self.stage == "queued" and observation["control"]:
+                    self.green(now)
+                if not observation["control"]:
+                    self.yield_at = now
+                    self.stage = "followup"
+                    self.deadline = now + FOLLOWUP_SECONDS
+                    self.show_cue("Waiting for recognition…")
+            elif event.kind in {"followup", "unheard"} and self.stage == "followup":
+                if now <= self.deadline:
+                    observation["followup"] = event.kind == "followup"
+                    observation["unheard"] = event.kind == "unheard"
+                    observation["followup_ms"] = round((now - self.yield_at) * 1000)
+                self.ask()
+
+    def tick(self):
+        self.poll_timer = None
+        now = time.monotonic()
+        while self.stage != "finished":
+            try:
+                event = self.session.events.get_nowait()
+            except queue.Empty:
+                break
+            self.receive(event, now)
+
+        if self.stage == "queued" and self.session.playing():
+            self.green(now)
+        elif (
+            self.stage == "green"
+            and not self.observation["control"]
+            and not self.session.playback_pending()
+        ):
+            if self.playback_ended is None:
+                # Cancellation and its event can arrive on either side of the poll.
+                self.playback_ended = now
+            elif now - self.playback_ended >= 0.12:
+                self.ask()
+        elif now >= self.deadline:
+            if self.stage == "finished":
+                self.close()
+                return
+            if self.stage in {"queued", "green", "followup"}:
+                self.ask()
+            else:
+                self.finish(
+                    "timed_out", "Time expired. The local audio devices are off."
+                )
+        self.poll_timer = self.root.after(35, self.tick)
+
+
+def run(model, *, control_only=False):
+    root = tk.Tk()
+    session = VoiceSession(
+        model, vocabulary="hybrid", diagnostics=True, review_questions=True
+    )
+    try:
+        check = ConversationCheck(root, session, control_only=control_only)
+        root.mainloop()
+    finally:
+        session.close()
+    if check.status in {"declined", "ended_early", "timed_out"}:
+        return 2
+    return 0 if check.passed else 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--control-only", action="store_true")
+    args = parser.parse_args()
+    raise SystemExit(run(args.model, control_only=args.control_only))

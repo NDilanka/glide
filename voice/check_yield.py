@@ -26,11 +26,11 @@ def replay(data, rate, enabled, *, revoked=False):
     target = threading.Event()
     candidate = _StopCandidate()
     with closing(VoiceSession(vocabulary="catalog", diagnostics=True)) as voice:
+        voice.set_yield_on_voice(enabled)
         voice.arm(target)
         generation = voice._generation
         if revoked:
             voice.arm(threading.Event())
-        voice.set_yield_on_voice(enabled)
         active = voice._speech._playback = _Playback(-14, None, dac_window=(8, 18))
         block = (rate // 20) * 2
         with patch("voice.speech.time.perf_counter", return_value=9):
@@ -58,6 +58,7 @@ def check():
         assert replay(data, room.rate, False) is None
         assert replay(data, room.rate, True, revoked=True) is None
         at = replay(data, room.rate, True)
+        assert (at is not None) == bool(t.voice), t.name
         start = t.start_ms + t.crop_ms if t.voice else None
         rows.append(
             {
@@ -69,7 +70,7 @@ def check():
             }
         )
     loud = np.full(2 * 2205, 1200, dtype="<i2").tobytes()
-    assert replay(loud, 44100, True) == 100
+    assert replay(loud, 44100, True) is None
     assert replay(loud[:4410], 44100, True) is None
     assert replay(bytes(44100), 44100, True) is None
     return {
@@ -79,7 +80,7 @@ def check():
         "job_stops": 0,
         "default_silences": 0,
         "revoked_silences": 0,
-        "steady_level_ms": 100,
+        "dc_rejected": True,
         "trials": rows,
     }
 

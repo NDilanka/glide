@@ -1,6 +1,6 @@
 # Local voice and screen review
 
-The session accepts a typed or locally recognized draft while sampling a user-shared pixel source. The default responder looks for the final word of the draft in OCR lines. A unique match produces a review card. The optional local GGUF worker chooses a visible line and streams its answer. A review card identifies text in the shared view and has no execution handler.
+The session accepts a typed or locally recognized draft while sampling a user-shared pixel source. The default responder reads up to three visible lines for a general screen question. For label lookup it looks for the last word of the draft in OCR lines. A unique match produces a review card. The optional local GGUF worker chooses a visible line and streams its answer. A review card identifies text in the shared view and has no execution handler.
 
 ## Open the panel
 
@@ -10,9 +10,21 @@ Type a question or turn the microphone on and say “Glide, what is on the scree
 
 Run `python -B -m duplex.room --verify --tessdata PATH` to check the UI with a generated video stream and literal label matching. Add `--edge` for Windows. This check never enables the microphone. The separate model check below exercises the speech and GGUF components.
 
-## Interrupting playback
+## Talking over a reply
 
-**Quiet spoken replies when I speak** defaults to off. With both the local microphone and spoken replies enabled, sustained microphone activity after echo filtering can silence an active reply without recognizing words. Echo or noise can trigger it. This setting leaves the text visible. It has no authority over desktop work. See the [comparison with Freefall](../voice/FREEFALL.md).
+Turn on **Microphone** and **Spoken replies** separately. Under **When I speak over a reply**, choose a behavior.
+
+| Selection | Result |
+| --- | --- |
+| Lower volume | Default. Temporarily reduce playback when the microphone level rises. |
+| Quiet the reply | Detect speech after echo filtering and interrupt the active reply. The displayed answer stays visible. |
+| Quiet and answer my question | Interrupt the reply, decode one question locally, and start a new local turn if accepted. |
+
+Try sharing a window showing a few lines of sample text. Type “What is on the screen?” During the spoken reply ask “Where is the menu?” without saying Glide. Between replies, start spoken questions with “Glide”. If recognition fails, use the text box. The optional GGUF can answer more broadly than the literal text reader. A question can produce an incorrect answer.
+
+This is experimental. Anyone nearby could trigger it. On a speech onset, the recognizer uses up to 500 ms of recent echo-filtered audio in memory to preserve the beginning of the question and processes at most eight seconds in total. It accepts one completed question per interruption. Changing the mode, losing the microphone, stopping the reply, replacing the turn or changing the shared view invalidates an unfinished question. The follow-up never inherits a remote send approval. The session has no desktop action dispatcher. Keep Stop and Escape available.
+
+See the [measurements and reproduction steps](../evidence/conversation/README.md) and the [comparison with Freefall](../voice/FREEFALL.md).
 
 ## Optional OpenAI image review
 

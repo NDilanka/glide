@@ -175,7 +175,11 @@ async def run(browser, args, *, connector=None, exercise=None):
             and args.speech_model
             and not args.verify
         ):
-            session.voice.set_yield_on_voice(value)
+            if value not in ("quiet", "followup", "off"):
+                raise ValueError("Unknown playback preference")
+            session.voice.set_yield_on_voice(
+                value != "off", followups=value == "followup"
+            )
         else:
             raise ValueError("Unavailable operation")
 

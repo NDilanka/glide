@@ -3,7 +3,9 @@
 import sys
 import threading
 import unittest
+import wave
 from contextlib import closing, contextmanager
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -41,10 +43,15 @@ class YieldTest(unittest.TestCase):
             @contextmanager
             def output(*, callback, finished_callback, **kwargs):
                 data = bytearray(len(block))
-                for _ in range(2):
+                with wave.open(
+                    str(Path(__file__).with_name("fixtures") / "stop.wav")
+                ) as audio:
+                    audio.setpos(7200)
+                    inputs = [audio.readframes(800) for _ in range(3 if enabled else 2)]
+                for mic in inputs:
                     callback(data, 800, timing, None)
                     self.assertEqual(data, block)
-                    voice._consume(recognizer, candidate, generation, block, capture)
+                    voice._consume(recognizer, candidate, generation, mic, capture)
                 if enabled:
                     with self.assertRaises(PlaybackAbort):
                         callback(data, 800, timing, None)

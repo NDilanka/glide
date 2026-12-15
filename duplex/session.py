@@ -32,6 +32,22 @@ class LocalReview:
 
     def stream(self, draft, lines, stop):
         words = re.findall(r"\w+", draft.casefold())
+        if " ".join(words) in {
+            "what is on the screen",
+            "what is on my screen",
+            "what can you see",
+            "what do you see",
+            "what s on the screen",
+            "what s on my screen",
+        }:
+            if not lines:
+                yield "I don't see readable text. Share a window with visible labels."
+                return
+            yield "I can read the following text. "
+            yield ". ".join(line[:120] for line in lines[:3])
+            if len(lines) > 3:
+                yield f". There are {len(lines) - 3} more lines."
+            return
         matches = [
             line
             for line in lines
@@ -72,6 +88,7 @@ class DuplexSession:
         self._frame = self._turn = 0
         self._digest = self._lines = self._stop = None
         self._finished = False
+        self._listening_for_question = False
         self._screen = None
         self._audio_thread = threading.Thread(target=self._listen, daemon=True)
         self._audio_thread.start()
@@ -85,7 +102,11 @@ class DuplexSession:
             self._events.clear()
             # A microphone callback sets the token before its UI event is handled.
             if self._stop is not None and self._stop.is_set():
-                result = [e for e in result if e.kind not in {"text", "tool", "done"}]
+                result = [
+                    e
+                    for e in result
+                    if e.kind not in {"text", "tool", "done", "yield", "unheard"}
+                ]
             return result
 
     def _check_open(self):
@@ -100,6 +121,7 @@ class DuplexSession:
             self._speak = enabled
             if not enabled:
                 self.voice.silence()
+                self.voice.dismiss_followup()
 
     def enable_microphone(self, *, consent=False):
         with self._lock:
@@ -116,9 +138,18 @@ class DuplexSession:
                 event = self.voice.events.get(timeout=0.1)
             except queue.Empty:
                 with self._lock:
-                    if self._finished and not self.voice.playback_pending():
-                        self.voice.disarm_finished(self._stop)
+                    if (
+                        self._finished
+                        and not self.voice.playback_pending()
+                        and self.voice.disarm_finished(self._stop)
+                    ):
                         self._finished = False
+                        if self._listening_for_question:
+                            self._listening_for_question = False
+                            self._event(
+                                "unheard",
+                                "Follow-up ended. Type a question or start with Glide.",
+                            )
                 continue
             with self._lock:
                 if self._closed.is_set():
@@ -134,6 +165,26 @@ class DuplexSession:
                         self.submit(event.text)
                 elif not self.voice.is_current(event):
                     continue
+                elif event.kind in {"yield", "followup", "unheard"}:
+                    if (
+                        event.target is not self._stop
+                        or self._stop is None
+                        or self._stop.is_set()
+                        or not self._finished
+                    ):
+                        continue
+                    self._listening_for_question = event.kind == "yield"
+                    if event.kind == "yield":
+                        self._event("yield", "Reply quieted. Listening for a question…")
+                    elif event.kind == "followup":
+                        # Voice never inherits a one-use remote approval.
+                        self.submit(event.text)
+                    else:
+                        self.voice.dismiss_followup()
+                        self._event(
+                            "unheard",
+                            "I missed the question. Try typing it or start with Glide.",
+                        )
                 elif event.kind == "dictation" and event.target is None:
                     self.submit(event.text)
                 elif event.kind == "error":
@@ -248,8 +299,13 @@ class DuplexSession:
         self.voice.disarm()
         self._stop = None
         self._finished = False
+        self._listening_for_question = False
         self._events = deque(
-            (e for e in self._events if e.kind not in {"text", "tool", "done"}),
+            (
+                e
+                for e in self._events
+                if e.kind not in {"text", "tool", "done", "yield", "unheard"}
+            ),
             maxlen=128,
         )
         self._event(kind)

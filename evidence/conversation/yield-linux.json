@@ -1,0 +1,158 @@
+{
+  "platform": "Linux",
+  "synthetic": true,
+  "decoder": "no words",
+  "job_stops": 0,
+  "default_silences": 0,
+  "revoked_silences": 0,
+  "dc_rejected": true,
+  "trials": [
+    {
+      "case": "quiet-clear",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "quiet-nearby-pause-225",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "quiet-nearby-pause-425",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "quiet-nearby-pause-625",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "desk-clear",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1200
+    },
+    {
+      "case": "desk-clipped-onset",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 1166,
+      "yield_ms": 1300
+    },
+    {
+      "case": "desk-no-lead-in",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 55,
+      "yield_ms": 550
+    },
+    {
+      "case": "desk-stopped",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "desk-negation",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1350
+    },
+    {
+      "case": "desk-self-stop",
+      "rate": 16000,
+      "human_track": false,
+      "track_start_ms": null,
+      "yield_ms": null
+    },
+    {
+      "case": "reflective-clear",
+      "rate": 44100,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "reflective-low-level",
+      "rate": 44100,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1200
+    },
+    {
+      "case": "reflective-flight",
+      "rate": 44100,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1250
+    },
+    {
+      "case": "reflective-nearby-pause-425",
+      "rate": 44100,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "reflective-status",
+      "rate": 44100,
+      "human_track": false,
+      "track_start_ms": null,
+      "yield_ms": null
+    },
+    {
+      "case": "moving-path-quiet-voice",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1300
+    },
+    {
+      "case": "moving-path-negation",
+      "rate": 16000,
+      "human_track": true,
+      "track_start_ms": 700,
+      "yield_ms": 1400
+    },
+    {
+      "case": "echo-quiet",
+      "rate": 16000,
+      "human_track": false,
+      "track_start_ms": null,
+      "yield_ms": null
+    },
+    {
+      "case": "echo-desk",
+      "rate": 16000,
+      "human_track": false,
+      "track_start_ms": null,
+      "yield_ms": null
+    },
+    {
+      "case": "echo-reflective",
+      "rate": 44100,
+      "human_track": false,
+      "track_start_ms": null,
+      "yield_ms": null
+    },
+    {
+      "case": "echo-moving",
+      "rate": 16000,
+      "human_track": false,
+      "track_start_ms": null,
+      "yield_ms": null
+    }
+  ]
+}

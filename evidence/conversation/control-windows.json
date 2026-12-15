@@ -1,0 +1,36 @@
+{
+  "protocol": "conversation_check",
+  "version": 2,
+  "control_only": true,
+  "platform": "Windows",
+  "status": "completed",
+  "complete": true,
+  "passed": true,
+  "echo_available": true,
+  "trials": [
+    {
+      "control": true,
+      "trial": 0,
+      "cue_ms": 4014,
+      "yielded": false,
+      "yield_detection_ms": null,
+      "followup": false,
+      "followup_ms": null,
+      "unheard": false,
+      "explicit_stop": false,
+      "speaker_report": "kept_speaking",
+      "playback_pending_before_cutoff": true,
+      "capture_frames": 98,
+      "signal_frames": 4,
+      "filtered_frames": 4,
+      "peak_dbfs": -45,
+      "gaps": 0,
+      "device_overflow_gaps": 0,
+      "device_status_gaps": 0,
+      "queue_full_gaps": 0,
+      "max_queue_wait_ms": 81,
+      "max_worker_ms": 131,
+      "input_rate_hz": 44100
+    }
+  ]
+}

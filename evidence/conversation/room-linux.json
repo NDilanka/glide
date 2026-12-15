@@ -1,0 +1,11 @@
+{
+  "platform": "Linux",
+  "browser": "Chromium",
+  "hardware": false,
+  "opt_in": true,
+  "speaker_interrupted": true,
+  "unaddressed_question": true,
+  "answer_from_pixels": true,
+  "escape_cleared": true,
+  "capture_closed": true
+}

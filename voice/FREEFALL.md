@@ -24,7 +24,9 @@ The [two physical attempts](../evidence/field/codeword-attended-windows.json) bo
 
 Both attempts requested lower playback volume. That is a useful clue for separating the user's ability to talk from recognition of a specific instruction. Windows synthetic SAPI speech passed four of four codeword examples. Those samples used a different voice, a simulated path and 16 kHz audio. The physical device ran at 44.1 kHz. The [new voice stress test](CODEWORD.md) also failed four of four codeword examples with different synthesized voices. Replacing the phrase alone is insufficient.
 
-## Changes and next measurements
+## Initial changes and next measurements
+
+The experiments below describe the initial level detector. The [subsequent implementation](../evidence/conversation/README.md) uses speech activity and an optional local follow-up recognizer.
 
 1. In **Live conversation**, the optional **Quiet spoken replies when I speak** preference lets local microphone activity silence the active reply. It uses the existing post-echo activity signal of two consecutive 50 ms frames at or above −40 dBFS. This is a level detector. It can react to nearby speech, noise or residual echo. It starts off, requires separate microphone and playback opt-ins, and has no authority over a desktop action.
 2. Keep explicit Stop, Escape and physical takeover independent of playback. Report the first quiet output block, stopped task and last delivered action separately. Do not infer any one of these from the others.

@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1260px;padding:34px 5%;background:#f2f5f1;color:#17342e;font:16px/1.48 system-ui}
 header,nav,form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:30px;letter-spacing:-.8px;margin:0}p{margin:8px 0 18px}small{color:#426459}
-button,input{border:1px solid #b5c7bd;background:white;color:inherit;font:inherit;padding:10px 15px;border-radius:7px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55;cursor:auto}
+button,input,select{border:1px solid #b5c7bd;background:white;color:inherit;font:inherit;padding:10px 15px;border-radius:7px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55;cursor:auto}
 button[aria-pressed=true],#ask{background:#155b47;color:white}#stop{background:#872e32;color:white}
 main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}section{background:white;border:1px solid #cfdad3;border-radius:14px;padding:19px;min-width:0}
 h2{font-size:14px;margin:0 0 12px;color:#456859;text-transform:uppercase;letter-spacing:1px}
@@ -18,8 +18,13 @@ dialog{width:min(720px,92vw);border:1px solid #b5c7bd;border-radius:14px;backgro
 <header><h1>Live conversation</h1><button id="stop">End session · Esc</button></header>
 <p id="intro">Ask about one shared window. Answers stay local and cannot control other apps. With the mic on, try “Glide, what is on the screen?”</p>
 <nav><button id="share">Share a window</button><button id="mic" aria-pressed="false" disabled>Microphone off</button><button id="speak" aria-pressed="false" disabled>Spoken replies off</button><button id="cancel">Stop reply</button></nav>
-<label><input type="checkbox" id="yield" style="min-width:0" disabled> Quiet spoken replies when I speak</label>
-<small>Experimental. Nearby sounds can silence a reply. This leaves tasks and the microphone unchanged.</small>
+<label for="yield">When I speak over a reply</label>
+<select id="yield" disabled>
+<option value="off">Lower volume</option>
+<option value="quiet">Quiet the reply</option>
+<option value="followup">Quiet and answer my question</option>
+</select>
+<small id="hint">Turn on the microphone and spoken replies separately. Talking over Glide never approves an action.</small>
 <main>
 <section><h2 id="scope">No window shared</h2><video autoplay playsinline muted hidden></video><pre id="view">Share a non-sensitive window or tab. Whole displays and shared audio are refused.</pre></section>
 <section><h2 id="mode">Local assistant</h2><p id="draft"></p><div id="reply">Try “Find the export button” or ask about the visible text.</div><p id="line"></p></section>
@@ -48,7 +53,7 @@ async function end(){
   if(ended)return;
   epoch++;dismissPreview();stopSource();reset();ended=true;
   toggle("mic",false);toggle("speak",false);
-  at("yield").checked=false;
+  at("yield").value="off";at("yield").disabled=true;
   at("question").value="";at("scope").textContent="No window shared";
   for(const b of document.querySelectorAll("button,input"))b.disabled=true;
   try{await bridge("end")}finally{at("state").textContent="Session ended. Close this window and reopen Glide to begin again."}
@@ -92,7 +97,13 @@ at("cancel").onclick=()=>bridge("cancel");
 at("yield").onchange=async e=>{
  if(!e.isTrusted||ended)return;
  const el=e.target;el.disabled=true;
- try{await bridge("yield",el.checked)}catch{el.checked=false;at("state").textContent="Could not change playback settings."}
+ try{
+  await bridge("yield",el.value);
+  el.dataset.active=el.value;
+  at("hint").textContent=el.value==="followup"?
+   "Experimental · With microphone and replies on, ask one question during playback without saying Glide. Nearby voices may trigger a local answer. Use Stop reply to cancel.":
+   "Turn on the microphone and spoken replies separately. Nearby sounds may quiet a reply. Tasks stay unchanged.";
+ }catch{el.value=el.dataset.active||"off";at("state").textContent="Could not change playback settings."}
  finally{if(!ended)el.disabled=false}
 };
 function enableRemote(){
@@ -142,7 +153,7 @@ function display(items){
    if(kind==="tool")at("line").textContent=target;
    if(kind==="done")at("state").textContent="Review the answer before relying on it.";
    if(["stale","cancelled"].includes(kind)){at("reply").textContent=at("line").textContent="";at("state").textContent=kind==="stale"?"View changed. Ask again.":"Reply stopped."}
-   if(kind==="ready"||kind==="error")at("state").textContent=text;
+   if(["ready","error","yield","unheard"].includes(kind))at("state").textContent=text;
    if(kind==="error" && text.startsWith("Microphone"))toggle("mic",false);
  }
 }
