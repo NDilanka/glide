@@ -15,7 +15,7 @@ class FollowupWorker:
     # At 50 ms per frame this allows two seconds of decoder lag, including preroll.
     MAX_PENDING = 40
 
-    def __init__(self, model, rate, preroll, deadline, verifier=None):
+    def __init__(self, model, rate, preroll, deadline, verifier=None, probe=None):
         self._pending = deque(preroll)
         self._deadline = deadline
         self._condition = threading.Condition()
@@ -23,7 +23,7 @@ class FollowupWorker:
         self._text = None
         self.thread = threading.Thread(
             target=self._run,
-            args=(model, rate, verifier),
+            args=(model, rate, verifier, probe),
             name="glide-followup",
             daemon=True,
         )
@@ -53,7 +53,7 @@ class FollowupWorker:
                     self._condition.notify()
             return self._finished, self._text
 
-    def _run(self, model, rate, verifier):
+    def _run(self, model, rate, verifier, probe):
         from .followup import Followup
 
         decoder = None
@@ -70,7 +70,7 @@ class FollowupWorker:
                     if decoder is not None:
                         block = self._pending.popleft()
                 if decoder is None:
-                    decoder = Followup(model, rate, verifier)
+                    decoder = Followup(model, rate, verifier, probe=probe)
                     continue  # Recheck cancellation after native construction.
                 text = decoder.feed(block)
                 if text or decoder.expired:

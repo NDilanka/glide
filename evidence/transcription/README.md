@@ -2,6 +2,20 @@
 
 [Use Live conversation](../../duplex/SESSION.md#talking-over-a-reply) · [Previous checks](../conversation/README.md) · [Offline verifier setup](../../voice/SETUP.md#optional-question-verifier)
 
+## Attended Windows check
+
+In the [first scored check](attended-windows.json), one participant read the three displayed questions during playback. The default local Vosk pipeline ran at 44.1 kHz with no optional question verifier. The participant reported that the speaker went quiet on all three trials. **One question matched exactly and two were rejected.** No incorrect wording was accepted. There were no reported input gaps or explicit Stop events.
+
+| Scripted prompt | Estimated detection | Time from yield to result | Local comparison |
+| --- | ---: | ---: | --- |
+| What is on the screen? | 152 ms | 1,409 ms | Exact |
+| Where is the menu? | 153 ms | 1,640 ms | Rejected |
+| Can you read the text? | 152 ms | 2,835 ms | Rejected |
+
+The prompts are the predefined test script. The check discards speech and recognized text. Detection estimates include three 50 ms input blocks plus estimated worker delay. They do not measure the last audible sound. Times to result include remaining speech, endpoint detection, decoding and interface polling. These three trials cannot estimate performance for other speakers. The earlier [unscripted Windows check](../conversation/README.md) measured acceptance without comparing words.
+
+The failed trials did produce recognition outcomes before the five-second follow-up deadline. The first report cannot distinguish incorrect decoding from correct words rejected by the acceptance rules. Subsequent scored checks compare the first decoder's words and confidence status locally. If an optional second recognizer is configured, the check can also compare its independent wording on the same short endpoint. This extra comparison occurs after the normal decision and may add time. Only match and confidence flags are added to the report. No expected prompt enters a decoder.
+
 ## Exact words in synthetic speech
 
 The original Linux sweep scored 10/16 exact. Running that same two-buffer script with the changed recognizer produced [14/16 on Linux](legacy-linux.json) and [12/16 on Windows](legacy-windows.json) at the production 500 ms buffer. These are four English questions in four synthetic voices. A word-for-word match is stricter than triggering playback interruption or recognizing that someone asked a question.

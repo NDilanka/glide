@@ -72,6 +72,31 @@ class ConversationCheckTests(unittest.TestCase):
             self.assertFalse(row["control"])
             self.assertIs(row["matched_exact"], True)
 
+    def test_rejected_endpoint_records_only_flags_for_its_own_trial(self):
+        self.start(score_questions=True)
+        scores = []
+        for i in range(3):
+            self.check.action.invoke()
+            score = self.session.arm.call_args.kwargs["question_probe"]
+            scores.append(score)
+            now = time.monotonic()
+            self.check.green(now)
+            target = self.check.target
+            self.check.receive(VoiceEvent("yield", target=target), now + 0.01)
+            score({"text": "private words"}, "Where is the menu?")
+            self.check.receive(
+                VoiceEvent("unheard", "private words", target=target), now + 0.1
+            )
+            self.check.confirm("went_quiet")
+        self.assertEqual(len(set(scores)), 3)
+        self.assertNotIn("private", self.out.getvalue())
+        report = json.loads(self.out.getvalue())
+        self.assertFalse(report["passed"])
+        self.assertEqual(
+            [t["verifier_exact"] for t in report["trials"]], [False, True, False]
+        )
+        self.assertFalse(any(t["matched_exact"] for t in report["trials"]))
+
     def test_scripted_recognition_rejects_different_words_and_keeps_text_private(self):
         self.start(score_questions=True)
         self.play_question("what is on the screen private")
@@ -160,3 +185,56 @@ class ConversationCheckTests(unittest.TestCase):
         self.assertTrue(report["control_only"])
         self.assertEqual(len(report["trials"]), 1)
         self.assertNotIn("matched_exact", report["trials"][0])
+
+
+class ScoringTests(unittest.TestCase):
+    def test_secondary_match_is_independent_of_question_acceptance(self):
+        import sys
+        from types import SimpleNamespace
+
+        from .conversation_check import QuestionScore
+        from .followup import Followup
+
+        original = "where is the menu"
+        for words, confidence, expected in (
+            (original, 1.0, original),
+            (original, 0.3, None),
+            ("wear is the private phrase", 1.0, None),
+        ):
+            with self.subTest(words=words, confidence=confidence):
+                primary = {
+                    "text": words,
+                    "result": [
+                        {"word": word, "conf": confidence} for word in words.split()
+                    ],
+                }
+                model = Mock()
+                model.Result.return_value = json.dumps(primary)
+                verifier = Mock(return_value=original)
+                probe = QuestionScore("Where is the menu?")
+                with patch.dict(
+                    sys.modules,
+                    vosk=SimpleNamespace(KaldiRecognizer=Mock(return_value=model)),
+                ):
+                    decoder = Followup(None, 16000, verifier, probe=probe)
+                    self.assertEqual(decoder.feed(bytes(1600)), expected)
+                    self.assertIsNone(decoder.suggestion)
+                self.assertEqual(
+                    probe.flags,
+                    {
+                        "primary_exact": words == original,
+                        "primary_confident": confidence == 1.0,
+                        "verifier_exact": True,
+                    },
+                )
+                self.assertNotIn("private", repr(vars(probe)))
+                verifier.assert_called_once()
+
+    def test_non_diagnostic_sessions_cannot_start_scoring(self):
+        with (
+            contextlib.closing(
+                VoiceSession(vocabulary="hybrid", review_questions=True)
+            ) as session,
+            self.assertRaises(ValueError),
+        ):
+            session.arm(Mock(), question_probe=Mock())

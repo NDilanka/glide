@@ -130,3 +130,19 @@ class TranscriptionAuditTests(unittest.TestCase):
         data["trials"][0]["baseline"]["suggestion"] = None
         with self.assertRaisesRegex(ValueError, "baseline: fields"):
             transcription.audit_report(data, "Linux", kind="whisper")
+
+    def test_attended_scoring_separates_cutoffs_and_matches(self):
+        path = transcription.ROOT / transcription.EVIDENCE / "attended-windows.json"
+        data = json.loads(path.read_text())
+        summary = transcription.audit_attended(data)
+        self.assertEqual(
+            (summary["yielded"], summary["heard_quiet"], summary["exact"]), (3, 3, 1)
+        )
+        self.assertFalse(summary["passed"])
+        data["trials"][1]["matched_exact"] = True
+        with self.assertRaises(ValueError):
+            transcription.audit_attended(data)
+        data["trials"][1]["matched_exact"] = False
+        data["trials"][1]["transcript"] = "must not be retained"
+        with self.assertRaises(ValueError):
+            transcription.audit_attended(data)

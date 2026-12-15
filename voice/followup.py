@@ -187,7 +187,8 @@ def _retry_question(primary, model, rate, audio, verifier=None):
 class Followup:
     """One endpoint per interruption. Reset to begin another capture."""
 
-    def __init__(self, model, rate, verifier=None):
+    def __init__(self, model, rate, verifier=None, *, probe=None):
+        self._probe = probe
         self._verifier = verifier
         self._model = model
         self._rate = rate
@@ -237,6 +238,15 @@ class Followup:
             )
             if not answer and heard:
                 self.suggestion = _question_text(heard)
+            if self._probe is not None:
+                # Compare only after the ordinary decision. No prompt or score
+                # enters a recognizer or the automatic acceptance rules.
+                if self._verifier is not None and audio and heard is None:
+                    try:
+                        heard = self._verifier(audio, self._rate)
+                    except Exception:  # noqa: BLE001 - a failed comparison must preserve the original answer
+                        heard = None
+                self._probe(primary, heard)
             return answer
         if self._received >= self._limit:
             self._decoder = None

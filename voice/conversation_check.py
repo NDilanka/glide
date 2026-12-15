@@ -11,6 +11,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import font, ttk
 
+from .followup import confident_utterance
 from .session import VoiceSession
 
 CONTROL_SECONDS = 4
@@ -25,6 +26,21 @@ SCORED_QUESTIONS = (
 
 def spoken_words(text):
     return re.findall(r"\w+(?:['’]\w+)*", text.casefold())
+
+
+class QuestionScore:
+    """One trial only. Never keep speech, decoder text or per-word confidence."""
+
+    def __init__(self, expected):
+        self.expected = spoken_words(expected)
+        self.flags = {}
+
+    def __call__(self, primary, other):
+        self.flags = {
+            "primary_exact": spoken_words(primary.get("text", "")) == self.expected,
+            "primary_confident": confident_utterance(primary),
+            "verifier_exact": spoken_words(other) == self.expected if other else None,
+        }
 
 
 class ConversationCheck:
@@ -150,7 +166,12 @@ class ConversationCheck:
         elif self.stage == "ready":
             trial = len(self.results) + 1 - self.control_trials
             self.target = threading.Event()
-            self.session.arm(self.target)
+            self.probe = None
+            if self.score_questions:
+                self.probe = QuestionScore(SCORED_QUESTIONS[trial - 1])
+                self.session.arm(self.target, question_probe=self.probe)
+            else:
+                self.session.arm(self.target)
             self.before = self.session.filtered_frames
             self.observation = {
                 "control": trial == 0,
@@ -389,6 +410,8 @@ class ConversationCheck:
                     observation["followup"] = event.kind == "followup"
                     observation["unheard"] = event.kind == "unheard"
                     observation["followup_ms"] = round((now - self.yield_at) * 1000)
+                    if self.probe is not None:
+                        observation.update(self.probe.flags)
                     if self.score_questions and observation["followup"]:
                         expected = SCORED_QUESTIONS[observation["trial"] - 1]
                         observation["matched_exact"] = spoken_words(

@@ -1,4 +1,4 @@
-"""Audit saved synthetic question and control replays without running a decoder."""
+"""Check synthetic and attended speech measurements without running a decoder."""
 
 import argparse
 import hashlib
@@ -186,6 +186,114 @@ def audit_same_replay(paired, other):
             )
 
 
+def audit_attended(data):
+    """Check internal consistency only. The local comparison discards the words."""
+    expected = {
+        "protocol": "conversation_check",
+        "version": 2,
+        "platform": "Windows",
+        "status": "completed",
+        "score_questions": True,
+        "complete": True,
+        "control_only": False,
+        "echo_available": True,
+    }
+    require(
+        isinstance(data, dict)
+        and data.keys() == expected.keys() | {"passed", "trials"}
+        and all(matching(value, data[k]) for k, value in expected.items()),
+        "invalid attended report",
+    )
+    rows = data["trials"]
+    require(isinstance(rows, list) and len(rows) == 3, "expected three questions")
+    flags = {
+        "control",
+        "yielded",
+        "followup",
+        "unheard",
+        "explicit_stop",
+        "playback_pending_before_cutoff",
+        "matched_exact",
+    }
+    counts = {
+        "trial",
+        "capture_frames",
+        "signal_frames",
+        "filtered_frames",
+        "gaps",
+        "device_overflow_gaps",
+        "device_status_gaps",
+        "queue_full_gaps",
+        "max_queue_wait_ms",
+        "max_worker_ms",
+        "input_rate_hz",
+    }
+    times = {"cue_ms", "yield_detection_ms", "followup_ms"}
+    metrics = {"primary_exact", "primary_confident", "verifier_exact"}
+    for index, row in enumerate(rows, start=1):
+        require(isinstance(row, dict), "invalid observation")
+        extra = metrics if row.keys() & metrics else set()
+        require(
+            row.keys()
+            == flags | counts | times | extra | {"peak_dbfs", "speaker_report"}
+            and all(
+                type(row[k]) is bool or (k == "verifier_exact" and row[k] is None)
+                for k in extra
+            )
+            and all(type(row[k]) is bool for k in flags)
+            and all(type(row[k]) is int and row[k] >= 0 for k in counts)
+            and all(
+                row[k] is None or type(row[k]) is int and row[k] >= 0 for k in times
+            )
+            and type(row["peak_dbfs"]) in (float, int)
+            and row["trial"] == index
+            and not row["control"]
+            and row["speaker_report"]
+            in ("went_quiet", "kept_speaking", "skip_mistimed"),
+            f"invalid attended observation {index}",
+        )
+        require(
+            row["yielded"] == (row["yield_detection_ms"] is not None)
+            and (not row["matched_exact"] or row["followup"])
+            and not (row["followup"] and row["unheard"])
+            and (row["followup"] or row["unheard"]) == (row["followup_ms"] is not None)
+            and (
+                row["followup_ms"] is None
+                or row["yielded"]
+                and row["followup_ms"] <= 5000
+            ),
+            f"inconsistent recognition on question {index}",
+        )
+    passed = all(
+        row["matched_exact"]
+        and row["cue_ms"] is not None
+        and not row["explicit_stop"]
+        and not row["gaps"]
+        and row["speaker_report"] == "went_quiet"
+        for row in rows
+    )
+    require(data["passed"] is passed, "inconsistent attended pass flag")
+    comparison = {}
+    if any("primary_exact" in row for row in rows):
+        comparison = {
+            key: {
+                "measured": sum(row.get(key) is not None for row in rows),
+                "true": sum(row.get(key) is True for row in rows),
+            }
+            for key in sorted(metrics)
+        }
+    return {
+        **comparison,
+        "trials": len(rows),
+        "yielded": sum(row["yielded"] for row in rows),
+        "heard_quiet": sum(row["speaker_report"] == "went_quiet" for row in rows),
+        "accepted": sum(row["followup"] for row in rows),
+        "exact": sum(row["matched_exact"] for row in rows),
+        "gaps": sum(row["gaps"] for row in rows),
+        "passed": passed,
+    }
+
+
 def audit(root=ROOT):
     reports, failures, paired = {}, {}, {}
     for platform in PLATFORMS:
@@ -209,6 +317,15 @@ def audit(root=ROOT):
                     failures[name] = "evidence file is missing"
             except (OSError, ValueError, KeyError, OverflowError) as error:
                 failures[name] = str(error)
+
+    for path in sorted((root / EVIDENCE).glob("attended-*.json")):
+        name = path.relative_to(root).as_posix()
+        try:
+            raw = path.read_bytes()
+            scores = audit_attended(parse(raw.decode("utf-8-sig")))
+            reports[name] = {"sha256": hashlib.sha256(raw).hexdigest(), **scores}
+        except (OSError, ValueError, KeyError, OverflowError) as error:
+            failures[name] = str(error)
 
     comparison = None
     if len(paired) == len(PLATFORMS):

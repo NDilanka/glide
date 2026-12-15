@@ -315,6 +315,7 @@ class VoiceSession:
         self._followups = False
         self._followup_until = 0.0
         self._followup_worker = None
+        self._question_probe = None
         if question_model and not self._review_questions:
             raise ValueError("A question model requires hybrid review questions.")
         self._question_model = question_model
@@ -446,8 +447,13 @@ class VoiceSession:
                 self._boundary()
                 self._reset_diagnostics()
 
-    def arm(self, stop_event):
+    def arm(self, stop_event, *, question_probe=None):
+        if question_probe is not None and not (
+            self._measure_audio and self._review_questions
+        ):
+            raise ValueError("Scoring requires a diagnostic question session.")
         with self._state:
+            self._question_probe = question_probe
             self._target = stop_event
             self._boundary()
             self._reset_diagnostics()
@@ -458,7 +464,7 @@ class VoiceSession:
             if target is self._target and target is not None and not target.is_set():
                 if time.monotonic() < self._followup_until:
                     return False
-                self._target = None
+                self._target = self._question_probe = None
                 self._boundary()
                 self._reset_diagnostics()
 
@@ -605,6 +611,7 @@ class VoiceSession:
                     candidate.preroll,
                     self._followup_until,
                     self._question_verifier,
+                    self._question_probe,
                 )
             candidate.preroll.clear()
             candidate.reply = None
@@ -685,7 +692,7 @@ class VoiceSession:
     def close(self):
         with self._state:
             self._closed = True
-            self._target = None
+            self._target = self._question_probe = None
             self._boundary()
             if self._capture_stop is not None:
                 self._capture_stop.set()
