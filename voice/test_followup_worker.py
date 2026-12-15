@@ -54,6 +54,85 @@ class FollowupWorkerTests(unittest.TestCase):
         self.assertEqual(worker.advance(), (True, None))
         self.decoder.return_value.feed.assert_called_once()
 
+    def test_comparison_is_limited_to_the_scored_direct_session(self):
+        target = threading.Event()
+        for diagnostic, direct in ((False, True), (True, False), (True, True)):
+            with closing(
+                VoiceSession(
+                    vocabulary="hybrid",
+                    diagnostics=diagnostic,
+                    review_questions=True,
+                    question_model="mock",
+                    direct_questions=direct,
+                )
+            ) as voice:
+                with self.assertRaises(ValueError):
+                    voice.arm(target, question_audio=Mock())
+                if not diagnostic or not direct:
+                    with self.assertRaises(ValueError):
+                        voice.arm(target, question_audio=Mock(), question_probe=Mock())
+                    self.assertIsNone(voice.question_comparison_model)
+                    continue
+                receiver = Mock()
+                voice.arm(target, question_audio=receiver, question_probe=Mock())
+                self.assertIs(voice._question_audio, receiver)
+                voice.disarm()
+                self.assertIsNone(voice._question_audio)
+
+    def test_receive_one_completed_clip_on_the_question_thread(self):
+        speech = b"\xdc\x05\x24\xfa" * 400
+        verifier = Mock()
+        verifier.transcribe.return_value = ("where is the menu", 0.96)
+        receiver = Mock()
+        worker = FollowupWorker(
+            None,
+            16000,
+            [speech] * 5 + [bytes(1600)] * 12,
+            time.monotonic() + 9,
+            verifier,
+            probe=Mock(),
+            direct_questions=True,
+            question_audio=receiver,
+        )
+        worker.thread.join(1)
+        self.assertEqual(worker.advance(), (True, "where is the menu"))
+        self.assertEqual(receiver.call_count, 1)
+        self.assertEqual(receiver.call_args, verifier.transcribe.call_args)
+
+    def test_direct_endpoint_ignores_later_audio_and_remains_revocable(self):
+        import numpy as np
+
+        speech = np.tile(np.array([1500, -1500], dtype="<i2"), 400).tobytes()
+        quiet = bytes(len(speech))
+        for cancel in (False, True):
+            self.started.clear()
+            self.release.clear()
+            verifier = Mock()
+            verifier.transcribe.side_effect = lambda pcm, rate: (
+                self.slow_feed(pcm),
+                0.9,
+            )
+            worker = FollowupWorker(
+                None,
+                16000,
+                [speech] * 5 + [quiet] * 12,
+                time.monotonic() + 9,
+                verifier,
+                direct_questions=True,
+            )
+            self.assertTrue(self.started.wait(1))
+            for _ in range(2 * worker.MAX_PENDING):
+                self.assertEqual(worker.advance(quiet), (False, None))
+            self.assertFalse(worker._pending)
+            if cancel:
+                worker.cancel()
+            self.release.set()
+            worker.thread.join(1)
+            self.assertEqual(
+                worker.advance(), (True, None if cancel else "where is the menu")
+            )
+            verifier.transcribe.assert_called_once()
+
     def test_revoke_then_new_playback_while_decoder_is_stalled(self):
         with (
             closing(VoiceSession(vocabulary="hybrid", review_questions=True)) as voice,

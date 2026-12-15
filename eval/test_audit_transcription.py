@@ -175,6 +175,60 @@ class TranscriptionAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             transcription.audit_attended(data)
 
+    def test_v6_boundary_scores_are_consistent_and_privacy_bounded(self):
+        path = (
+            transcription.ROOT / transcription.EVIDENCE / "attended-direct-windows.json"
+        )
+        data = json.loads(path.read_text())
+        data.update(version=6, direct_model="base.en")
+        for row, label in zip(
+            data["trials"], ("exact", "leading", "other"), strict=True
+        ):
+            row["direct_boundary_omission"] = label
+            row["direct_exact"] = label == "exact"
+        summary = transcription.audit_attended(data)
+        self.assertEqual(summary["direct_model"], "base.en")
+        self.assertEqual(summary["direct_boundary_omission"]["leading"], 1)
+        with self.assertRaises(ValueError):
+            transcription.audit_attended(dict(data, direct_model="private-path"))
+        for invalid in ("trailing", "private words", None):
+            data["trials"][0]["direct_boundary_omission"] = invalid
+            with self.assertRaises(ValueError):
+                transcription.audit_attended(data)
+
+    def test_direct_check_cannot_mix_decoder_modes_or_retain_words(self):
+        path = (
+            transcription.ROOT
+            / transcription.EVIDENCE
+            / "attended-crosscheck-windows.json"
+        )
+        data = json.loads(path.read_text())
+        data.update(version=5, direct_questions=True, cross_check=False)
+        for row in data["trials"]:
+            row.update(
+                max_echo_ms=0,
+                max_commands_ms=20,
+                max_conversation_ms=2,
+                max_generation_setup_ms=1,
+            )
+            if "primary_exact" in row:
+                del (
+                    row["primary_exact"],
+                    row["primary_confident"],
+                    row["verifier_exact"],
+                )
+                row["direct_exact"] = False
+        result = transcription.audit_attended(data)
+        self.assertEqual(result["direct_exact"], {"measured": 1, "true": 0})
+        self.assertFalse(result["passed"])
+        with self.assertRaises(ValueError):
+            transcription.audit_attended(dict(data, cross_check=True))
+        for field in ("primary_exact", "transcript"):
+            data["trials"][1][field] = False
+            with self.assertRaises(ValueError):
+                transcription.audit_attended(data)
+            del data["trials"][1][field]
+
     def test_drafts_never_count_as_automatic_accepts(self):
         path = transcription.ROOT / transcription.EVIDENCE / "attended-windows.json"
         data = json.loads(path.read_text())

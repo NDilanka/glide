@@ -74,6 +74,7 @@ class DuplexSession:
         spotter_model=None,
         question_model=None,
         cross_check=False,
+        direct_questions=False,
     ):
         self.voice = VoiceSession(
             model_path,
@@ -82,6 +83,7 @@ class DuplexSession:
             review_questions=True,
             question_model=question_model,
             cross_check=cross_check,
+            direct_questions=direct_questions,
         )
         self.voice.set_hands_free(True)
         self._speak = speak is True

@@ -13,6 +13,7 @@ from unittest.mock import patch
 from voice.check_activity import _audible_ms
 from voice.check_hybrid import pcm
 from voice.echo_check import samples
+from voice.question_mode import add_question_mode, check_question_mode
 from voice.speech import STATUS_MESSAGES
 
 from .check_session import Events, OfflineAudio, frame
@@ -58,6 +59,7 @@ def conversation(args, rate):
                 spotter_model=args.spotter_model,
                 question_model=args.question_model,
                 cross_check=args.cross_check,
+                direct_questions=args.direct_questions,
             )
         ) as session,
     ):
@@ -102,6 +104,7 @@ def conversation(args, rate):
             "spotter": bool(args.spotter_model),
             "question_verifier": bool(args.question_model),
             "cross_check": args.cross_check,
+            "direct_questions": args.direct_questions,
             "synthesized_reply": True,
             "speaker_aborted": True,
             "onset_to_observed_abort_ms": delay,
@@ -121,14 +124,9 @@ if __name__ == "__main__":
     parser.add_argument("--gguf", type=Path)
     parser.add_argument("--spotter-model", type=Path)
     parser.add_argument("--question-model", type=Path)
-    parser.add_argument(
-        "--cross-check",
-        action="store_true",
-        help="Require two local recognizers to agree before answering an interruption",
-    )
+    add_question_mode(parser)
     args = parser.parse_args()
-    if args.cross_check and not args.question_model:
-        parser.error("--cross-check requires --question-model")
+    check_question_mode(parser, args)
     if bool(args.gguf) != bool(args.planner_python):
         parser.error("Pass --planner-python and --gguf together.")
     print(

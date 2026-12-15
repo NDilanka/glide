@@ -11,6 +11,8 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
+from voice.question_mode import add_question_mode, check_question_mode
+
 try:
     import tkinter as tk
     from tkinter import ttk
@@ -98,11 +100,7 @@ def arguments(argv=None):
         type=Path,
         help="Optional local Whisper file or Zipformer folder for Live conversation",
     )
-    parser.add_argument(
-        "--cross-check",
-        action="store_true",
-        help="Require two local recognizers to agree before answering an interruption",
-    )
+    add_question_mode(parser)
     parser.add_argument("--spotter-model", type=Path, default=ROOT / SPOTTER_DIR)
     parser.add_argument(
         "--edge", action=argparse.BooleanOptionalAction, default=WINDOWS
@@ -115,8 +113,7 @@ def arguments(argv=None):
         help="Offer per-image OpenAI review in Live conversation",
     )
     args = parser.parse_args(argv)
-    if args.cross_check and not args.question_model:
-        parser.error("--cross-check requires --question-model")
+    check_question_mode(parser, args)
     if bool(args.vlm_python) != bool(args.model_dir):
         parser.error("--vlm-python and --model-dir must be supplied together")
     for name in (
@@ -335,6 +332,8 @@ def panel_command(args, readiness, panel):
             command.extend(["--question-model", str(args.question_model)])
             if getattr(args, "cross_check", False):
                 command.append("--cross-check")
+            elif getattr(args, "direct_questions", False):
+                command.append("--direct-questions")
         if readiness.spotter:
             command.extend(["--spotter-model", str(args.spotter_model)])
     return command

@@ -213,10 +213,18 @@ def audit_attended(data):
         "control_only": False,
         "echo_available": True,
     }
-    has_drafts = isinstance(data, dict) and data.get("version") in (3, 4)
+    has_drafts = isinstance(data, dict) and data.get("version") in (3, 4, 5, 6)
     if has_drafts:
         require(type(data.get("cross_check")) is bool, "missing cross-check mode")
         expected.update(version=data["version"], cross_check=data["cross_check"])
+        if expected["version"] >= 5:
+            expected.update(direct_questions=True, cross_check=False)
+        if expected["version"] == 6:
+            require(
+                data.get("direct_model") in ("small.en", "base.en", "other"),
+                "invalid direct model",
+            )
+            expected["direct_model"] = data["direct_model"]
     require(
         isinstance(data, dict)
         and data.keys() == expected.keys() | {"passed", "trials"}
@@ -247,7 +255,7 @@ def audit_attended(data):
         "max_worker_ms",
         "input_rate_hz",
     }
-    if expected["version"] == 4:
+    if expected["version"] >= 4:
         counts.update(
             {
                 "max_generation_setup_ms",
@@ -258,9 +266,21 @@ def audit_attended(data):
         )
     times = {"cue_ms", "yield_detection_ms", "followup_ms"}
     metrics = {"primary_exact", "primary_confident", "verifier_exact"}
+    if expected["version"] >= 5:
+        metrics = {"direct_exact"}
     for index, row in enumerate(rows, start=1):
         require(isinstance(row, dict), "invalid observation")
         extra = metrics if row.keys() & metrics else set()
+        if expected["version"] == 6:
+            require("direct_boundary_omission" in row, "missing boundary score")
+            omission = row["direct_boundary_omission"]
+            require(
+                omission in (None, "exact", "leading", "trailing", "both", "other")
+                and row.get("direct_exact")
+                is (None if omission is None else omission == "exact"),
+                "invalid boundary score",
+            )
+            row = {k: v for k, v in row.items() if k != "direct_boundary_omission"}
         if has_drafts:
             require("draft_exact" in row, "missing draft score")
             draft = row["draft_exact"]
@@ -273,7 +293,8 @@ def audit_attended(data):
             row.keys()
             == flags | counts | times | extra | {"peak_dbfs", "speaker_report"}
             and all(
-                type(row[k]) is bool or (k == "verifier_exact" and row[k] is None)
+                type(row[k]) is bool
+                or (k in {"verifier_exact", "direct_exact"} and row[k] is None)
                 for k in extra
             )
             and all(type(row[k]) is bool for k in flags)
@@ -319,13 +340,21 @@ def audit_attended(data):
     )
     require(data["passed"] is passed, "inconsistent attended pass flag")
     comparison = {}
-    if any("primary_exact" in row for row in rows):
+    if any(row.keys() & metrics for row in rows):
         comparison = {
             key: {
                 "measured": sum(row.get(key) is not None for row in rows),
                 "true": sum(row.get(key) is True for row in rows),
             }
             for key in sorted(metrics)
+        }
+    if expected["version"] >= 5:
+        comparison["direct_questions"] = True
+    if expected["version"] == 6:
+        comparison["direct_model"] = data["direct_model"]
+        comparison["direct_boundary_omission"] = {
+            category: sum(row["direct_boundary_omission"] == category for row in rows)
+            for category in ("exact", "leading", "trailing", "both", "other")
         }
     if has_drafts:
         comparison.update(
@@ -345,7 +374,7 @@ def audit_attended(data):
     }
 
 
-def audit_paced(data, platform, rate):
+def audit_paced(data, platform, rate, *, direct=False):
     """Validate timing and outcome flags without treating drafts as automatic."""
     require(
         isinstance(data, dict)
@@ -353,7 +382,8 @@ def audit_paced(data, platform, rate):
         and data.get("hardware") is False
         and data.get("synthetic") is True
         and data.get("input_rate_hz") == rate
-        and data.get("cross_check") is True
+        and data.get("cross_check") is (not direct)
+        and data.get("direct_questions", False) is direct
         and data.get("question_verifier") is True,
         "invalid paced replay configuration",
     )
@@ -449,6 +479,7 @@ def audit(root=ROOT):
     for platform in PLATFORMS:
         for prefix, rate in (
             ("paced", 44100),
+            ("paced-direct", 44100),
             ("paced-original", 44100),
             ("paced-16k", 16000),
         ):
@@ -458,7 +489,12 @@ def audit(root=ROOT):
             name = path.as_posix()
             try:
                 raw = (root / path).read_bytes()
-                summary = audit_paced(parse(raw.decode("utf-8-sig")), platform, rate)
+                summary = audit_paced(
+                    parse(raw.decode("utf-8-sig")),
+                    platform,
+                    rate,
+                    direct=prefix == "paced-direct",
+                )
                 reports[name] = {"sha256": hashlib.sha256(raw).hexdigest(), **summary}
             except (OSError, ValueError, KeyError) as error:
                 failures[name] = str(error)

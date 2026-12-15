@@ -13,6 +13,7 @@ from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
 from observer.check import VIDEO
+from voice.question_mode import add_question_mode, check_question_mode
 
 from .check_session import OfflineAudio, feed
 from .room import run
@@ -43,6 +44,7 @@ async def check(args):
         spotter_model=None,
         question_model=args.question_model,
         cross_check=args.cross_check,
+        direct_questions=args.direct_questions,
         allow_speech=True,
     )
     async with async_playwright() as pw:
@@ -287,6 +289,7 @@ async def check(args):
         "local_suggestion_review": True,
         "question_verifier": bool(args.question_model),
         "cross_check": args.cross_check,
+        "direct_questions": args.direct_questions,
         "revocation_clears_suggestions": True,
         "escape_cleared": True,
         "capture_closed": True,
@@ -300,14 +303,9 @@ if __name__ == "__main__":
     parser.add_argument("--question-model", type=Path)
     parser.add_argument("--edge", action="store_true")
     parser.add_argument("--repeat", type=int, choices=range(1, 21), default=1)
-    parser.add_argument(
-        "--cross-check",
-        action="store_true",
-        help="Require two local recognizers to agree before answering an interruption",
-    )
+    add_question_mode(parser)
     settings = parser.parse_args()
-    if settings.cross_check and not settings.question_model:
-        parser.error("--cross-check requires --question-model")
+    check_question_mode(parser, settings)
     trials = []
     for _ in range(settings.repeat):
         try:

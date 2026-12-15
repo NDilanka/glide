@@ -12,6 +12,8 @@ from pathlib import Path
 from PIL import Image
 from playwright.async_api import Error, async_playwright
 
+from voice.question_mode import add_question_mode, check_question_mode
+
 from .realtime import Preview, RealtimeReview, openai_socket
 from .realtime_gguf import GGUFReview
 from .session import DuplexSession
@@ -112,11 +114,16 @@ async def run(browser, args, *, connector=None, exercise=None):
         spotter_model=args.spotter_model,
         question_model=getattr(args, "question_model", None),
         cross_check=getattr(args, "cross_check", False),
+        direct_questions=getattr(args, "direct_questions", False),
     )
     if getattr(args, "cross_check", False):
         await page.evaluate("""() => {
             at('hint').textContent = "Two local recognizers check spoken follow-ups. Review disagreements before asking.";
             at('yield').dataset.crossCheck = 'on';
+        }""")
+    if getattr(args, "direct_questions", False):
+        await page.evaluate("""() => {
+            at('yield').dataset.directQuestions = 'on';
         }""")
     closed = asyncio.Event()
     sharing = False
@@ -276,14 +283,9 @@ async def main():
         parser.add_argument("--" + name, type=Path, required=name == "tessdata")
     for name in ["allow-speech", "edge", "verify", "headless", "realtime"]:
         parser.add_argument("--" + name, action="store_true")
-    parser.add_argument(
-        "--cross-check",
-        action="store_true",
-        help="Require two local recognizers to agree before answering an interruption",
-    )
+    add_question_mode(parser)
     args = parser.parse_args()
-    if args.cross_check and not args.question_model:
-        parser.error("--cross-check requires --question-model")
+    check_question_mode(parser, args)
     if bool(args.model) != bool(args.planner_python):
         parser.error("Pass --model and --planner-python together")
     if args.headless and not args.verify:

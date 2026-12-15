@@ -15,6 +15,7 @@ from unittest.mock import patch
 import numpy as np
 
 from duplex.check_session import OfflineAudio
+from voice.question_mode import add_question_mode, check_question_mode
 
 from .bench_questions import corpus, fixture, read_fixtures
 from .challenge import _pcm, _resample
@@ -40,11 +41,14 @@ def trial_audio(archive, rate):
     return [(trial.phrase, clips[trial.id]) for trial in trials]
 
 
-def replay(voice, device, pcm, expected):
+def replay(voice, device, pcm, expected, *, direct=False):
     target = threading.Event()
     score = {}
 
     def probe(primary, verifier):
+        if direct:
+            score["direct_exact"] = verifier == expected if verifier else None
+            return
         score.update(
             primary_exact=primary.get("text") == expected,
             primary_confident=confident_utterance(primary),
@@ -64,6 +68,7 @@ def replay(voice, device, pcm, expected):
     trial_end = None
     position = 0
     yielded = False
+    yield_at = followup_ms = None
     outcome = "no_followup"
     draft_exact = None
     max_callback_late = 0
@@ -94,8 +99,11 @@ def replay(voice, device, pcm, expected):
                 raise RuntimeError(f"capture replay encountered {event.kind}")
             if event.target is not target:
                 continue
+            if event.kind in {"followup", "unheard"} and yield_at is not None:
+                followup_ms = round(1000 * (time.perf_counter() - yield_at))
             if event.kind == "yield":
                 yielded = True
+                yield_at = time.perf_counter()
             elif event.kind == "followup":
                 outcome = "exact" if event.text == expected else "mismatch"
             elif event.kind == "unheard":
@@ -111,6 +119,7 @@ def replay(voice, device, pcm, expected):
     diagnostics = voice.diagnostics()
     result = {
         "yielded": yielded,
+        "yield_to_decision_ms": followup_ms,
         "speaker_aborted": device.interrupted.is_set(),
         "explicit_stop": target.is_set(),
         "followup": outcome,
@@ -136,7 +145,7 @@ def replay(voice, device, pcm, expected):
     return result
 
 
-def run(model, question_model, cross_check, clips, rate):
+def run(model, question_model, cross_check, clips, rate, *, direct_questions=False):
     import vosk  # Keep native modules loaded while the audio module is substituted.
 
     vosk.SetLogLevel(-1)
@@ -153,6 +162,7 @@ def run(model, question_model, cross_check, clips, rate):
                 review_questions=True,
                 question_model=question_model,
                 cross_check=cross_check,
+                direct_questions=direct_questions,
             )
         ) as voice,
     ):
@@ -161,8 +171,9 @@ def run(model, question_model, cross_check, clips, rate):
         voice.start(consent=True)
         if voice.events.get(timeout=45).kind != "ready":
             raise RuntimeError("simulated microphone did not start")
+        model_id = voice.question_model_id
         for index, (expected, pcm) in enumerate(clips, 1):
-            result = replay(voice, device, pcm, expected)
+            result = replay(voice, device, pcm, expected, direct=direct_questions)
             results.append({"trial": index, **result})
         voice.disable_input()
         if not voice.wait_for_input_stop(3):
@@ -174,6 +185,8 @@ def run(model, question_model, cross_check, clips, rate):
         "input_rate_hz": rate,
         "question_verifier": question_model is not None,
         "cross_check": cross_check,
+        "direct_questions": direct_questions,
+        "question_model_id": model_id,
         "trials": results,
     }
 
@@ -182,7 +195,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--question-model", type=Path)
-    parser.add_argument("--cross-check", action="store_true")
+    add_question_mode(parser)
     parser.add_argument("--rate", type=int, choices=(16000, 44100), default=44100)
     parser.add_argument(
         "--fixtures",
@@ -190,8 +203,7 @@ def main():
         help="replay a bench_questions fixture ZIP without FFmpeg",
     )
     args = parser.parse_args()
-    if args.cross_check and not args.question_model:
-        parser.error("--cross-check requires --question-model")
+    check_question_mode(parser, args)
     print(
         json.dumps(
             run(
@@ -200,6 +212,7 @@ def main():
                 args.cross_check,
                 trial_audio(args.fixtures, args.rate),
                 args.rate,
+                direct_questions=args.direct_questions,
             ),
             indent=2,
         )

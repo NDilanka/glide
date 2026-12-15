@@ -15,6 +15,9 @@ _FILES = {
 
 
 _WHISPER_SHA256 = "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f"
+_WHISPER_SMALL_SHA256 = (
+    "bfdff4894dcb76bbf647d56263ea2a96645423f1669176f4844a1bf8e478ad30"
+)
 
 
 def _whisper_text(text):
@@ -48,9 +51,14 @@ class QuestionVerifier:
     def __init__(self, model_directory):
         root = Path(model_directory).expanduser()
         self._whisper = None
+        self.model_id = "other"
         if root.is_file():
             with root.open("rb") as source:
-                if hashlib.file_digest(source, "sha256").hexdigest() != _WHISPER_SHA256:
+                digest = hashlib.file_digest(source, "sha256").hexdigest()
+                if digest not in {
+                    _WHISPER_SHA256,
+                    _WHISPER_SMALL_SHA256,
+                }:
                     raise ValueError(
                         f"Unexpected Whisper question model file: {root.name}"
                     )
@@ -73,6 +81,7 @@ class QuestionVerifier:
                 print_realtime=False,
                 audio_ctx=384,
             )
+            self.model_id = "small.en" if digest == _WHISPER_SMALL_SHA256 else "base.en"
             self._lock = Lock()
             return
 
@@ -95,6 +104,10 @@ class QuestionVerifier:
         )
 
     def __call__(self, pcm, rate):
+        return self.transcribe(pcm, rate, scored=False)[0]
+
+    def transcribe(self, pcm, rate, *, scored=True):
+        """Return normalized words and an optional model score from the same call."""
         import numpy as np
 
         if (
@@ -103,19 +116,25 @@ class QuestionVerifier:
             or len(pcm) % 2
             or not rate // 2 <= len(pcm) <= 8 * rate
         ):
-            return ""
+            return "", None
         samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
         if self._whisper is not None:
             # Retired and current capture workers may briefly overlap. Whisper
             # has one mutable native context, so a busy verifier abstains.
             if not self._lock.acquire(blocking=False):
-                return ""
+                return "", None
             try:
-                segments = self._whisper.transcribe(_whisper_samples(samples, rate))
-                return _whisper_text(" ".join(segment.text for segment in segments))
+                segments = self._whisper.transcribe(
+                    _whisper_samples(samples, rate), extract_probability=scored
+                )
+                words = _whisper_text(" ".join(segment.text for segment in segments))
+                score = (
+                    segments[0].probability if scored and len(segments) == 1 else None
+                )
+                return words, score
             finally:
                 self._lock.release()
         stream = self._engine.create_stream()
         stream.accept_waveform(rate, samples)
         self._engine.decode_stream(stream)
-        return " ".join(stream.result.text.lower().split())
+        return " ".join(stream.result.text.lower().split()), None

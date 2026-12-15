@@ -1,0 +1,84 @@
+{
+  "platform": "Linux",
+  "hardware": false,
+  "synthetic": true,
+  "input_rate_hz": 44100,
+  "question_verifier": true,
+  "cross_check": false,
+  "direct_questions": true,
+  "question_model_id": "small.en",
+  "trials": [
+    {
+      "trial": 1,
+      "yielded": true,
+      "yield_to_decision_ms": 5500,
+      "speaker_aborted": true,
+      "explicit_stop": false,
+      "followup": "exact",
+      "pcm_sha256": "5731f28bd99f557278799046815691676e342a258f8bf210cd1bdf5ae128c43e",
+      "draft_exact": null,
+      "stage_max_ms": {
+        "generation_setup": 2,
+        "commands": 10,
+        "echo_filter": 4,
+        "conversation": 1
+      },
+      "frames": 122,
+      "gaps": 0,
+      "queue_full_gaps": 0,
+      "device_overflow_gaps": 0,
+      "max_worker_ms": 10,
+      "max_queue_wait_ms": 5,
+      "max_simulated_callback_late_ms": 1.49,
+      "direct_exact": true
+    },
+    {
+      "trial": 2,
+      "yielded": true,
+      "yield_to_decision_ms": 5750,
+      "speaker_aborted": true,
+      "explicit_stop": false,
+      "followup": "exact",
+      "pcm_sha256": "b3a1f4330d20661cb38ad5419d0513f23db29bfc1af89b904d741858cb5c3211",
+      "draft_exact": null,
+      "stage_max_ms": {
+        "generation_setup": 8,
+        "commands": 21,
+        "echo_filter": 2,
+        "conversation": 1
+      },
+      "frames": 128,
+      "gaps": 0,
+      "queue_full_gaps": 0,
+      "device_overflow_gaps": 0,
+      "max_worker_ms": 21,
+      "max_queue_wait_ms": 1,
+      "max_simulated_callback_late_ms": 8.55,
+      "direct_exact": true
+    },
+    {
+      "trial": 3,
+      "yielded": true,
+      "yield_to_decision_ms": 5400,
+      "speaker_aborted": true,
+      "explicit_stop": false,
+      "followup": "exact",
+      "pcm_sha256": "409be4b487f082d410ccfe942e725d51ab42632f6cb911acb7bed3f2b530ccb5",
+      "draft_exact": null,
+      "stage_max_ms": {
+        "generation_setup": 3,
+        "commands": 14,
+        "echo_filter": 2,
+        "conversation": 1
+      },
+      "frames": 129,
+      "gaps": 0,
+      "queue_full_gaps": 0,
+      "device_overflow_gaps": 0,
+      "max_worker_ms": 16,
+      "max_queue_wait_ms": 4,
+      "max_simulated_callback_late_ms": 20.49,
+      "direct_exact": true
+    }
+  ]
+}

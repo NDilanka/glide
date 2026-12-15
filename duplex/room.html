@@ -147,7 +147,7 @@ at("yield").onchange=async e=>{
   await bridge("yield",el.value,invalidateFollowup());
   el.dataset.active=el.value;
   at("hint").textContent=el.value==="followup"?
-   (el.dataset.crossCheck==="on"?"Two local recognizers must agree before Glide answers. Review disagreements locally.":"Experimental · Ask a question during playback without saying Glide. Nearby voices may trigger a local answer. Use Stop reply to cancel."):
+   (el.dataset.directQuestions==="on"?"One local model transcribes short questions. Check the wording before relying on the answer.":el.dataset.crossCheck==="on"?"Two local recognizers must agree before Glide answers. Review disagreements locally.":"Experimental · Ask a question during playback without saying Glide. Nearby voices may trigger a local answer. Use Stop reply to cancel."):
    "Turn on the microphone and spoken replies separately. Nearby sounds may quiet a reply. Tasks stay unchanged.";
  }catch{el.value=el.dataset.active||"off";at("state").textContent="Could not change playback settings."}
  finally{if(!ended)el.disabled=false}

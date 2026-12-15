@@ -1,0 +1,53 @@
+[
+  {
+    "platform": "Linux",
+    "browser": "Chromium",
+    "hardware": false,
+    "opt_in": true,
+    "speaker_interrupted": true,
+    "unaddressed_question": true,
+    "answer_from_pixels": true,
+    "local_correction": true,
+    "local_suggestion_review": true,
+    "question_verifier": true,
+    "cross_check": false,
+    "direct_questions": true,
+    "revocation_clears_suggestions": true,
+    "escape_cleared": true,
+    "capture_closed": true
+  },
+  {
+    "platform": "Linux",
+    "browser": "Chromium",
+    "hardware": false,
+    "opt_in": true,
+    "speaker_interrupted": true,
+    "unaddressed_question": true,
+    "answer_from_pixels": true,
+    "local_correction": true,
+    "local_suggestion_review": true,
+    "question_verifier": true,
+    "cross_check": false,
+    "direct_questions": true,
+    "revocation_clears_suggestions": true,
+    "escape_cleared": true,
+    "capture_closed": true
+  },
+  {
+    "platform": "Linux",
+    "browser": "Chromium",
+    "hardware": false,
+    "opt_in": true,
+    "speaker_interrupted": true,
+    "unaddressed_question": true,
+    "answer_from_pixels": true,
+    "local_correction": true,
+    "local_suggestion_review": true,
+    "question_verifier": true,
+    "cross_check": false,
+    "direct_questions": true,
+    "revocation_clears_suggestions": true,
+    "escape_cleared": true,
+    "capture_closed": true
+  }
+]

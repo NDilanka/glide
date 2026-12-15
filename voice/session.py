@@ -171,6 +171,7 @@ class _StopCandidate:
         self.activity = None
         self.preroll = deque(maxlen=10)
         self.followup = None
+        self.commands_pending = None
         self.rescorer = None
         self.verifier = verifier
         self.claps = claps
@@ -297,6 +298,7 @@ class VoiceSession:
         question_model=None,
         prefer_16khz=False,
         cross_check=False,
+        direct_questions=False,
     ):
         if not -36 <= playback_gain_db <= 0:
             raise ValueError("Listening playback gain must be between -36 and 0 dB.")
@@ -323,6 +325,7 @@ class VoiceSession:
         self._followup_until = 0.0
         self._followup_worker = None
         self._question_probe = None
+        self._question_audio = None
         if question_model and not self._review_questions:
             raise ValueError("A question model requires hybrid review questions.")
         self._question_model = question_model
@@ -330,6 +333,13 @@ class VoiceSession:
             raise TypeError("Cross-check needs a boolean preference.")
         if cross_check and not question_model:
             raise ValueError("Cross-check requires a question verifier model.")
+        if type(direct_questions) is not bool:
+            raise TypeError("Direct question mode needs a boolean preference.")
+        if direct_questions and (cross_check or not question_model):
+            raise ValueError(
+                "Direct question mode requires a separate local model and cannot be combined with cross-check."
+            )
+        self._direct_questions = direct_questions
         self._cross_check = cross_check
         self._question_verifier = None
         self._hands_free = False
@@ -399,6 +409,7 @@ class VoiceSession:
         # Called under _state. A callback delivered after this instant can contain
         # samples acquired before it. Reject the entire crossing block.
         self._followup_until = 0.0
+        self._question_audio = None
         if self._followup_worker is not None:
             self._followup_worker.cancel()
         self._generation += 1
@@ -459,15 +470,23 @@ class VoiceSession:
                 self._boundary()
                 self._reset_diagnostics()
 
-    def arm(self, stop_event, *, question_probe=None):
+    def arm(self, stop_event, *, question_probe=None, question_audio=None):
         if question_probe is not None and not (
             self._measure_audio and self._review_questions
         ):
             raise ValueError("Scoring requires a diagnostic question session.")
+        if question_audio is not None and not (
+            self._direct_questions
+            and question_probe is not None
+            and callable(question_audio)
+            and stop_event is not None
+        ):
+            raise ValueError("Audio comparisons require a scored direct question.")
         with self._state:
             self._question_probe = question_probe
             self._target = stop_event
             self._boundary()
+            self._question_audio = question_audio
             self._reset_diagnostics()
 
     def disarm_finished(self, target):
@@ -596,7 +615,7 @@ class VoiceSession:
                 return
             if not self._followups:
                 return
-            # Keep this exact turn armed while Vosk finishes the question.
+            # Keep this exact turn armed while the question worker finishes.
             self._followup_until = time.monotonic() + 9
             delay = candidate.activity.onset_ms
             if at is not None:
@@ -624,7 +643,13 @@ class VoiceSession:
                     self._followup_until,
                     self._question_verifier,
                     self._question_probe,
+                    **(
+                        {"question_audio": self._question_audio}
+                        if self._question_audio is not None
+                        else {}
+                    ),
                     **({"cross_check": True} if self._cross_check else {}),
+                    **({"direct_questions": True} if self._direct_questions else {}),
                 )
             candidate.preroll.clear()
             candidate.reply = None
@@ -648,6 +673,14 @@ class VoiceSession:
                 return
             finished, text = worker.advance(block)
             if finished:
+                # A Stop may already be in the microphone queue behind the
+                # frame whose native decode stalled. Finish those commands
+                # before releasing the read-only result. advance() drops the
+                # result at its deadline even if the consumer never catches up.
+                if candidate.commands_pending and candidate.commands_pending():
+                    if time.monotonic() < self._followup_until:
+                        return
+                    text = None
                 worker.cancel()
                 candidate.followup = None
                 suggestion = isinstance(text, ReviewSuggestion)
@@ -677,6 +710,18 @@ class VoiceSession:
             )
             if self._followup_until:
                 self._boundary()
+
+    @property
+    def question_comparison_model(self):
+        """Reuse the validated local model for the opt-in scored check only."""
+        if not (self._measure_audio and self._direct_questions):
+            return None
+        return self._question_verifier
+
+    @property
+    def question_model_id(self):
+        """Report only the identity of a validated local question model."""
+        return getattr(self._question_verifier, "model_id", "other")
 
     def playback_pending(self):
         return self._speech.pending()
@@ -1198,7 +1243,11 @@ class VoiceSession:
         return spare
 
     def _listen(self, stop_capture, mic_epoch=None):
-        audio = queue.Queue(maxsize=16)
+        # 800 ms normally. During a direct question, absorb up to 1.4 s of
+        # contiguous input while the native command recognizer is stalled.
+        normal_limit = 16
+        audio = queue.Queue(maxsize=28 if self._direct_questions else normal_limit)
+        queued_generation = None
         spare = None
         deferred_revision = False
         try:
@@ -1231,47 +1280,65 @@ class VoiceSession:
                     if exc.name != "numpy":
                         raise
 
-            def gap(cause):
-                with self._state:
-                    if stop_capture.is_set():
-                        return
-                    self._boundary()
-                    if self._measure_audio:
-                        previous = self._diagnostics
-                        self._diagnostics = replace(
-                            previous,
-                            gaps=previous.gaps + 1,
-                            input_rate_hz=rate,
-                            **{cause: getattr(previous, cause) + 1},
-                        )
-                # Every queued block predates the gap. Release the 16 slots now
-                # so a stalled worker can recover without repeated full-queue gaps.
+            def clear_pending():
                 for _ in range(audio.maxsize):
                     try:
                         audio.get_nowait()
                     except queue.Empty:
                         break
 
-            def capture(data, frames, timing, status):
-                if status:
-                    gap(
-                        "device_overflow_gaps"
-                        if getattr(status, "input_overflow", False)
-                        else "device_status_gaps"
+            def gap(cause):
+                # The callback holds _state. Revoke in-flight results before
+                # making room for the first block strictly after this gap.
+                self._boundary()
+                if self._measure_audio:
+                    previous = self._diagnostics
+                    self._diagnostics = replace(
+                        previous,
+                        gaps=previous.gaps + 1,
+                        input_rate_hz=rate,
+                        **{cause: getattr(previous, cause) + 1},
                     )
-                    return
+                clear_pending()
+
+            def capture(data, frames, timing, status):
+                nonlocal queued_generation
                 now = time.perf_counter()
                 at = now - frames / rate
                 if timing is not None and timing.inputBufferAdcTime:
                     at = min(at, now + timing.inputBufferAdcTime - timing.currentTime)
                 with self._state:
-                    if stop_capture.is_set() or at < self._audio_since:
+                    if stop_capture.is_set():
+                        return
+                    if status:
+                        gap(
+                            "device_overflow_gaps"
+                            if getattr(status, "input_overflow", False)
+                            else "device_status_gaps"
+                        )
+                        return
+                    if at < self._audio_since:
                         return
                     generation = self._generation
-                try:
+                    if generation != queued_generation:
+                        clear_pending()
+                        queued_generation = generation
+                    # Only the active read-only interruption gets burst space.
+                    # Its candidate keeps revisions blocked during catch-up.
+                    limit = normal_limit
+                    if (
+                        self._direct_questions
+                        and self._followups
+                        and candidate.followup is not None
+                        and self._target is not None
+                        and not self._target.is_set()
+                        and time.monotonic() < self._followup_until
+                    ):
+                        limit = audio.maxsize
+                    if audio.qsize() >= limit:
+                        gap("queue_full_gaps")
+                        return
                     audio.put_nowait((generation, bytes(data), at, now))
-                except queue.Full:
-                    gap("queue_full_gaps")
 
             if stop_capture.is_set():
                 return
@@ -1362,6 +1429,8 @@ class VoiceSession:
                         with self._state:
                             self._filtered_frames += 1
                     echo_finished = time.perf_counter() if self._measure_audio else 0
+                    if self._direct_questions:
+                        candidate.commands_pending = audio.qsize
                     commands_finished = self._consume(
                         recognizer,
                         candidate,

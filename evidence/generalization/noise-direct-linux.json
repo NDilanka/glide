@@ -1,0 +1,100 @@
+{
+  "platform": "Linux",
+  "synthetic": true,
+  "hardware": false,
+  "input_rate_hz": 44100,
+  "peak_speech_dbfs": -29,
+  "decoder_sha256": "1f42fab28298cb0e71039cd3393e99ead697adb01a63fbb4b877ae6cd1488762",
+  "trials": [
+    {
+      "noise_dbfs": -55,
+      "trial": 1,
+      "pcm_sha256": "530f1756d418735780233c5288a704de5278e0d01855363bf8ce1a07d9f1c077",
+      "onset": true,
+      "decision_audio_ms": 1500,
+      "decoded": true,
+      "automatic_exact": true,
+      "draft_exact": null
+    },
+    {
+      "noise_dbfs": -55,
+      "trial": 2,
+      "pcm_sha256": "8f5db71d860c996f11bc4c4cfa8cc011c3abc9e5078310084bfb84b1a4e9eb75",
+      "onset": true,
+      "decision_audio_ms": 1450,
+      "decoded": true,
+      "automatic_exact": true,
+      "draft_exact": null
+    },
+    {
+      "noise_dbfs": -55,
+      "trial": 3,
+      "pcm_sha256": "a5534a1626c5cc7956b9570da1acbf71c82ce11ad696fea3f648df6e351eefa7",
+      "onset": true,
+      "decision_audio_ms": 1250,
+      "decoded": true,
+      "automatic_exact": null,
+      "draft_exact": null
+    },
+    {
+      "noise_dbfs": -50,
+      "trial": 1,
+      "pcm_sha256": "bb6664b560904ded05994de4564b3d302fe9a9db3003a2b8fab7f6f97918c72c",
+      "onset": true,
+      "decision_audio_ms": 1500,
+      "decoded": true,
+      "automatic_exact": true,
+      "draft_exact": null
+    },
+    {
+      "noise_dbfs": -50,
+      "trial": 2,
+      "pcm_sha256": "ce57c6745b955e9a352e107701e8dac3172bf6c86a4cffef3689fe274fd94582",
+      "onset": true,
+      "decision_audio_ms": 1400,
+      "decoded": true,
+      "automatic_exact": true,
+      "draft_exact": null
+    },
+    {
+      "noise_dbfs": -50,
+      "trial": 3,
+      "pcm_sha256": "bc1d908bdeb8aa66b0da1ee3832a7ee0a6ea556fec82a79d1990ba27d69190c9",
+      "onset": true,
+      "decision_audio_ms": 1150,
+      "decoded": true,
+      "automatic_exact": null,
+      "draft_exact": null
+    },
+    {
+      "noise_dbfs": -45,
+      "trial": 1,
+      "pcm_sha256": "3c73a316c1fa403c7271f784c2b9532501f95f75892dd0c4f76b90de089e060f",
+      "onset": true,
+      "decision_audio_ms": 1500,
+      "decoded": true,
+      "automatic_exact": null,
+      "draft_exact": false
+    },
+    {
+      "noise_dbfs": -45,
+      "trial": 2,
+      "pcm_sha256": "c1c4b1717641a4e15eeaa2e41ab07a38f11639bd71a6cbd50b4c8e9c84f3008b",
+      "onset": true,
+      "decision_audio_ms": 1350,
+      "decoded": true,
+      "automatic_exact": true,
+      "draft_exact": null
+    },
+    {
+      "noise_dbfs": -45,
+      "trial": 3,
+      "pcm_sha256": "a5a00a1e0b09a8b7a6918c1a7639c91c0faf3fc54f5d3807683fa1bd0516416d",
+      "onset": true,
+      "decision_audio_ms": 1100,
+      "decoded": true,
+      "automatic_exact": null,
+      "draft_exact": null
+    }
+  ]
+}

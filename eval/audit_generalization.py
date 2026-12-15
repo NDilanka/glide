@@ -266,7 +266,7 @@ def evidence_pairs(root):
         yield baseline, current, strict if strict.exists() else None
 
 
-def audit_room(rows, platform, browser):
+def audit_room(rows, platform, browser, *, direct=False):
     require(isinstance(rows, list) and len(rows) == 3, "expected three room runs")
     for index, row in enumerate(rows, 1):
         label = f"room run {index}"
@@ -278,12 +278,17 @@ def audit_room(rows, platform, browser):
             and "failed" not in row,
             f"{label}: expected simulated {browser} on {platform}",
         )
+        require(
+            row.get("direct_questions", False) is direct,
+            f"{label}: direct question mode",
+        )
         for field in ROOM_CHECKS:
-            require(row.get(field) is True, f"{label}: {field} must be true")
+            expected = not direct if field == "cross_check" else True
+            require(row.get(field) is expected, f"{label}: {field} must be {expected}")
     return {"browser": browser, "runs": len(rows)}
 
 
-def audit_gguf(report):
+def audit_gguf(report, *, direct=False):
     rates = (16000, RATE)
     trials = report.get("trials")
     require(
@@ -301,8 +306,13 @@ def audit_gguf(report):
             and "failed" not in row,
             f"{label}: expected the matching sample rate and local GGUF provider",
         )
+        require(
+            row.get("direct_questions", False) is direct,
+            f"{label}: direct question mode",
+        )
         for field in GGUF_CHECKS:
-            require(row.get(field) is True, f"{label}: {field} must be true")
+            expected = not direct if field == "cross_check" else True
+            require(row.get(field) is expected, f"{label}: {field} must be {expected}")
         require(
             type(row.get("poll_ms")) is int and row["poll_ms"] == FRAME_MS,
             f"{label}: invalid poll_ms",

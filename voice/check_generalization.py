@@ -19,6 +19,7 @@ from .bench_questions import (
     fixture,
     load_baseline,
 )
+from .question_mode import add_question_mode, check_question_mode
 
 RATE = 44100
 QUESTIONS = (
@@ -140,7 +141,14 @@ def summarize_group(rows):
     }
 
 
-def benchmark(model, baseline=None, question_model=None, *, cross_check=False):
+def benchmark(
+    model,
+    baseline=None,
+    question_model=None,
+    *,
+    cross_check=False,
+    direct_questions=False,
+):
     from vosk import Model, SetLogLevel
 
     if cross_check and (baseline is not None or question_model is None):
@@ -148,8 +156,19 @@ def benchmark(model, baseline=None, question_model=None, *, cross_check=False):
             "--cross-check requires --question-model and the current decoder"
         )
     SetLogLevel(-1)
-    engine = Model(str(model))
-    if baseline is None:
+    if direct_questions and (
+        cross_check or baseline is not None or question_model is None
+    ):
+        raise ValueError(
+            "Direct question mode requires a local verifier and no baseline or cross-check"
+        )
+    engine = None if direct_questions else Model(str(model))
+    if direct_questions:
+        from .direct_question import DirectQuestion
+
+        decoder = DirectQuestion
+        source = Path(__file__).with_name("direct_question.py")
+    elif baseline is None:
         from .followup import Followup
 
         decoder = Followup
@@ -190,6 +209,7 @@ def benchmark(model, baseline=None, question_model=None, *, cross_check=False):
         "synthetic": True,
         "candidate": "baseline" if baseline is not None else "current",
         "cross_check": cross_check,
+        "direct_questions": direct_questions,
         "decoder_sha256": decoder_sha256,
         "model": model.name,
         "model_sha256": model_digest(model),
@@ -211,19 +231,20 @@ def main():
     )
     parser.add_argument("--question-model", type=Path, help="optional verifier model")
     parser.add_argument("--baseline", type=Path, help="trusted followup.py snapshot")
-    parser.add_argument(
-        "--cross-check",
-        action="store_true",
-        help="use the current decoder's strict review",
-    )
+    add_question_mode(parser)
     parser.add_argument("--output", type=Path, help="write JSON here instead of stdout")
     args = parser.parse_args()
-    if args.cross_check and (args.baseline is not None or args.question_model is None):
-        parser.error("--cross-check requires --question-model and the current decoder")
+    check_question_mode(parser, args)
+    if (args.cross_check or args.direct_questions) and args.baseline is not None:
+        parser.error("Select the current decoder when using a question mode")
 
     report = json.dumps(
         benchmark(
-            args.model, args.baseline, args.question_model, cross_check=args.cross_check
+            args.model,
+            args.baseline,
+            args.question_model,
+            cross_check=args.cross_check,
+            direct_questions=args.direct_questions,
         ),
         indent=2,
     )

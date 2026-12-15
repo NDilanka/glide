@@ -141,6 +141,26 @@ class QuestionVerifierTests(unittest.TestCase):
         ):
             self.assertEqual(_whisper_text(transcript), "")
 
+    def test_whisper_id_uses_verified_model_contents_only(self):
+        from .question_verifier import _WHISPER_SHA256, _WHISPER_SMALL_SHA256
+
+        for expected, digest in (
+            ("base.en", _WHISPER_SHA256),
+            ("small.en", _WHISPER_SMALL_SHA256),
+        ):
+            with (
+                tempfile.TemporaryDirectory() as directory,
+                patch.dict(
+                    "sys.modules", {"pywhispercpp.model": SimpleNamespace(Model=Mock())}
+                ),
+                patch("hashlib.file_digest") as hasher,
+            ):
+                model = Path(directory) / "private.bin"
+                model.write_bytes(b"test")
+                hasher.return_value.hexdigest.return_value = digest
+                self.assertEqual(QuestionVerifier(model).model_id, expected)
+                hasher.assert_called_once()
+
     def test_whisper_rejects_unpinned_file_before_loading(self):
         with tempfile.TemporaryDirectory() as directory:
             model = Path(directory) / "local.bin"
@@ -160,6 +180,24 @@ class QuestionVerifierTests(unittest.TestCase):
                 rms = np.sqrt(np.mean(resampled[100:-100] ** 2))
                 self.assertLessEqual(bounds[0], rms)
                 self.assertLess(rms, bounds[1])
+
+    def test_score_comes_from_the_same_single_segment_as_the_words(self):
+        verifier = QuestionVerifier.__new__(QuestionVerifier)
+        verifier._whisper = Mock()
+        verifier._lock = Lock()
+        transcribe = verifier._whisper.transcribe
+        transcribe.return_value = [
+            SimpleNamespace(text="Where is it?", probability=0.85)
+        ]
+        self.assertEqual(
+            verifier.transcribe(bytes(32000), 16000), ("where is it", 0.85)
+        )
+        self.assertEqual(transcribe.call_count, 1)
+        self.assertTrue(transcribe.call_args.kwargs["extract_probability"])
+        self.assertEqual(verifier(bytes(32000), 16000), "where is it")
+        self.assertFalse(transcribe.call_args.kwargs["extract_probability"])
+        transcribe.return_value.append(SimpleNamespace(text="Extra", probability=1))
+        self.assertIsNone(verifier.transcribe(bytes(32000), 16000)[1])
 
     def test_overlapping_whisper_call_abstains(self):
         verifier = QuestionVerifier.__new__(QuestionVerifier)

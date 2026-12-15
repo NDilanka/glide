@@ -1,0 +1,40 @@
+{
+  "platform": "Windows",
+  "hardware": false,
+  "trials": [
+    {
+      "rate": 16000,
+      "startup_ms": 2368,
+      "provider": "local GGUF",
+      "spotter": true,
+      "question_verifier": true,
+      "cross_check": false,
+      "direct_questions": true,
+      "synthesized_reply": true,
+      "speaker_aborted": true,
+      "onset_to_observed_abort_ms": 180,
+      "poll_ms": 50,
+      "stop_flag_clear_after_cutoff": true,
+      "exact_unaddressed_question": true,
+      "one_new_turn": true,
+      "ocr_answer": true
+    },
+    {
+      "rate": 44100,
+      "startup_ms": 5987,
+      "provider": "local GGUF",
+      "spotter": true,
+      "question_verifier": true,
+      "cross_check": false,
+      "direct_questions": true,
+      "synthesized_reply": true,
+      "speaker_aborted": true,
+      "onset_to_observed_abort_ms": 181,
+      "poll_ms": 50,
+      "stop_flag_clear_after_cutoff": true,
+      "exact_unaddressed_question": true,
+      "one_new_turn": true,
+      "ocr_answer": true
+    }
+  ]
+}

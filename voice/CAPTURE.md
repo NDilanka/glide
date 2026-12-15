@@ -9,13 +9,19 @@ New attended records contain the following per-trial measurements. They retain n
 | `input_rate_hz` | Rate of the input stream observed in the trial. Zero indicates no measured block or reported gap. |
 | `device_overflow_gaps` | PortAudio flagged input overflow in the callback. |
 | `device_status_gaps` | The callback reported another device status without the input-overflow flag. |
-| `queue_full_gaps` | The 16-block software queue was full when the callback tried to enqueue a block. |
+| `queue_full_gaps` | The software queue reached its active limit when the callback tried to enqueue a block. |
 | `max_queue_wait_ms` | Longest interval from callback arrival to starting work on a processed block. |
 | `max_worker_ms` | Longest measured block on the worker, including any boundary reset, echo filtering and recognition. A block still in progress at the time the trial is read has not contributed its final duration. |
 
-Version 4 of the scored conversation check also records four stage maxima. The stages are turn setup (`max_generation_setup_ms`), echo filtering (`max_echo_ms`), command recognition (`max_commands_ms`) and the conversation handoff (`max_conversation_ms`). They are wall-clock intervals and include scheduling delays. Work performed independently by the question decoder may overlap these measurements. Maxima can come from different blocks and should never be added together.
+The scored conversation check from version 4 onward also records four stage maxima. The stages are turn setup (`max_generation_setup_ms`), echo filtering (`max_echo_ms`), command recognition (`max_commands_ms`) and the conversation handoff (`max_conversation_ms`). They are wall-clock intervals and include scheduling delays. Work performed independently by the question decoder may overlap these measurements. Maxima can come from different blocks and should never be added together.
 
-The three gap counters sum to `gaps`. Each discontinuity invalidates the current recognition generation. The callback now empties the expired queue entries immediately, with at most 16 nonblocking removals. This frees room for later valid audio during a worker stall. Each 50 ms callback still has the same queue capacity and recognition gates. A worker stalled for more than another queue length may lose additional audio.
+Version 6 of the direct check records the local model family and classifies a mismatch with the displayed script. The values `leading`, `trailing` and `both` mean at least two recognized words matched exactly one continuous part of the script and omitted one or both ends. Other mismatches receive `other`. A full match receives `exact`. Missing recognition stays unscored. These labels cannot establish whether the microphone clipped a word.
+
+The three gap counters sum to `gaps`. Each discontinuity invalidates pending recognition. The callback clears expired blocks immediately. The normal queue holds 16 blocks of 50 ms (800 ms). During an active read-only interruption in [direct question mode](SETUP.md#optional-question-verifier), it can hold 28 blocks (1.4 s). This extra room is available only while a question is pending for the current turn. A newly armed turn starts with an empty queue and the ordinary limit. The question decoder has a separate queue of 40 blocks. Once it identifies the end of a direct question, it stops buffering additional sound for that clip. This prevents later silence from overflowing the queue while the model is still transcribing. The command listener continues to receive audio, and a cancellation still discards pending results.
+
+The question waits for queued command audio to be processed. A recognized Stop takes priority. A stalled command listener can still delay Stop, so keep the on-screen controls available. Longer stalls, a full buffer or device faults can still cause gaps.
+
+The [capture tests](test_capture_burst.py) inject a 1.1 s stall in command processing. The standard queue overflowed once. Direct mode delivered all 24 blocks in order. A separate test placed the recorded Stop fixture in the backlog while a simulated answer was ready. Stop won on both Windows and Linux. These tests exercise scheduling with synthetic devices. They cannot measure how reliably the microphone will hear a human speaker.
 
 ## Paced Linux replay
 
