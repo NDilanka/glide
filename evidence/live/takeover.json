@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "backend": "windows-uia",
+  "attended_consent": true,
+  "foreground_device_mouse_motion": true,
+  "pending_invoke_rejected": "stopped",
+  "uia_and_fixture_confirm_no_effect": true
+}

@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "backend": "windows-uia",
+  "fixture": "wpf",
+  "own_fixture_processes": 2,
+  "read_value_uia": true,
+  "independent_fixture_readback": true,
+  "same_title_other_process_unchanged": true,
+  "foreground_samples_equal": true,
+  "cursor_samples_equal": true,
+  "fixture_activation_events_absent": true,
+  "rejections": [
+    "not-found",
+    "ambiguous-control",
+    "disabled",
+    "foreground-approval-required",
+    "not-found",
+    "background-provider-unqualified",
+    "wrong-selection",
+    "stale-control",
+    "ambiguous-window",
+    "consumed",
+    "expired",
+    "stopped",
+    "process-stale"
+  ],
+  "invoke_effect_uia_readback": true
+}

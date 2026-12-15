@@ -10,6 +10,10 @@
 
 The recording shortens waiting time. Notes runs in a disposable simulator. LibreOffice Writer creates the DOCX, and Glide opens the saved file to check the text.
 
+## Development preview
+
+The source tree includes features beyond the alpha.1 download. [Live lab](live/README.md) predicts outcomes on disposable copies, watches the view during inference and verifies one-use replay. The [speech preview](voice/README.md) can draft a command and request Stop. [Model providers](language/PROVIDERS.md) include a streaming chat endpoint. [Windows UI Automation](native/README.md) has separate, app-scoped qualification tools. See [measurements and unresolved limitations](evidence/live/README.md).
+
 ## Try it
 
 **Windows 11 x64.** Download `Glide-Windows-x64.zip` from the release, extract it, and open `windows\Setup-Language.cmd`. Then open `windows\Start-Language.cmd`. You need Python 3.14 x64 with Tk and the Python launcher, plus Edge. Word document creation requires installed Microsoft Word, closed before the run. Spreadsheet creation requires LibreOffice Calc in your default WSL distribution. The bundle is unsigned. See the [Windows guide](windows/README.md) for the setup check and component requirements.

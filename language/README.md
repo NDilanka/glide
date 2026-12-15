@@ -32,4 +32,4 @@ Inference uses the local CPU. Setup downloads software and model data. No provid
 - [goals.py](../sim/goals.py) runs fixed routes through the pixel controller. [lo.py](../office/lo.py) and [word.ps1](../office/word.ps1) create new Office files.
 - [Evaluation](../eval/README.md) separates independent prompt testing from regression checks on known cases.
 
-The runtime’s visual API is model-independent. The panel currently pins a single GGUF model, grammar and chat template. To try another planner, implement the same structured response contract and run the application checks again. Model weights are downloaded separately and retain their own licenses.
+The standard launcher uses a pinned local GGUF. To select the [streaming provider](PROVIDERS.md), replace the panel's `--model PATH` with `--base-url URL --provider-model NAME`. For remote HTTPS endpoints also pass `--allow-hosted`. The panel shows the destination. Pressing Plan sends the submitted text to that endpoint. Dictation alone never submits a request. For local speech, see [voice setup](../voice/README.md). Model weights are downloaded separately and retain their own licenses.

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "backend": "windows-uia",
+  "attended_foreground_approval": true,
+  "exact_foreground_at_dispatch": true,
+  "readonly_edit_rejected": true,
+  "set_value_uia_readback": true,
+  "independent_fixture_readback": true
+}

@@ -40,6 +40,8 @@ def describe_action(action):
 
 
 class Panel:
+    voice = None
+
     def __init__(self, root, args):
         self.root, self.args = root, args
         self.input = tk.StringVar(root)
@@ -50,6 +52,11 @@ class Panel:
         self.job = None
         self.closing = False
         self.messages = queue.SimpleQueue()
+        self.voice = None
+        self.listen = tk.BooleanVar(root, False)
+        self.playback = tk.BooleanVar(root, False)
+        self.provider_args = getattr(args, "provider_args", None)
+        self.speech_model = getattr(args, "speech_model", None)
 
         root.title("Glide")
         root.geometry("760x650")
@@ -70,6 +77,33 @@ class Panel:
             fg=MUTED,
         ).pack(anchor="w", pady=(0, 21))
 
+        if self.provider_args:
+            self.caption(
+                content,
+                f"Instruction text goes to {args.base_url}  ·  {args.provider_model}",
+                fg=RED,
+                wraplength=490,
+            ).pack(anchor="w", pady=(0, 7))
+        if self.speech_model:
+            from voice import VoiceSession
+
+            self.voice = VoiceSession(
+                self.speech_model, vocabulary=getattr(args, "vocabulary", "open")
+            )
+            consent = tk.Frame(content, bg=PAPER)
+            consent.pack(fill="x", pady=(0, 8))
+            for label, state in [
+                ("Use microphone locally", self.listen),
+                ("Speak status", self.playback),
+            ]:
+                tk.Checkbutton(
+                    consent,
+                    text=label,
+                    variable=state,
+                    bg=PAPER,
+                    fg=INK,
+                    command=self.audio_consent,
+                ).pack(side="left")
         self.caption(content, "Instruction", bold=True).pack(anchor="w", pady=(0, 7))
         self.entry = tk.Entry(
             content,
@@ -193,6 +227,55 @@ class Panel:
             state="normal" if self.job and not self.job[1].is_set() else "disabled"
         )
 
+    def audio_consent(self):
+        if not self.playback.get():
+            self.voice.silence()
+        if self.listen.get() and not getattr(self, "listening", False):
+            try:
+                self.voice.start(consent=True)
+                self.listening = True
+                self.status.set("Starting local speech recognition…")
+            except (ValueError, RuntimeError, OSError) as error:
+                self.listen.set(False)
+                self.status.set(str(error))
+        elif not self.listen.get() and getattr(self, "listening", False):
+            self.voice.disable_input()
+            self.listening = False
+            self.status.set("Microphone off.")
+
+    def announce(self, status):
+        if self.voice and self.playback.get() and not self.closing:
+            self.voice.speak(status, consent=True)
+
+    def poll_audio(self):
+        while self.voice:
+            try:
+                event = self.voice.events.get_nowait()
+            except queue.Empty:
+                break
+            if event.kind == "speech_error":
+                self.playback.set(False)
+                self.status.set("Spoken status unavailable. " + event.text[:90])
+            elif self.listen.get():
+                if event.kind == "ready":
+                    self.status.set(
+                        "Listening locally. Say “Glide plan …” to draft or “Glide stop” while busy."
+                    )
+                elif event.kind == "error":
+                    self.listen.set(False)
+                    self.audio_consent()
+                    self.status.set("Microphone off. " + event.text[:100])
+                elif self.voice.is_current(event):
+                    if event.kind == "dictation" and self.job is None:
+                        self.input.set(event.text)
+                        self.status.set("Check the draft, then select Plan.")
+                    elif (
+                        event.kind == "stop"
+                        and self.job
+                        and event.target is self.job[1]
+                    ):
+                        self.stop()
+
     def edited(self, *_):
         self.actions = self.planned_text = None
         if self.job is None:
@@ -203,6 +286,11 @@ class Panel:
     def start(self, kind, operation):
         stop = threading.Event()
         self.job = kind, stop
+        if self.voice:
+            self.voice.arm(stop)
+            self.voice.silence()
+            if kind == "run":
+                self.announce("approved")
         self.update_controls()
 
         def work():
@@ -218,13 +306,21 @@ class Panel:
         if self.job is not None or self.closing or not text.strip():
             return
         self.actions = self.planned_text = None
-        self.status.set("Planning locally…")
+        self.status.set(
+            "Requesting a plan…" if self.provider_args else "Planning locally…"
+        )
         self.show("Proposed actions", [("Glide is reading your instruction.", "muted")])
         self.start(
             "plan",
             lambda stop: (
                 text,
-                propose(text, self.args.model, self.args.planner_python, stop),
+                propose(
+                    text,
+                    self.args.model,
+                    self.args.planner_python,
+                    stop,
+                    provider_args=self.provider_args,
+                ),
             ),
         )
 
@@ -255,11 +351,16 @@ class Panel:
     def stop(self):
         if self.job is not None:
             self.job[1].set()
+            if self.voice:
+                self.voice.silence()
             self.status.set("Stopping…")
             self.update_controls()
 
     def close(self):
         self.closing = True
+        if self.voice:
+            self.voice.close()
+            self.voice = None
         if self.job is None:
             self.root.destroy()
         else:
@@ -320,12 +421,15 @@ class Panel:
             self.status.set("All approved operations verified.")
 
     def poll(self):
+        self.poll_audio()
         try:
             result, error = self.messages.get_nowait()
         except queue.Empty:
             self.root.after(25, self.poll)
             return
         kind, stop = self.job
+        if self.voice:
+            self.voice.disarm()
         stopped = stop.is_set()
         self.job = None
         if self.closing:
@@ -343,18 +447,56 @@ class Panel:
             self.show_plan(*result)
         else:
             self.show_results(*result, stopped)
+        if stopped:
+            self.announce("stopped")
+        elif error or (kind == "plan" and not self.actions):
+            self.announce("error")
+        elif kind == "plan":
+            self.announce("review")
+        else:
+            ok = len(result[0]) == len(result[1]) and all(
+                r["verified"] for r in result[1]
+            )
+            self.announce("finished" if ok else "error")
         self.update_controls()
         self.root.after(25, self.poll)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--speech-model", type=Path)
+    parser.add_argument("--vocabulary", choices=["open", "catalog"], default="open")
+    parser.add_argument("--base-url")
+    parser.add_argument("--provider-model")
+    parser.add_argument("--allow-hosted", action="store_true")
     parser.add_argument("--warm-ocr", type=Path, required=True)
     parser.add_argument("--planner-python", type=Path, required=True)
     parser.add_argument("--edge", action="store_true")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
+    if args.base_url:
+        if args.model or not args.provider_model:
+            parser.error("Use --base-url with --provider-model and omit --model")
+        from provider import OpenAIChatModel
+
+        OpenAIChatModel(
+            args.base_url, args.provider_model, allow_hosted=args.allow_hosted
+        )
+        args.provider_args = [
+            "--provider",
+            "openai",
+            "--base-url",
+            args.base_url,
+            "--provider-model",
+            args.provider_model,
+        ]
+        if args.allow_hosted:
+            args.provider_args.append("--allow-hosted")
+    elif not args.model or args.allow_hosted or args.provider_model:
+        parser.error(
+            "Use --model for local planning or set --base-url and --provider-model"
+        )
     args.output_dir = args.output_dir.resolve()
     root = tk.Tk()
     Panel(root, args)

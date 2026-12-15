@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Field desk</title>
+<style>
+body {font:18px system-ui; background:#e8eceb;color:#183732;margin:4em auto;width:38em}
+section {padding:2em;background:white;border-radius:14px;box-shadow:0 8px 30px #0b383516}
+button, input, select{font:inherit;padding:10px 18px;border-radius:7px;margin:8px 10px 8px 0;border:1px solid #93aca9}
+button {background:#135449;color:white;cursor:pointer}
+label {display:block} h1{letter-spacing:-1px} [hidden]{display:none}
+</style>
+<section><span>FIELD DESK &nbsp; / &nbsp; 01</span>
+<h1>Team directory</h1>
+<nav><button>Equipment</button><button>Staff</button><button>Itinerary</button></nav>
+<main hidden>
+<label>Full name <input type="text" aria-label="Full name"></label>
+<label>Group <select aria-label="Group"><option>Unassigned</option><option>Logistics</option><option>Design</option></select></label>
+<button disabled>Add member</button>
+</main>
+<output aria-live="polite"></output>
+</section>
+<script>
+const main=document.querySelector('main'),statusText=document.querySelector('output'),
+field=document.querySelector('input'), team=document.querySelector('select'), add=document.querySelector('main button');
+for(const el of document.querySelectorAll('nav button'))el.onclick=()=>{
+  main.hidden=el.textContent!=='Staff';statusText.textContent=main.hidden?'No entries.':'';
+};
+function validate(){add.disabled=!field.value.trim()||team.selectedIndex===0}
+field.oninput=team.onchange=validate;
+add.onclick=()=>{const entry={name:field.value, group:team.value};localStorage.setItem('member',JSON.stringify(entry));statusText.textContent=entry.name+' joined '+entry.group;main.hidden=true;};
+</script></html>

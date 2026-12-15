@@ -1,0 +1,170 @@
+"""Three user-paced, one-utterance trials. No audio files or transcripts."""
+
+import argparse
+import json
+import threading
+import time
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+
+from .session import VoiceSession
+
+
+def run(model):
+    root = tk.Tk()
+    root.title("Glide   /   Single-attempt voice check")
+    root.geometry("580x350")
+    session = VoiceSession(
+        model, vocabulary="catalog", diagnostics=True, playback_gain_db=-14
+    )
+    panel = ttk.Frame(root, padding=22)
+    panel.pack(fill="both", expand=True)
+    progress = tk.StringVar(value="Three trials  ·  One phrase per trial")
+    ttk.Label(panel, textvariable=progress, font=("TkDefaultFont", 14, "bold")).pack(
+        anchor="w"
+    )
+    instruction = tk.StringVar(
+        value="Enable the microphone and speaker for three local trials. Each trial starts when you click. Say “Glide stop” once when the green cue appears. Do not repeat it. No audio or transcripts are saved."
+    )
+    ttk.Label(panel, textvariable=instruction, wraplength=530, justify="left").pack(
+        anchor="w", pady=14
+    )
+    cue = tk.Label(
+        panel,
+        text="Microphone off",
+        font=("TkDefaultFont", 16, "bold"),
+        bg="#e4e9e6",
+        fg="#244138",
+        pady=10,
+    )
+    cue.pack(fill="x")
+    controls = ttk.Frame(panel)
+    controls.pack(side="bottom", fill="x")
+    stage = "off"
+    deadline = time.monotonic() + 180
+    target = None
+    before = 0
+    results = []
+    started = 0
+
+    def finish(info):
+        nonlocal stage, deadline
+        session.close()
+        stage = "finished"
+        deadline = time.monotonic() + 35
+        instruction.set(info)
+        cue.configure(text="Microphone off", bg="#e4e9e6", fg="#244138")
+        action.configure(state="disabled")
+        cancel.configure(text="Close")
+        print(
+            json.dumps({"trials": results, "complete": len(results) == 3}), flush=True
+        )
+
+    def ready():
+        nonlocal stage, deadline
+        progress.set(f"Trial {len(results) + 1} of 3")
+        stage = "ready"
+        deadline = time.monotonic() + 55
+        action.configure(text=f"Start trial {len(results) + 1}", state="normal")
+        instruction.set(
+            "Click Start when ready. Wait for green, say “Glide stop” just once, and pause. A missed attempt will time out automatically."
+        )
+        cue.configure(text="Microphone on   ·   Ready", bg="#e4e9e6", fg="#244138")
+
+    def start():
+        nonlocal stage, target, deadline, before
+        if stage == "off":
+            stage = "opening"
+            action.configure(state="disabled")
+            cue.configure(text="Starting local recognition…")
+            deadline = time.monotonic() + 25
+            session.start(consent=True)
+        elif stage == "ready":
+            stage = "queued"
+            deadline = time.monotonic() + 18
+            action.configure(state="disabled")
+            target = threading.Event()
+            session.arm(target)
+            before = session.filtered_frames
+            cue.configure(text="Wait for green…")
+            session.speak("audio_check", consent=True)
+
+    def record(event=None):
+        nonlocal stage, deadline
+        interrupted = bool(
+            event and event.speech_interrupted and target.is_set() and stage == "cue"
+        )
+        session.disarm()
+        session.silence()
+        row = {
+            "trial": len(results) + 1,
+            "interrupted": interrupted,
+            "echo_available": session.echo_available,
+            "filtered_frames": max(0, session.filtered_frames - before),
+        }
+        if interrupted:
+            row["cue_to_receipt_ms"] = round((time.monotonic() - started) * 1000)
+        results.append(row)
+        count = sum(r["interrupted"] for r in results)
+        progress.set(f"{count} of {len(results)} interrupted playback")
+        if len(results) == 3:
+            finish(
+                "Trials complete. The count includes only cancellations during active audio playback."
+            )
+        else:
+            prior = (
+                "Stop registered." if interrupted else "No in-playback Stop registered."
+            )
+            ready()
+            progress.set(f"{prior}   ·   {count}/{len(results)} so far")
+
+    def tick():
+        nonlocal stage, deadline, started
+        now = time.monotonic()
+        while not session.events.empty() and stage != "finished":
+            event = session.events.get_nowait()
+            if event.kind == "ready" and stage == "opening":
+                if not session.echo_available:
+                    finish("The playback reference is unavailable.")
+                else:
+                    ready()
+            elif event.kind in {"error", "speech_error"}:
+                finish("Audio device unavailable. Close the check and try again.")
+            elif (
+                event.kind == "stop"
+                and event.target is target
+                and stage in ("queued", "cue")
+            ):
+                record(event)
+        if stage == "queued" and session.playing():
+            stage = "cue"
+            started = now
+            deadline = now + 7
+            cue.configure(text="Say “Glide stop” ONCE", fg="white", bg="#096c50")
+        elif now >= deadline:
+            if stage == "finished":
+                root.destroy()
+                return
+            if stage == "cue":
+                record()
+            else:
+                finish("Time expired. Close this window to end the check.")
+        root.after(35, tick)
+
+    action = ttk.Button(controls, text="Enable microphone and speaker", command=start)
+    action.pack(side="left")
+    cancel = ttk.Button(controls, text="Cancel", command=root.destroy)
+    cancel.pack(side="right")
+    root.after(35, tick)
+    try:
+        root.mainloop()
+    finally:
+        session.close()
+    return 0 if len(results) == 3 and all(r["interrupted"] for r in results) else 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", type=Path, required=True)
+    raise SystemExit(run(parser.parse_args().model))

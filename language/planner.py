@@ -1,11 +1,19 @@
-"""Local constrained natural-language planning. No desktop, tools or account access."""
+"""Constrained natural-language planning with a text-only model."""
 
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
+
+if __package__:
+    from .provider import OpenAIChatModel, Refuse, check_stop, parse_json_reply
+else:
+    if sys.flags.isolated:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from provider import OpenAIChatModel, Refuse, check_stop, parse_json_reply
 
 MODEL_SHA = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 CATALOG = {
@@ -53,14 +61,30 @@ pair ::= "[\"" [^"\\\n]+ "\"," "-"? [0-9]+ "]"
 """
 ROWS_SYSTEM = """Extract every item name and its integer value from this spreadsheet request. Use the original item names verbatim, in order, no headers, no total row. Example: Make a sheet with Rainy days 2 and Sunny days 7 -> [["Rainy days",2],["Sunny days",7]]"""
 
-
-class Refuse(ValueError):
-    pass
+HTTP_ACTION_CUES = {
+    "archive": r"\b(?:archiv(?:e|ed|ing)|file (?:it |\w+ )?away|retire|vault)\b",
+    "pin": r"\b(?:pin(?:s|ned|ning)?|at the top|up top|first in (?:my |the )?(?:notes|list))\b",
+    "download": r"\b(?:downloads?|downloaded|offline|local copy|pull down|fetch|save(?:d)?|on (?:my|this) (?:device|computer))\b",
+    "write": r"\b(?:writer|word|document|page|memo|text file)\b",
+    "sheet": r"\b(?:spreadsheet|workbook|sheet|table)\b",
+}
+HTTP_DIRECT_ACTION = re.compile(
+    r"^(?:(?:please|first|also|(?:could|can|would) you)\s+)*(archive|pin|download|write)\b",
+    re.IGNORECASE,
+)
+HTTP_REQUEST_CUE = re.compile(
+    r"\b(?:would you|could you|can you|i (?:want|need)|i['’]d like|please)\b"
+    r"|(?:^|[.!?,;]\s+)\s*(?:(?:first|now|also)\s+)?"
+    r"(?:archive|file|retire|move|keep|stick|tuck|make|put|add|download|grab|save|"
+    r"fetch|pull down|get me|write|create|start|build|give me|jot down|enter|set up|"
+    r"pin|take|open)\b",
+    re.IGNORECASE,
+)
 
 
 class LocalModel:
     def __init__(self, path, threads=2):
-        from llama_cpp import Llama, LlamaGrammar
+        from llama_cpp import Llama, LlamaGrammar, StoppingCriteriaList
 
         with Path(path).open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != MODEL_SHA:
@@ -75,20 +99,40 @@ class LocalModel:
             seed=17,
         )
         self.grammar = LlamaGrammar
+        self.stopping_criteria = StoppingCriteriaList
 
-    def infer(self, system, request, grammar, limit):
+    def infer(self, system, request, grammar, limit, *, stop=None):
+        check_stop(stop)
+        request = request.replace("<|", "\\u003c|")
         prompt = f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{request}<|im_end|>\n<|im_start|>assistant\n"
-        reply = self.llm(
-            prompt,
-            grammar=self.grammar.from_string(grammar, verbose=False),
-            temperature=0,
-            max_tokens=limit,
-            stop=["<|im_end|>"],
-            echo=False,
+        criteria = (
+            None if stop is None else self.stopping_criteria([lambda *_: stop.is_set()])
         )
+        try:
+            reply = self.llm(
+                prompt,
+                grammar=self.grammar.from_string(grammar, verbose=False),
+                temperature=0,
+                max_tokens=limit,
+                stop=["<|im_end|>"],
+                stopping_criteria=criteria,
+                echo=False,
+            )
+        except ValueError as error:
+            check_stop(stop)
+            raise Refuse("Local model could not complete the request") from error
+        check_stop(stop)
         if reply["choices"][0]["finish_reason"] == "length":
             raise Refuse("Incomplete model reply")
         return reply["choices"][0]["text"].strip()
+
+    def generate_json(self, system, request, *, grammar, limit=256, stop=None):
+        raw = self.infer(system, request, grammar, limit, stop=stop)
+        result = parse_json_reply(raw)
+        check_stop(stop)
+        if not isinstance(result, dict):
+            raise Refuse("Expected a JSON model object")
+        return result
 
 
 def validate(action):
@@ -237,15 +281,13 @@ def exact_rows(request):
     return pairs
 
 
-def extract_rows(model, request):
+def extract_rows(model, request, *, stop=None):
     pairs = exact_rows(request)
     if pairs is not None:
         return {"verb": "sheet", "items": pairs}
-    raw = model.infer(ROWS_SYSTEM, request, ROWS_GRAMMAR, 168)
-    try:
-        items = json.loads(raw)
-    except ValueError as e:
-        raise Refuse("Invalid table reply") from e
+    options = {} if stop is None else {"stop": stop}
+    raw = model.infer(ROWS_SYSTEM, request, ROWS_GRAMMAR, 168, **options)
+    items = parse_json_reply(raw)
     action = {"verb": "sheet", "items": items}
     validate(action)
     if re.findall(r"-?\d+", request) != [str(n) for _, n in items]:
@@ -325,7 +367,8 @@ def clauses(text):
     yield text[start:].strip()
 
 
-def plan(text, model):
+def plan(text, model, *, stop=None):
+    check_stop(stop)
     if (
         not isinstance(text, str)
         or not 1 <= len(text.strip()) <= 640
@@ -338,6 +381,7 @@ def plan(text, model):
     if len(parts) > 4 or any(not s for s in parts):
         raise Refuse("Specify up to four complete actions")
     actions = []
+    options = {} if stop is None else {"stop": stop}
     for part in parts:
         original = part
         part = re.sub(
@@ -384,7 +428,18 @@ def plan(text, model):
             r"\b(?:document|writer|memo|word)\b", command, re.IGNORECASE
         ) and QUOTED.search(part):
             normalized = "Word processing request: " + command
-        label = model.infer(SYSTEM, normalized, LABEL_GRAMMAR, 8)
+        label = model.infer(SYSTEM, normalized, LABEL_GRAMMAR, 8, **options)
+        check_stop(stop)
+        if not isinstance(label, str):
+            raise Refuse("Invalid operation reply")
+        if isinstance(model, OpenAIChatModel) and label in HTTP_ACTION_CUES:
+            explicit = HTTP_DIRECT_ACTION.match(command)
+            if (
+                explicit and explicit[1].casefold() != label
+                or not re.search(HTTP_ACTION_CUES[label], command, re.IGNORECASE)
+                or not HTTP_REQUEST_CUE.search(command)
+            ):
+                raise Refuse("Specify an explicit supported operation")
         if label in ("sheet", "write") and re.search(
             r"\b(?:old|existing|previous|current|overwrite|edit|append)\b",
             command,
@@ -417,28 +472,49 @@ def plan(text, model):
         elif label == "write":
             action = {"verb": label, "text": literal(original)}
         elif label == "sheet":
-            action = extract_rows(model, part)
+            action = extract_rows(model, part, stop=stop)
         else:
             raise Refuse("Please specify a supported task and a single clear target")
         validate(action)
         if action in actions:
             raise Refuse("Duplicate operation")
         actions.append(action)
+    check_stop(stop)
     return actions
 
 
-def decide(text, model):
+def decide(text, model, *, stop=None):
     try:
-        return {"actions": plan(text, model), "clarify": None}
+        return {"actions": plan(text, model, stop=stop), "clarify": None}
     except Refuse as error:
+        check_stop(stop)
         return {"actions": [], "clarify": str(error)}
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--provider", choices=("local", "openai"), default="local")
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--base-url")
+    parser.add_argument("--provider-model")
+    parser.add_argument("--allow-hosted", action="store_true")
     args = parser.parse_args()
-    model = LocalModel(args.model)
+    if args.provider == "local":
+        if not args.model or args.base_url or args.provider_model or args.allow_hosted:
+            parser.error("The local provider takes --model PATH")
+        model = LocalModel(args.model)
+    else:
+        if args.model or not args.base_url or not args.provider_model:
+            parser.error("The openai provider takes --base-url URL and --provider-model MODEL")
+        try:
+            model = OpenAIChatModel(
+                args.base_url,
+                args.provider_model,
+                allow_hosted=args.allow_hosted,
+                api_key=os.environ.get("GLIDE_OPENAI_API_KEY") or None,
+            )
+        except ValueError as error:
+            parser.error(str(error))
     for line in sys.stdin.buffer:
         request = json.loads(line)
         result = decide(request, model)

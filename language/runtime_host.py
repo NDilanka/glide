@@ -81,14 +81,13 @@ def validate_plan(actions):
             raise Refuse("Duplicate operation")
 
 
-def propose(text, model, planner_python, stop):
+def propose(text, model, planner_python, stop, *, provider_args=None):
     response = _child(
         [
             str(Path(planner_python).absolute()),
             "-I",
             str(ROOT / "language/planner.py"),
-            "--model",
-            str(Path(model).resolve()),
+            *(provider_args or ["--model", str(Path(model).resolve())]),
         ],
         text,
         stop,

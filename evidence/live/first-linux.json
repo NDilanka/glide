@@ -1,0 +1,107 @@
+{
+  "system": "Linux",
+  "fixture_sha256": "ad95aebb18ee7f3e07b0c815c67545e90c6069963deb24e28e63b0682b89db73",
+  "test_source_sha256": "1ea63777b6c07179c6035d65db5ad0bd9cad27dc9e02a53b6bca84baee610396",
+  "cases": [
+    {
+      "case": "paraphrase",
+      "task": "I'm taking my kids to see the moon. Could you find out what time it gets underway?",
+      "actions": [],
+      "reason": "declined",
+      "model_decisions": 1,
+      "ocr_checks": 0,
+      "captures": 85,
+      "changes": 0,
+      "while_planning": 83,
+      "discarded": 0,
+      "elapsed_ms": 7732,
+      "reviews": [
+        {
+          "action": "Telescope inventory",
+          "approved": false
+        }
+      ],
+      "ledger": {
+        "audit": [],
+        "booked": []
+      },
+      "notice": "",
+      "post_load_requests": [],
+      "error": null,
+      "verified": false
+    },
+    {
+      "case": "exact",
+      "task": "Open Room bookings and reserve Meridian Room.",
+      "actions": [
+        "Room bookings",
+        "Meridian Room",
+        "Reserve"
+      ],
+      "reason": "observed",
+      "model_decisions": 0,
+      "ocr_checks": 3,
+      "captures": 10,
+      "changes": 3,
+      "while_planning": 0,
+      "discarded": 0,
+      "elapsed_ms": 619,
+      "reviews": [
+        {
+          "action": "Room bookings",
+          "approved": true
+        },
+        {
+          "action": "Meridian Room",
+          "approved": true
+        },
+        {
+          "action": "Reserve",
+          "approved": true
+        }
+      ],
+      "ledger": {
+        "audit": [
+          "nav:rooms",
+          "select:meridian",
+          "reserve:meridian"
+        ],
+        "booked": [
+          "meridian"
+        ]
+      },
+      "notice": "Meridian Room reserved.",
+      "post_load_requests": [],
+      "error": null,
+      "verified": true
+    },
+    {
+      "case": "ambiguous",
+      "task": "Reserve a room for the session.",
+      "actions": [],
+      "reason": "declined",
+      "model_decisions": 1,
+      "ocr_checks": 0,
+      "captures": 82,
+      "changes": 0,
+      "while_planning": 80,
+      "discarded": 0,
+      "elapsed_ms": 7725,
+      "reviews": [
+        {
+          "action": "Room bookings",
+          "approved": false
+        }
+      ],
+      "ledger": {
+        "audit": [],
+        "booked": []
+      },
+      "notice": "",
+      "post_load_requests": [],
+      "error": null,
+      "verified": true
+    }
+  ],
+  "verified": 2
+}

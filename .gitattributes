@@ -9,3 +9,5 @@
 *.png binary
 *.mp4 binary
 *.webm binary
+
+*.wav binary

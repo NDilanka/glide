@@ -23,3 +23,8 @@ Glide’s original source is covered by the [MIT license](LICENSE). The Windows 
 From the runtime source directory on the Linux Windows-release build host, run `python3 scripts/third_party.py RELEASE_STAGING_DIRECTORY`. The script uses the cached Cargo sources, the selected Rust toolchain, available system copyright files, and the same hash-checked English OCR data as the Windows release. Include the generated `third-party/` directory, this document, and `LICENSE` in the archive.
 
 Build the release executable with `rustc` path remapping for the local workspace and Cargo cache so the executable’s diagnostic strings use public build paths.
+
+
+## Optional development speech path
+
+The [voice preview](voice/README.md) depends on separately installed Vosk, python-sounddevice, NumPy and their runtime dependencies. The speech model and audio libraries are installed separately and retain their own licenses. The synthetic speech fixtures were generated with the FFmpeg Flite filter using the script in [voice/fixtures](voice/fixtures/generate.sh). They contain no user recordings.
