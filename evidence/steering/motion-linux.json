@@ -1,0 +1,1 @@
+{"synthetic":true,"seed":20261216,"scheduled":12,"passed":12,"single_cpu_affinity":true,"arrival_radius_source_px":8,"scene_clicks":0,"failures":[],"late_replies_without_motion":12,"in_motion_takeovers":12,"scene_change_to_first_motion_ms":{"p50":633.6,"p95":646.4},"scene_change_to_arrival_ms":{"p50":1236.7,"p95":1295.6},"key_dispatch_to_observed_pause_ms":{"p50":5.3,"p95":9.0}}

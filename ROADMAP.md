@@ -14,6 +14,17 @@ Glide owns capture, privacy, the action queue, permissions and input. A model se
 
 The first experience to work toward is saving one requested download while a queue keeps changing. The user can change their mind, move the mouse, or pause at any point. A successful run saves exactly the requested file in the selected location and leaves everything else untouched.
 
+## Streaming audio and vision · December 16, 2026
+
+The [first implementation](duplex/STEERING.md) and [qualification results](evidence/steering/README.md) cover a read-only portion of this milestone. The goal is a provider-independent session that can follow changing instructions while the user is speaking. Keep local Whisper as an offline fallback for completed questions. The [public evidence and its limits](PARITY.md#how-skydive-handles-spoken-direction) explain why the desktop runtime should support direct audio input. Both prior physical Windows tests stopped playback on every attempt and accepted just one of three scripted questions per model. Those results motivate the work. They do not show that another model will fix the misses.
+
+1. Stream timestamped audio and authorized visual observations through a common interface. Compare a hosted native audio and image model, a local multimodal model such as MiniCPM-o 4.5, and an offline streaming recognizer with OCR. Select the destination explicitly. Never switch a private local session to a remote service on error.
+2. Separate the moment speech starts from the decision that the speaker is finished. Use semantic turn detection where supported. Allow mid-sentence corrections and pauses. Draft plans may change as new evidence arrives. First prove this with a temporary highlight in the viewer. A partial plan must have no authority to click, type or send.
+3. Keep Stop, physical takeover and permission loss independent of model latency. Revoke pending output immediately, discard unheard speech from conversation history when a provider supports it and reject late proposals. Use new consent for a new provider.
+4. Measure first useful preview, final intent, exact words, incorrect highlights, abstentions, stale output after correction, Stop latency and false interruptions per hour separately. Repeat identical synthetic audio across platforms and run physical microphone checks independently. Include changing screens, pauses and nearby conversation. Record hosted latency and cost independently of local tests.
+
+Advance to reviewed desktop actions only after the read-only experiment demonstrates reliable intent, fresh targets and cancellation under load. A transport test does not qualify a model. A scripted run does not qualify a physical microphone. Publication remains on hold.
+
 ## Milestones in order
 
 | Milestone | Work | Evidence required to advance |

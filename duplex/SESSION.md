@@ -1,5 +1,7 @@
 # Local voice and screen review
 
+For the new independent, read-only pointer with live corrections, see [Voice steering](STEERING.md). The microphone and provider choices below apply to Live conversation.
+
 The session accepts a typed or locally recognized draft while sampling a user-shared pixel source. The default responder reads up to three visible lines for a general screen question. For label lookup it looks for the last word of the draft in OCR lines. A unique match produces a review card. The optional local GGUF worker chooses a visible line and streams its answer. A review card identifies text in the shared view and has no execution handler.
 
 ## Open the panel

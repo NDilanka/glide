@@ -34,3 +34,27 @@ class QuestionModeTests(unittest.TestCase):
                             flag in command, panel == "conversation" and flag in mode
                         )
                     self.assertNotIn("--realtime", command)
+
+    def test_steering_uses_a_second_model_only_when_requested(self):
+        args = launcher.arguments(
+            ["--verify-steering", "--question-model", "offline.bin"]
+        )
+        ready = launcher.Readiness(True, (), True, True, True, True)
+        command = launcher.panel_command(args, ready, "steering")
+        self.assertIn("duplex.steer", command)
+        self.assertEqual(
+            command[command.index("--question-model") + 1], str(args.question_model)
+        )
+        self.assertNotIn("--realtime", command)
+        self.assertFalse(
+            launcher.Readiness(True, (), True, False, True, True).available("steering")
+        )
+        for invalid in (
+            ["--verify-steering"],
+            ["--verify-steering", "--question-model", "folder"],
+        ):
+            with (
+                contextlib.redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit),
+            ):
+                launcher.arguments(invalid)

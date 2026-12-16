@@ -1,0 +1,21 @@
+{
+  "follow_moved_label": true,
+  "follow_missing_label_cleared": true,
+  "typed_switch": true,
+  "reference_circle": true,
+  "note_and_clear": true,
+  "unsafe_action_refused": true,
+  "takeover_and_explicit_resume": true,
+  "browser": "159.0.4402.55",
+  "synthetic": true,
+  "initial_mic_off": true,
+  "monitor_refused": true,
+  "repair_on_card": true,
+  "repair_on_window": true,
+  "escape_to_checked_ms": 5.2,
+  "view_change_revoked_and_resumed": true,
+  "share_loss_stopped": true,
+  "stopped_during_preview": true,
+  "tracks_ended": true,
+  "errors": 0
+}

@@ -66,11 +66,12 @@ def main():
 
     def open_hidden(settings, readiness, panel):
         command = launcher.panel_command(settings, readiness, panel)
-        if panel in ("workbench", "web", "conversation"):
+        if panel in ("workbench", "web", "conversation", "steering"):
             module = {
                 "workbench": "native.workbench.workbench",
                 "web": "native.web_control.driver",
                 "conversation": "duplex.room",
+                "steering": "duplex.steer",
             }[panel]
             assert command[2:4] == ["-m", module]
             child = subprocess.Popen(
@@ -127,6 +128,9 @@ def main():
         results = {}
         with patch.object(launcher, "start_panel", side_effect=open_hidden):
             for panel, button in window.buttons.items():
+                if panel == "steering" and not window.readiness.speech:
+                    assert button.instate(["disabled"])
+                    continue
                 if button.instate(["disabled"]):
                     raise RuntimeError(window.setup.get())
                 button.invoke()
@@ -137,6 +141,11 @@ def main():
                 results[panel] = json.loads(stdout)
                 if panel in ("web", "conversation"):
                     assert results[panel]["passed"]
+                elif panel == "steering":
+                    assert (
+                        results[panel]["repair_on_window"]
+                        and results[panel]["tracks_ended"]
+                    )
                 elif panel == "workbench":
                     assert (
                         results[panel]["verified"]
@@ -148,7 +157,9 @@ def main():
                     assert "Live lab" in results[panel]["title"]
                 else:
                     assert results[panel]["title"] == "Glide"
-        assert set(results) == set(launcher.PANELS), window.status.get()
+        assert set(results) == set(launcher.PANELS) - (
+            set() if window.readiness.speech else {"steering"}
+        ), window.status.get()
         print(
             json.dumps(
                 {"panels": results, "setup": window.setup.get()}, ensure_ascii=True

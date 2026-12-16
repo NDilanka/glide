@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "completed": true,
+  "trials": [
+    {
+      "speech": true,
+      "exact": true,
+      "intent": true,
+      "suggestion": false,
+      "suggested_correct": false,
+      "wrong_final": false,
+      "redirected": false,
+      "preview_ms": 1417,
+      "elapsed_ms": 3597,
+      "timeout": false
+    },
+    {
+      "speech": true,
+      "exact": true,
+      "intent": true,
+      "suggestion": false,
+      "suggested_correct": false,
+      "wrong_final": false,
+      "redirected": true,
+      "preview_ms": 1429,
+      "elapsed_ms": 4608,
+      "timeout": false
+    },
+    {
+      "speech": true,
+      "exact": true,
+      "intent": true,
+      "suggestion": false,
+      "suggested_correct": false,
+      "wrong_final": false,
+      "redirected": false,
+      "preview_ms": 1649,
+      "elapsed_ms": 3781,
+      "timeout": false
+    }
+  ]
+}

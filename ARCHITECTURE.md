@@ -72,6 +72,12 @@ The [app-scoped supervisor](core/src/app_scope.rs) takes text from the trusted c
 - Never retry an ambiguous effect blindly. Recheck the application state. Release only input held by the agent. A committed OS event may already have taken effect.
 - The current in-process contract assumes trusted code. Isolate external adapters before accepting untrusted plugins. An SDK or MCP integration must use the same checks as the desktop assistant.
 
+## Voice steering
+
+The [streaming milestone](ROADMAP.md#streaming-audio-and-vision--december-16-2026) has its own [provider interface](duplex/stream_types.py). A view carries its revision, clean PNG and unique OCR labels. Audio arrives in 50 ms packets of 24 kHz mono PCM16. The host assigns the revision and checks packet sequence. The [controller](duplex/steering.py) permits at most 24 queued packets, rejects gaps and clears previews when the view changes. A provider receives a new lifetime for each enabled view. During a recognition call, Stop can retire that lifetime and clear the visible result without waiting for the provider. Data already sent to a hosted service cannot be recalled.
+
+Only the viewer draws a provisional or final highlight. The selected label must match exactly one line in the current view. No streaming provider receives a desktop input handle. This experiment is separate from the reviewed-action supervisor and the optional single-image Realtime path.
+
 ## Lessons from Freefall
 
 The [reviewed revision](https://github.com/walidboulanouar/freefall/tree/c1bfb38e422251cf3b04aecb8d99c80aa6b8e3dc) informed the design. Glide keeps an independent implementation.

@@ -45,6 +45,10 @@ PANELS = {
         "Local web app",
         "Choose a local test app and review actions against visible controls.",
     ),
+    "steering": (
+        "Voice steering",
+        "Point, correct and annotate in a read-only screen preview.",
+    ),
     "conversation": (
         "Live conversation",
         "Ask about a shared window. Optional microphone and spoken replies.",
@@ -112,7 +116,18 @@ def arguments(argv=None):
         action="store_true",
         help="Offer per-image OpenAI review in Live conversation",
     )
+    parser.add_argument(
+        "--verify-steering",
+        action="store_true",
+        help="Use the local Whisper --question-model to cross-check spoken steering",
+    )
     args = parser.parse_args(argv)
+    if args.verify_steering and (
+        not args.question_model or args.question_model.suffix.lower() != ".bin"
+    ):
+        parser.error(
+            "--verify-steering requires --question-model with local Whisper weights"
+        )
     check_question_mode(parser, args)
     if bool(args.vlm_python) != bool(args.model_dir):
         parser.error("--vlm-python and --model-dir must be supplied together")
@@ -180,6 +195,7 @@ class Readiness:
             panel in PANELS
             and not self.errors
             and (panel != "reviewed" or self.controller)
+            and (panel != "steering" or self.speech)
         )
 
 
@@ -290,6 +306,22 @@ def panel_command(args, readiness, panel):
             str(args.tessdata),
             *(["--edge"] if args.edge else []),
         ]
+    if panel == "steering":
+        return [
+            *command,
+            "-m",
+            "duplex.steer",
+            "--tessdata",
+            str(args.tessdata),
+            "--model",
+            str(args.speech_model),
+            *(
+                ["--question-model", str(args.question_model)]
+                if getattr(args, "verify_steering", False)
+                else []
+            ),
+            *(["--edge"] if args.edge else []),
+        ]
     if panel == "conversation":
         command.extend(["-m", "duplex.room", "--tessdata", str(args.tessdata)])
         if getattr(args, "realtime", False):
@@ -360,7 +392,7 @@ class Launcher:
         ).pack(anchor="w")
         self.buttons = {}
         for panel, (title, detail) in PANELS.items():
-            group = ttk.Frame(content, padding=(0, 8, 0, 0))
+            group = ttk.Frame(content, padding=(0, 5, 0, 0))
             group.pack(fill="x")
             button = ttk.Button(
                 group,
@@ -419,7 +451,7 @@ class Launcher:
                 lines.append(voice)
             else:
                 lines.append(
-                    "Optional voice unavailable. All panels support keyboard and mouse."
+                    "Voice steering needs the optional speech model. Other panels support typing."
                 )
             lines.extend(ready.errors)
             if not ready.controller:

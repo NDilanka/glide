@@ -1,0 +1,9 @@
+{
+  "transport": "loopback WebSocket",
+  "pcm_verified": true,
+  "png_verified": true,
+  "pcm_while_answering": true,
+  "barge_in_cancel": true,
+  "grounded_final": true,
+  "passed": true
+}

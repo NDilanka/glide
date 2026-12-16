@@ -37,6 +37,20 @@ The next experiment should keep local Stop and user takeover independent of mode
 
 Two implementation references are the [OpenAI Realtime guide](https://developers.openai.com/api/docs/guides/realtime-conversations) and [OpenBMB's MiniCPM-o 4.5](https://github.com/OpenBMB/MiniCPM-V). In the [Realtime API reference](https://developers.openai.com/api/reference/resources/realtime/server-events), OpenAI explains that an optional transcription is produced separately and can differ from the audio model’s interpretation. OpenAI documents separate controls for stopping output and creating a new reply, plus removing unheard audio from conversation history. Its [voice activity guide](https://developers.openai.com/api/docs/guides/realtime-vad) describes automatic detection of speech boundaries using either quiet intervals or semantic cues. OpenBMB describes a local model that can consume live video and audio while generating responses. These are candidates for a common interface. Their behavior and resource requirements have not been qualified on the laptop.
 
+## Implementation update · December 16, 2026
+
+Rechecked the [OpenAI engineering description](https://openai.com/index/meet-skydive/) and [Mac guide](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac). They describe audiovisual input during actions, switching input methods, visual guidance, cancellation and configurable action speed. The Mac guide distinguishes pausing on user input from stopping a task. Consult the [original design](ROADMAP.md) and [current measurements](evidence/steering/README.md) before claiming coverage.
+
+| Publicly described behavior | Independent Glide implementation | Evidence still needed |
+| --- | --- | --- |
+| A running task accepts a change of mind | Local streaming speech can redirect a tentative pointer before the utterance ends. Submitting text cancels the voice turn. | Unscripted changes during real application actions and reliable physical speech. |
+| Screen context stays current | The offline viewer invalidates a highlight as pixels change and can follow a unique label on request. | Direct continuous multimodal inference, robust identity across occlusion and moving windows. |
+| A user can ask for visual guidance | The viewer can point, circle a named label or the last confirmed label, add a plain-text note and clear marks. | A pass-through native overlay across displays. |
+| Users can change speed or regain control | A virtual pointer offers three speeds, reduced motion and a latched pause on input. Resume requires a separate choice. | Comparable takeover and speed measurements in third-party applications on each OS. |
+| Spoken input reaches an audio model | Optional OpenAI and MiniCPM-o adapters accept audio plus an image. Tests use local scripted peers. | Real-provider accuracy, continuous scene updates, end-to-end latency, network failure, cost and resource use. |
+
+The project goal is to outperform Skydive where a fair comparison is possible. Require matched inputs, independently measured results, no regression in unauthorized effects or takeover, and a reproducible advantage on a named metric. An alternative control policy or a local-only option can offer a user benefit without establishing a speed or accuracy advantage.
+
 ## Conditions for a comparison
 
 Use the same disposable tasks, device conditions, model settings where applicable, unedited time measurements and independent completion checks. Rotate run order. Count failed runs, late effects, unintended changes and manual interventions, including retries. Report tail latency alongside medians. Test both offline and attended physical environments. Keep comparisons between Glide modes separate from product comparisons.

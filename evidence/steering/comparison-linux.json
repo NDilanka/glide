@@ -1,0 +1,974 @@
+{
+  "synthetic": true,
+  "sample_rate": 24000,
+  "frame_ms": 50,
+  "ocr_labels": 6,
+  "pcm_sha256": "3dc95c7b71ae6f475455fd115c68302333752ac1bab9fe50746b3c1679eb2f2d",
+  "ocr_png_sha256": "7edbbbd9f04c9a3c633463d2374dfe1ad4af2e71881092f47353f4a74f65a817",
+  "vosk_sha256": "bc3703aec91c7e7b64072e959034cf84f775bd8afebf0201e9fad4c2e7509e35",
+  "whisper_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "summary": {
+    "repair": {
+      "clips": 16,
+      "vosk": {
+        "transcribed": 16,
+        "exact_words": 16,
+        "raw_transcript_intent_correct": 16,
+        "automatic_intent_correct": 16,
+        "automatic_target_emitted": 16,
+        "wrong_target_emitted": 0
+      },
+      "direct_whisper": {
+        "transcribed": 16,
+        "exact_words": 8,
+        "raw_transcript_intent_correct": 11,
+        "automatic_intent_correct": 0,
+        "automatic_target_emitted": 0,
+        "wrong_target_emitted": 0,
+        "suggestion_offered": 8
+      }
+    },
+    "simple": {
+      "clips": 8,
+      "vosk": {
+        "transcribed": 8,
+        "exact_words": 7,
+        "raw_transcript_intent_correct": 8,
+        "automatic_intent_correct": 8,
+        "automatic_target_emitted": 8,
+        "wrong_target_emitted": 0
+      },
+      "direct_whisper": {
+        "transcribed": 8,
+        "exact_words": 7,
+        "raw_transcript_intent_correct": 7,
+        "automatic_intent_correct": 3,
+        "automatic_target_emitted": 3,
+        "wrong_target_emitted": 0,
+        "suggestion_offered": 1
+      }
+    },
+    "control": {
+      "clips": 16,
+      "vosk": {
+        "transcribed": 16,
+        "exact_words": 7,
+        "raw_transcript_intent_correct": 16,
+        "automatic_intent_correct": 16,
+        "automatic_target_emitted": 0,
+        "wrong_target_emitted": 0
+      },
+      "direct_whisper": {
+        "transcribed": 16,
+        "exact_words": 16,
+        "raw_transcript_intent_correct": 16,
+        "automatic_intent_correct": 16,
+        "automatic_target_emitted": 0,
+        "wrong_target_emitted": 0,
+        "suggestion_offered": 0
+      }
+    },
+    "all": {
+      "clips": 40,
+      "vosk": {
+        "transcribed": 40,
+        "exact_words": 30,
+        "raw_transcript_intent_correct": 40,
+        "automatic_intent_correct": 40,
+        "automatic_target_emitted": 24,
+        "wrong_target_emitted": 0
+      },
+      "direct_whisper": {
+        "transcribed": 40,
+        "exact_words": 31,
+        "raw_transcript_intent_correct": 34,
+        "automatic_intent_correct": 19,
+        "automatic_target_emitted": 3,
+        "wrong_target_emitted": 0,
+        "suggestion_offered": 9
+      }
+    }
+  },
+  "trials": [
+    {
+      "case": 1,
+      "group": "repair",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": false,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 1,
+      "group": "repair",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 1,
+      "group": "repair",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 1,
+      "group": "repair",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 2,
+      "group": "repair",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": false,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 2,
+      "group": "repair",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": false,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 2,
+      "group": "repair",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": false,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 2,
+      "group": "repair",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 3,
+      "group": "repair",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 3,
+      "group": "repair",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 3,
+      "group": "repair",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 3,
+      "group": "repair",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 4,
+      "group": "repair",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": false,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 4,
+      "group": "repair",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 4,
+      "group": "repair",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 4,
+      "group": "repair",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 5,
+      "group": "simple",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 5,
+      "group": "simple",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 5,
+      "group": "simple",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": false,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": true
+      }
+    },
+    {
+      "case": 5,
+      "group": "simple",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 6,
+      "group": "simple",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 6,
+      "group": "simple",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 6,
+      "group": "simple",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 6,
+      "group": "simple",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": true,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": false,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 7,
+      "group": "control",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 7,
+      "group": "control",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 7,
+      "group": "control",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 7,
+      "group": "control",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 8,
+      "group": "control",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 8,
+      "group": "control",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 8,
+      "group": "control",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 8,
+      "group": "control",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 9,
+      "group": "control",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 9,
+      "group": "control",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 9,
+      "group": "control",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 9,
+      "group": "control",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 10,
+      "group": "control",
+      "speaker": "slt",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 10,
+      "group": "control",
+      "speaker": "awb",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 10,
+      "group": "control",
+      "speaker": "rms",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    },
+    {
+      "case": 10,
+      "group": "control",
+      "speaker": "kal",
+      "vosk": {
+        "transcribed": true,
+        "exact_words": false,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false
+      },
+      "direct_whisper": {
+        "transcribed": true,
+        "exact_words": true,
+        "raw_transcript_intent_correct": true,
+        "automatic_intent_correct": true,
+        "automatic_target_emitted": false,
+        "wrong_target_emitted": false,
+        "suggestion_offered": false
+      }
+    }
+  ]
+}

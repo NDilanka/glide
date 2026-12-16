@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; media-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Glide · Voice steering</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(18px,4vw,60px);max-width:1350px;background:#f3f6f3;color:#153a32;font:16px/1.5 system-ui}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}header{padding-bottom:22px;border-bottom:1px solid #c9d8d0}header b{letter-spacing:-1px;font-size:24px}
+#kind{display:inline-flex;background:#e2ede6;color:#255747;padding:6px 12px;font-size:14px;border-radius:18px}
+main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(290px,1fr);gap:clamp(20px,3vw,44px);margin:32px 0}
+h1{font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-1px;margin:0}p{margin:12px 0 20px}small,#state,footer{font-size:14px;color:#425f58}#state{font-weight:650}footer{border-top:1px solid #c9d8d0;padding-top:18px}
+button{border:1px solid #a8bcb3;background:white;color:inherit;font:600 15px system-ui;padding:12px 18px;border-radius:10px;cursor:pointer}button:hover{filter:brightness(.94)}button:disabled{opacity:.5;cursor:auto}
+#start{background:#125e4c;color:white;border-color:transparent}#stop{background:#943b39;color:white;border-color:transparent}nav{justify-content:start}figure{margin:0 0 14px;position:relative}canvas{width:100%;display:block;border-radius:18px}
+#mark{position:absolute;pointer-events:none;outline:3px dashed #ac5901;background:#ffbd5233;border-radius:6px}#mark[data-kind=final]{outline:4px solid #007860;background:#3fe6b833}
+aside{background:white;padding:20px;border:1px solid #d3ddd7;border-radius:16px;margin-top:20px;overflow-wrap:anywhere}#heard{display:block;margin-top:8px;max-height:8em;overflow:auto}#result{font-size:20px;font-weight:640;display:block}
+label{display:block;margin-bottom:18px}input{accent-color:#12644c}#state.live{color:#00715a}
+[hidden]{display:none!important}@media(max-width:800px){main{grid-template-columns:1fr}section{min-width:0}}
+form,.speed{display:flex;align-items:center;gap:8px;margin-top:16px}
+input[type=text],select{border-radius:8px;padding:10px;color:inherit;background:white;border:1px solid #91a79e;font:inherit;min-width:0}
+input[type=text]{flex:1}select{font-size:14px}#note{position:absolute;top:4%;left:5%;max-width:90%;padding:8px 15px;background:#fff5c5;color:#403016;box-shadow:0 3px 10px #192c4933;border-radius:7px;overflow-wrap:anywhere}
+#mark[data-kind=circle]{outline:4px solid #146756;border-radius:100%;background:#60fbc61f}
+</style>
+<header><b>Glide</b><span id="kind"></span></header>
+<main><section>
+<figure><canvas id="card" width="1024" height="640" aria-label="Preview of the selected screen"></canvas><div id="mark" hidden></div><div id="note" hidden></div></figure>
+<nav><button id="share" disabled>Share a window</button><span id="source">Practice screen</span><button id="follow" hidden>Follow label</button></nav>
+<div class="speed"><label style="margin:0" for="speed">Pointer speed</label>
+<select id="speed"><option value="slow">Slow</option><option value="balanced" selected>Balanced</option><option value="fast">Fast</option></select>
+<button id="resume" hidden>Resume pointer</button></div>
+</section>
+<section><h1>Voice steering</h1>
+<p>Try “Show the menu… actually, the toolbar.” A dashed outline is a guess. A solid outline is the final match.</p>
+<label id="opt" hidden><input id="agree" type="checkbox"> <span id="terms"></span></label>
+<nav><button id="start" disabled>Enable microphone</button><button id="stop" disabled>Stop · Esc</button></nav>
+<form id="form"><input id="text" autocomplete="off" spellcheck="false" aria-label="Type a direction" type="text" maxlength="300" placeholder="Circle the calendar"><button id="send">Show</button></form>
+<small>Typing switches off voice when you submit. Try “circle that” or “clear”.</small>
+<aside aria-live="polite"><span id="state">Microphone off</span><output id="result"></output><small id="heard"></small></aside>
+</section></main>
+<footer><span>Read only · Glide can highlight text here. It cannot click or type.</span><span>Stop ends audio and sharing.</span></footer>
+<video id="video" muted playsinline hidden></video>
+<script>
+"use strict";
+/* cursor module */
+const $ = id => document.getElementById(id);
+const canvas=$("card"), ctx=canvas.getContext("2d"), mark=$("mark"), video=$("video");
+const card=new Image();
+let last=null,typing=false,following=null;
+const cursor=installCursor(document.querySelector("figure"),canvas);
+$("speed").onchange=e=>cursor.speed(e.target.value);
+$("resume").onclick=()=>{cursor.resume();$("resume").hidden=true;if(!active)state("Pointer ready · microphone off")};
+document.querySelector("figure").addEventListener("glide-takeover",()=>{
+  mute();reset();window.bridge("stop",++rev).catch(()=>{});
+  $("resume").hidden=false;state("Pointer paused · microphone off");limits();
+});
+let provider, rev=0, mic=null, ac=null, node=null, display=null, pixels="", active=false, ready=false, sequence=0, backlog=0, watching, settled, expiry;
+function state(text,live=false){$("state").textContent=text;$("state").classList.toggle("live",live)}
+function reset(){last=null;$("follow").hidden=!following;cursor.clear();$("note").hidden=true;$("note").textContent="";mark.hidden=true; $("result").textContent=""; $("heard").textContent=""}
+function release(media){media?.getTracks().forEach(track=>track.stop())}
+function drawCard(){
+  canvas.width=card.width;canvas.height=card.height;ctx.drawImage(card,0,0);pixels="";
+  $("source").textContent="Practice screen";
+}
+function limits(){
+  $("send").disabled=false;
+  $("text").disabled=false;
+  $("start").disabled=active || (provider!=="local" && !$("agree").checked);
+  $("share").disabled=active || !!display;
+  $("stop").disabled=!active && !display && !typing && mark.hidden && $("note").hidden;
+  $("agree").disabled=active;
+}
+function mute(){
+  following=null;
+  ready=active=typing=false;clearTimeout(settled);clearTimeout(expiry);
+  if(node){node.port.onmessage=null;node.disconnect();node=null}
+  release(mic);mic=null;
+  if(ac){ac.close().catch(()=>{});ac=null}
+  $("agree").checked=false;
+}
+function stop(message="Microphone off"){
+  mute();clearInterval(watching);const token=++rev;
+  release(display);display=video.srcObject=null;
+  $("text").value="";drawCard();reset();state(message);limits();
+  window.bridge("stop",token).catch(()=>{});
+}
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  const text=$("text").value.trim();
+  if(!text || !provider || $("text").disabled)return;
+  const reference=last;
+  mute();reset();typing=true;limits();$("text").value="";
+  const token=++rev;
+  state("Reading screen · microphone off");
+  try{
+    const response=await window.bridge("typed",token,{text,pixels,last:reference});
+    if(token!==rev)return;
+    typing=false;
+    if(!response)return failed(token);
+    const [kind,word,box]=response;
+    state("Microphone off");
+    if(box)paint([kind,word,box]);
+    else if(kind==="note"){$("note").textContent=word;$("note").hidden=false}
+    else if(kind!=="clear")$("result").textContent="No unique label. Try naming one visible control.";
+    limits();
+  }catch{failed(token)}
+};
+function failed(token){
+  if(rev===token)stop("Stopped. Check permissions, connection and visible text, then try again.");
+}
+function paint([kind,text,box]){
+  if(kind==="speech")reset();
+  if(kind==="clear" || kind==="answer"){$("follow").hidden=true;last=null;cursor.clear();mark.hidden=true;$("result").textContent=kind==="answer"?text:""}
+  if(kind==="partial")$("heard").textContent=text;
+  if(box){
+    const [x,y,r,b]=box,w=canvas.width,h=canvas.height;
+    Object.assign(mark.style,{left:100*x/w+"%",top:100*y/h+"%",width:100*(r-x)/w+"%",height:100*(b-y)/h+"%"});
+    mark.dataset.kind=kind==="point"?"final":kind;mark.hidden=false;
+    if(kind==="final" || kind==="point" || kind==="circle"){
+      last=text;
+      $("follow").hidden=!display;
+      $("follow").textContent=following?"Stop following":"Follow label";
+    }
+    if(kind==="suggest"){
+      last=null;cursor.clear();$("follow").hidden=true;
+      $("result").textContent="Did you mean "+text+"? Type a direction to confirm.";
+      return;
+    }
+    cursor.aim(box);
+    $("result").textContent=(kind==="preview"?"Looking at ":"Found ")+text;
+  }
+  if(kind==="end" && mark.hidden && provider==="local")$("result").textContent="No clear match. Try a visible label.";
+}
+async function poll(token){
+  try{
+    const events=await window.bridge("poll",token);
+    if(token!==rev)return;
+    if(!events)return failed(token);
+    for(const e of events){
+      if(["error","gap","stopped"].includes(e[0]))return failed(token);
+      if(e[0]==="ready"){ready=true;node.port.postMessage(token);state("Listening",true)}
+      paint(e);
+    }
+    setTimeout(()=>poll(token),35);
+  }catch{failed(token)}
+}
+async function begin(token){
+  if(token!==rev || !active || !node)return;
+  sequence=backlog=0;state("Microphone on · reading screen");
+  try{
+    const ok=await window.bridge("start",token,{pixels,provider,consent:provider==="local" || $("agree").checked});
+    if(token!==rev)return;
+    if(!ok)return failed(token);
+    poll(token);
+  }catch{failed(token)}
+}
+$("follow").onclick=()=>{
+  if(!display || (!following && !last))return;
+  const label=following?null:last;
+  mute();following=label;
+  window.bridge("stop",++rev).catch(()=>{});
+  $("heard").textContent="";
+  $("follow").textContent=following?"Stop following":"Follow label";
+  state(following?"Following this label · microphone off":"Microphone off");
+  if(!following)reset();
+  limits();
+};
+async function follow(token){
+  if(token!==rev || !following || !display)return;
+  try{
+    const response=await window.bridge("follow",token,{text:following,pixels});
+    if(token!==rev)return;
+    if(!response)return failed(token);
+    if(response[2] && response[1]===following){
+      paint(response);
+      state("Following this label · microphone off");
+    }else{
+      following=null;reset();
+      state("Label missing or ambiguous. Tracking ended.");
+    }
+  }catch{failed(token)}
+}
+function checkFrame(){
+  if(!display)return;
+  if(video.readyState<2)return stop("Shared video unavailable · microphone off");
+  const track=display.getVideoTracks()[0];
+  if(track.readyState!=="live" || !["window","browser"].includes(track.getSettings().displaySurface))
+    return stop("Sharing changed · microphone off");
+  let scale=Math.min(1,1600/video.videoWidth,1000/video.videoHeight);
+  canvas.width=Math.round(scale*video.videoWidth);canvas.height=Math.round(scale*video.videoHeight);
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const now=canvas.toDataURL().split(",")[1];
+  if(now===pixels)return;
+  pixels=now;reset();
+  if(following){
+    const token=++rev;
+    window.bridge("changed",token).catch(()=>failed(token));
+    clearTimeout(settled);
+    settled=setTimeout(()=>{if(token===rev)follow(++rev)},240);
+    state("Checking the new position · microphone off");
+    return;
+  }
+  if(typing){typing=false;window.bridge("changed",++rev).catch(()=>{});state("Screen changed. Try again.");limits()}
+  if(!active || !node)return;
+  ready=false;state("Microphone on · waiting for a steady view");
+  const token=++rev;
+  window.bridge("changed",token).catch(()=>failed(token));
+  clearTimeout(settled);settled=setTimeout(()=>{if(rev===token)begin(++rev)},450);
+}
+async function share(){
+  reset();typing=false;const token=++rev;
+  $("text").disabled=$("send").disabled=$("share").disabled=$("start").disabled=true;$("stop").disabled=false;
+  try{
+    const media=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false,monitorTypeSurfaces:"exclude",selfBrowserSurface:"exclude"});
+    if(token!==rev){release(media);return}
+    display=media;
+    const track=media.getVideoTracks()[0];
+    if(media.getAudioTracks().length || !["window","browser"].includes(track.getSettings().displaySurface))
+      return stop("Choose one window or tab. Whole displays are excluded.");
+    track.onended=track.onmute=()=>{if(display===media)stop("Sharing ended · microphone off")};
+    video.srcObject=media;await video.play();
+    if(token!==rev)return;
+    checkFrame();
+    if(token!==rev || !pixels)return failed(token);
+    watching=setInterval(checkFrame,200);$("source").textContent="Shared window · local only";limits();
+  }catch{failed(token)}
+}
+const processor=`
+class PCM extends AudioWorkletProcessor {
+  constructor(){
+    super();this.i=0;this.block=new DataView(new ArrayBuffer(2400));
+    this.port.onmessage=e=>{this.token=e.data;this.i=0};
+  }
+  process(inputs){
+    if(!this.token)return true;
+    for(const x of inputs[0]?.[0]||[]){
+      this.block.setInt16(this.i*2,Math.max(-32768,Math.min(32767,Math.round(x*32768))),true);
+      if(++this.i===1200){this.port.postMessage([this.token,this.block.buffer]);this.i=0}
+    }
+    return true;
+  }
+}
+registerProcessor("glide-pcm",PCM)`;
+async function start(){
+  if(active || $("start").disabled)return;
+  const token=++rev;
+  typing=false;reset();active=true;limits();state("Waiting for permission");
+  try{
+    const audio=new AudioContext({sampleRate:24000});
+    ac=audio;
+    await audio.resume();
+    if(token!==rev)return;
+    const media=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
+    if(token!==rev){release(media);return}
+    mic=media;
+    expiry=setTimeout(()=>stop("Five-minute limit reached · microphone off"),300000);
+    const track=media.getAudioTracks()[0];
+    track.onended=track.onmute=()=>{if(mic===media)stop("Microphone disconnected")};
+    state("Microphone on · preparing");
+    const url=URL.createObjectURL(new Blob([processor],{type:"text/javascript"}));
+    try{await audio.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+    if(token!==rev)return;
+    if(audio.sampleRate!==24000)throw Error();
+    node=new AudioWorkletNode(audio,"glide-pcm",{numberOfOutputs:0});
+    node.port.onmessage=async e=>{
+      const [epoch,block]=e.data;
+      if(!ready || rev!==epoch)return;
+      if(++backlog>10)return failed(epoch);
+      try{
+        const ok=await window.bridge("audio",epoch,[sequence++,btoa(String.fromCharCode(...new Uint8Array(block)))]);
+        if(epoch===rev){backlog--;if(!ok)failed(epoch)}
+      }catch{failed(epoch)}
+    };
+    audio.createMediaStreamSource(media).connect(node);
+
+    begin(token);
+  }catch{failed(token)}
+}
+async function setup(kind,data){
+  provider=kind;card.src="data:image/png;base64,"+data;await card.decode();drawCard();
+  $("kind").textContent={local:"Offline · Vosk + OCR",openai:"Hosted · OpenAI Realtime",minicpm:"Local server · MiniCPM-o"}[kind];
+  if(kind!=="local"){
+    $("share").hidden=true;$("opt").hidden=false;
+    $("terms").textContent=kind==="openai"?"Send the practice screen and live microphone audio to OpenAI for up to five minutes. Usage may incur charges.":"Send the practice screen and live audio to MiniCPM-o for up to five minutes. Its server may record by default. I have disabled recording and verified my workers run locally.";
+  }
+  $("start").onclick=start;$("stop").onclick=()=>stop();$("share").onclick=share;$("agree").onchange=limits;
+  window.addEventListener("keydown",e=>{if(e.key==="Escape")stop()});
+  window.addEventListener("pagehide",()=>stop());
+  limits();
+}
+</script></html>

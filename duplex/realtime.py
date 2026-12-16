@@ -4,6 +4,7 @@ import base64
 import hashlib
 import io
 import json
+import logging
 import socket
 import time
 from contextlib import contextmanager, suppress
@@ -14,6 +15,8 @@ from language.provider import parse_json_reply
 MODEL = "gpt-realtime-2.1"
 HOST = "api.openai.com"
 URL = f"wss://{HOST}/v1/realtime?model={MODEL}"
+_SOCKET_LOG = logging.getLogger(__name__ + ".socket")
+_SOCKET_LOG.disabled = True  # WebSocket debug frames can include user data and headers.
 
 
 def fingerprint(image):
@@ -21,9 +24,11 @@ def fingerprint(image):
 
 
 @contextmanager
-def openai_socket(key):
+def openai_socket(key, *, max_size=64 * 1024):
     from websockets.sync.client import connect
 
+    if type(max_size) is not int or not 1 <= max_size <= 12 * 1024 * 1024:
+        raise ValueError("Invalid Realtime message limit.")
     if not key or not key.isascii() or any(not 33 <= ord(c) < 127 for c in key):
         raise PermissionError("A private OpenAI API key is required.")
     # Supplying a connected socket also prevents redirects to another destination.
@@ -36,7 +41,8 @@ def openai_socket(key):
             compression=None,
             open_timeout=8,
             close_timeout=1,
-            max_size=64 * 1024,
+            max_size=max_size,
+            logger=_SOCKET_LOG,
             max_queue=16,
             additional_headers={"Authorization": "Bearer " + key},
         ) as ws,

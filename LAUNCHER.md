@@ -1,6 +1,6 @@
 # Glide preview launcher
 
-This development checkout includes six tools. The public alpha.2 has the first two.
+This development checkout includes seven tools. The public alpha.2 has the first two.
 
 - **Reviewed workflows** prepares [Office and simulated desktop plans](language/README.md). Review the targets and contents before running them.
 - **Live lab** explores a disposable app. [Mark up the screenshots](live/ANNOTATIONS.md) and review each step before approving a single replay.
@@ -8,6 +8,7 @@ This development checkout includes six tools. The public alpha.2 has the first t
 - **Document workbench** runs reviewed [typing, scrolling and dragging](native/workbench/README.md) inside its disposable browser editor. Try `Set text to "Agenda", then move Done before Draft, then scroll down 100 pixels.`
 
 - **Local web app** loads a [trusted standalone HTML file](native/web_control/README.md) in an offline copy. Review each click, field entry or menu choice against the latest view. The original stays untouched.
+- **[Voice steering](duplex/STEERING.md)** combines spoken corrections and typed directions with a read-only pointer. Try “Show the menu actually the toolbar” and type “circle that”. The launcher enables this option when the local voice package is ready.
 - **Live conversation** lets you [ask about one shared window or tab](duplex/SESSION.md). Ask a question by typing, or turn on the microphone and try “Glide, what is on the screen?” Opt in separately to hear replies. Changing pixels retire a reply. Escape ends the session.
 
 In Live conversation, try **When I speak over a reply → Quiet and answer my question**. With the microphone and spoken replies on, you can interrupt Glide with a question without a wake word. [Measurements and limits](evidence/conversation/README.md) cover noise, missed words and the difference between quieting a reply and stopping work. Reviewed workflows separately offers an [experimental spoken Stop phrase](voice/CODEWORD.md) when the keyword verifier is installed. Keep a manual Stop control available. See the [latest test results](evidence/field/README.md).
@@ -44,10 +45,12 @@ The launcher reads the model and planner environment from the Linux setup cache,
 
 ## Optional voice
 
+The steering panel uses local OCR and streaming Vosk. With pinned local Whisper weights and the speech runtime installed, pass `--verify-steering --question-model PATH_TO_WHISPER_BIN` for an additional check before final pointing. This option can increase latency and decline requests. See [qualification results](evidence/steering/README.md).
+
 Follow the [voice setup](voice/SETUP.md) in the runtime Python environment. Keep the local Vosk model directory next to `glide_launcher.py` or pass `--speech-model PATH`. The chooser tests whether the catalog recognizer can load the model. The reviewed panel offers microphone controls independently of spoken status. A local speech engine adds spoken status. The Live lab uses voice Stop without spoken status. Enable the microphone in the panel when you want to use it.
 
 If the [keyword verifier](voice/SPOTTER.md) is installed, put its extracted directory next to the launcher or pass `--spotter-model PATH`. The verifier is passed to the panels only when its native library and pinned model files load successfully. Vosk remains usable if the verifier is unavailable.
 
 ## Invisible startup check
 
-Replace `glide_launcher.py` with `eval/check_launcher.py` in either platform's command. On a headless Linux machine, prefix the command with `xvfb-run -a`. The check exercises all six choices. It withdraws the Tk windows, checks that audio stays off and runs offline browser checks with generated frames and disposable documents.
+Replace `glide_launcher.py` with `eval/check_launcher.py` in either platform's command. On a headless Linux machine, prefix the command with `xvfb-run -a`. The check exercises all seven choices when speech is available, including a generated voice and window in the steering panel. The steering check needs FFmpeg with the Flite filter. Without speech it exercises the other six. It withdraws the Tk windows, checks that audio stays off and runs offline browser checks with generated frames and disposable documents.
