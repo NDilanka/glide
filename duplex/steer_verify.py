@@ -12,6 +12,8 @@ from threading import Lock
 from voice.activity import SpeechActivity
 from voice.question_verifier import QuestionVerifier, _whisper_samples, _whisper_text
 
+from .steer_consensus import _reading, _unsafe
+from .steer_consensus import _words as grounded_words
 from .steer_typed import typed
 
 _RATE = 24000
@@ -62,7 +64,13 @@ def _target(transcript, labels, prompt):
     kind, name = typed(query, candidates)
     if kind in ("point", "circle") and len(aliases[name]) == 1:
         return aliases[name][0]
-    return ""
+    # Spoken locators include indirect questions and conversational repairs.
+    # Resolve them against every original OCR label to preserve collisions.
+    names = [(grounded_words(label).replace(" ", ""), label) for label in labels]
+    if _unsafe(transcript, names):
+        return ""
+    label, explicit = _reading(transcript, names)
+    return label if explicit else ""
 
 
 def _samples(pcm):

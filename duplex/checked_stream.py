@@ -18,8 +18,24 @@ def _decode(job, verifier, pcm, labels):
         job.set_result(("", ""))
 
 
+def _ambient_level(frames):
+    # The onset detector needs three voiced frames. Exclude them when
+    # measuring the room, and require at least 200 ms of consistent levels.
+    import numpy as np
+
+    prior = frames[:-3]
+    if len(prior) < 4:
+        return 0.0
+    samples = np.frombuffer(b"".join(prior), dtype="<i2").astype(np.float32)
+    levels = np.sqrt(np.mean(samples.reshape(len(prior), -1) ** 2, axis=1))
+    low, high = np.percentile(levels, (20, 80))
+    return float(low) if high <= 1.25 * low else 0.0
+
+
 class CheckedStream(LocalStream):
     """Single in-flight verification. Never block incoming speech or control."""
+
+    _conversational_grammar = True
 
     def __init__(self, model, verifier, *, consent):
         self._verifier = verifier
@@ -46,6 +62,7 @@ class CheckedStream(LocalStream):
         if kind == "speech":
             self._active_check = None
             self._speech_frames = list(self._ring)
+            self._ambient = _ambient_level(self._speech_frames)
             self._ring.clear()
         super()._emit(kind, text)
 
@@ -61,6 +78,7 @@ class CheckedStream(LocalStream):
     def _reset_turn(self):
         super()._reset_turn()
         self._peak = 0
+        self._ambient = 0.0
         self._stable = 0
         self._last_words = ""
 
@@ -70,7 +88,12 @@ class CheckedStream(LocalStream):
         self._peak = max(self._peak, rms)
         self._stable = self._stable + 1 if text == self._last_words else 0
         self._last_words = text
-        quiet = rms <= max(120, min(900, self._peak * 0.15))
+        threshold = max(120, min(900, self._peak * 0.15))
+        # After a clear rise above the measured pre-speech floor, count a
+        # sustained return to that floor even if Vosk never signals an endpoint.
+        if self._peak >= 3 * self._ambient:
+            threshold = max(threshold, self._ambient * 1.12)
+        quiet = rms <= threshold
         self._quiet = self._quiet + 1 if quiet else 0
         incomplete = _subject(text) in ("", "the", "a", "an")
         if incomplete:

@@ -24,34 +24,72 @@
     }
     return words.join(' ');
   }
+  // Capture history too: changing a label and changing it back still expires a review.
+  let revision = 0;
+  const changes = new MutationObserver(() => { revision++; });
+  changes.observe(document, {attributes:true, characterData:true, childList:true, subtree:true});
+  const extraSensitive = /\b(?:remove|destroy|wipe|buy|order|donate|withdraw|transfer|subscribe|submit|confirm|approve|allow|grant|authorize|sign[ -]?out|log[ -]?out|share|post|run|execute|reset|trash|export|print|clear all)\b/i;
+  function spokenKey(label) {
+    return (label.toLowerCase().replaceAll('’', "'").match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).join('');
+  }
+  function ordinaryButton(el, label) {
+    if (!el.matches('button,input[type=button],span[role=button],div[role=button]')) return false;
+    if (el.hasAttribute('role') && el.role !== 'button') return false;
+    if (el.matches('[command],[commandfor],[href], [type=submit i],[type=reset i]') ||
+        el.closest('label,[role=link]') || el.isContentEditable ||
+        el.querySelector('a,button,input,select,textarea,[role=button],[contenteditable]')) return false;
+    const description = (el.getAttribute('aria-describedby') || '').split(/\s+/)
+      .map(id => document.getElementById(id)?.textContent).join(' ');
+    const metadata = [label, el.title, el.innerText, el.name, el.id, el.ariaDescription, description,
+      el.autocomplete, el.type === 'button' ? el.value : ''].join(' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
+    return !denied.test(metadata) && !extraSensitive.test(metadata);
+  }
   function controls() {
-    const rows=[];
-    for(const el of document.querySelectorAll('button,[role=button],input,textarea,select')) {
-      if(!visible(el) || el.matches(':disabled,[aria-disabled=true]') || el.closest('a,[contenteditable=true]'))continue;
+    const rows = [], buttons = [], occurrences = new Map();
+    for(const el of document.querySelectorAll('button,[role=button],input,textarea,select,a[href],[role=link]')) {
+      if(!visible(el))continue;
       let kind;
       if(el.matches('select:not([multiple])'))kind='select';
       else if(el.matches('textarea') || (el.tagName==='INPUT' && ['text','search'].includes(el.type)))kind='fill';
       else if(el.matches('[role=button],button,input[type=button],input[type=checkbox],input[type=radio]'))kind='click';
-      else continue;
-      if(el.type==='file'||el.type==='password'||el.matches('[formaction],[download]')||(el.form && ['submit','image','reset'].includes(el.type)))continue;
       const referenced=clean((el.getAttribute('aria-labelledby')||'').split(/\s+/).map(id=>document.getElementById(id)?.innerText).filter(Boolean).join(' '));
+      const caption = (kind === 'click' || !kind) && (el.innerText ||
+        (['button','submit','reset'].includes(el.type) ? el.value : ''));
       const label=clean(referenced || el.ariaLabel || [...el.labels||[]].map(labelText).join(' ') ||
-        (kind==='click' ? (el.innerText || (el.type==='button'?el.value:'')) : '') || el.title || el.placeholder);
-      if(!label || label.length>160 || denied.test([label,el.name,el.id,el.autocomplete].join(' ')))continue;
+        caption || el.title || el.placeholder);
+      if (!label) continue;
+      // Unavailable buttons, fields and links can still make a spoken name ambiguous.
+      for (const key of new Set([spokenKey(label), spokenKey(caption || '')])) {
+        if (key) occurrences.set(key, (occurrences.get(key) || 0) + 1);
+      }
+      if(!kind || el.matches(':disabled') || el.closest('[aria-disabled=true i],a,[contenteditable=true i]'))continue;
+      if(el.type==='file'||el.type==='password'||el.matches('[formaction],[download]')||(el.form && ['submit','image','reset'].includes(el.type)))continue;
+      if(label.length>160 || denied.test([label,el.name,el.id,el.autocomplete].join(' ')))continue;
       if(!ids.has(el))ids.set(el,++nextId);
+      const id = ids.get(el);
       const options=kind==='select'?[...el.options].filter(eligibleOption).map(o=>o.label):[];
-      rows.push({el,id:ids.get(el),kind,label,options,checked:el.matches('input[type=checkbox],input[type=radio]')?el.checked:null,pressed:el.getAttribute('aria-pressed'),index:kind==='select'?el.selectedIndex:null});
+      rows.push({el,id,kind,label,options,checked:el.matches('input[type=checkbox],input[type=radio]')?el.checked:null,pressed:el.getAttribute('aria-pressed'),index:kind==='select'?el.selectedIndex:null});
+      if (ordinaryButton(el, label)) {
+        const rect = el.getBoundingClientRect();
+        const left = Math.max(0, rect.left), top = Math.max(0, rect.top);
+        const width = Math.min(rect.right, innerWidth) - left;
+        const height = Math.min(rect.bottom, innerHeight) - top;
+        buttons.push({id, label, bounds:[left, top, width, height]});
+      }
     }
-    return rows;
+    for (const button of buttons) button.ambiguous = occurrences.get(spokenKey(button.label)) > 1;
+    return {rows,buttons};
   }
   function hash(s) {let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0;}
-  function snapshot(rows) {
-    return {rows:rows.map(({el,...rest})=>rest),text:hash(document.body.innerText),
+  function snapshot(rows,buttons) {
+    if(changes.takeRecords().length)revision++;
+    return {revision,buttons,rows:rows.map(({el,...rest})=>rest),text:hash(document.body.innerText),
       fields:rows.filter(r=>r.kind==='fill').map(r=>hash(r.el.value))};
   }
   let stopped=false;
   for(const t of ['pointerdown','pointermove','keydown','wheel','touchstart','beforeinput'])addEventListener(t,e=>{
-    if(e.isTrusted){stopped=true;parent.postMessage('glide-stop','*');}
+    if(e.isTrusted){revision++;stopped=true;parent.postMessage('glide-stop','*');}
   },true);
   addEventListener('click',e=>{
     if(e.composedPath().some(n=>n?.matches?.('a, input[type=file], [download]')))e.preventDefault();
@@ -60,7 +98,7 @@
   globalThis.glide = ({op,step,before})=>{
     if(op==='arm')stopped=false;
     if(stopped && op==='act')throw Error('Manual input. Review again.');
-    const rows=controls(), state=snapshot(rows);
+    const {rows,buttons}=controls(), state=snapshot(rows,buttons);
     if(op==='snapshot'||op==='arm')return state;
     if(step?.expect){
       const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -82,6 +120,7 @@
       if(step.kind==='select')return el.selectedIndex===options[0].index;
     }
     if(op==='resolve')return state;
+    if(op!=='act')throw Error('Unsupported control operation.');
     if(JSON.stringify(before)!==JSON.stringify(state))throw Error('Application changed. Review again.');
     if(step.kind==='click')el.click();
     else{

@@ -6,7 +6,9 @@ import unicodedata
 from .local_stream import _REQUEST
 
 # A standalone "no" may negate the request. Require an explicit repair marker.
-_REPAIR = re.compile(r"\b(?:no i mean|no actually|sorry i mean|i mean|actually)\b")
+_REPAIR = re.compile(
+    r"\b(?:no i mean|no actually|sorry i mean|i mean|actually|sorry)\b"
+)
 _VETO = re.compile(
     r"\b(?:not|no|never|without|cannot|cancel|stop|maybe|either|or|instead of|and then)\b|n't\b"
 )
@@ -168,10 +170,22 @@ def corroborate(
         return clear
 
     target, explicit = _reading(first, names)
-    if not explicit or not target or (verified_target and verified_target != target):
+    if not target or (verified_target and verified_target != target):
         return clear
 
     free_label, free_request = _reading(free, names)
+    whisper_label, whisper_request = _reading(words, names)
+    if not explicit:
+        # The scene grammar can lose the onset of a short question. A bare
+        # label corroborates location only. Both unrestricted recognizers
+        # must independently parse the request, including a verified target.
+        if (
+            free_request
+            and whisper_request
+            and free_label == whisper_label == verified_target == target
+        ):
+            return "final", target
+        return clear
     if free_request and free_label and free_label != target:
         return clear
     # The free Vosk transcript is another decode of the SAME acoustic model.
@@ -200,12 +214,18 @@ def corroborate(
                 ):
                     return clear
 
-    whisper_label, whisper_request = _reading(words, names)
     if whisper_request:
         if whisper_label != target:
             return clear
         same_words = _words(first).replace(" ", "") == _words(words).replace(" ", "")
-        if same_words or verified_target == target:
+        # Two unrestricted decoders can agree verbatim even when the
+        # scene grammar drops an article. All three must ground the label.
+        same_free_words = (
+            free_request
+            and free_label == target
+            and _words(free).replace(" ", "") == _words(words).replace(" ", "")
+        )
+        if same_words or same_free_words or verified_target == target:
             return "final", target
         return clear
 

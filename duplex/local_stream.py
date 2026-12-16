@@ -10,7 +10,7 @@ _RATE = 24000
 _FRAME_BYTES = 2400
 _REQUEST = re.compile(
     r"^(?:hey glide |glide )?(?:please )?(?:(?:could|can|would) you )?"
-    r"(?:please )?(?:(?P<where>show me where)|show(?: me)?|find(?: me)?|"
+    r"(?:please )?(?:(?P<where>(?:show|tell) me where)|show(?: me)?|find(?: me)?|"
     r"highlight|locate|point to|"
     r"where is|where's|where can i find)(?= |$) *"
 )
@@ -112,7 +112,7 @@ def _resolve(text, targets):
     return matches.pop() if len(matches) == 1 else None
 
 
-def _grammar(targets):
+def _grammar(targets, *, conversational=False):
     heads = (
         "show me",
         "show",
@@ -140,13 +140,29 @@ def _grammar(targets):
         *_COMPETITORS,
     }
     phrases.update(head + " the" for head in heads)
+    if conversational:
+        phrases.update(
+            (
+                "tell me where the",
+                "show me where the",
+                "find me a",
+                "find me an",
+                "find an",
+                "can you tell me where",
+                "could you tell me where",
+            )
+        )
     for label in targets:
         phrases.update((label, "the " + label, "find " + label, label + " please"))
+        if conversational:
+            phrases.update((label + " is", label + " are", "an " + label, "a " + label))
     return json.dumps(sorted(phrases))
 
 
 class LocalStream:
     """One worker owns this instance. Audio and recognition state stay in memory."""
+
+    _conversational_grammar = False
 
     def __init__(self, model, *, consent: bool):
         if consent is not True:
@@ -186,7 +202,9 @@ class LocalStream:
         # Vosk logs the dynamic grammar (including screen text) at its default level.
         SetLogLevel(-2)
         self._scene_reader = KaldiRecognizer(
-            self._model, _RATE, _grammar(self._targets)
+            self._model,
+            _RATE,
+            _grammar(self._targets, conversational=self._conversational_grammar),
         )
         self._open_reader = KaldiRecognizer(self._model, _RATE)
         self._open_reader.SetWords(True)

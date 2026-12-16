@@ -1,0 +1,14 @@
+{
+  "synthetic": false,
+  "started": true,
+  "stopped": false,
+  "expired": false,
+  "listening": false,
+  "waiting_permission": true,
+  "permission_denied": false,
+  "audio_opened": false,
+  "reviewed": false,
+  "matched": false,
+  "approved": false,
+  "verified": false
+}

@@ -145,6 +145,46 @@ class IndependentModelTests(unittest.TestCase):
             ("clear", ""),
         )
 
+    def test_scene_label_only_requires_two_unrestricted_explicit_requests(self):
+        for first, free, words, verified, kind in (
+            ("the inbox", "where is inbox", "Show the inbox", "Inbox", "final"),
+            ("inbox", "the inbox", "Show inbox", "Inbox", "clear"),
+            ("inbox", "where is inbox", "the inbox", "Inbox", "clear"),
+            ("inbox", "where is inbox", "Show inbox", "", "clear"),
+            ("inbox", "where is profiles", "Show inbox", "Inbox", "clear"),
+            ("inbox", "where is inbox", "Click inbox", "Inbox", "clear"),
+            ("[unk] inbox", "where is inbox", "Show inbox", "Inbox", "clear"),
+        ):
+            with self.subTest(first=first, free=free, words=words, verified=verified):
+                self.assertEqual(
+                    corroborate(first, free, words, verified, self.labels),
+                    (kind, "Inbox" if kind == "final" else ""),
+                )
+
+    def test_unrestricted_word_agreement_survives_a_missing_article(self):
+        first = "could you find me project map"
+        words = "Could you find me a project map?"
+        for free, expected in (
+            (words, ("final", "Project Map")),
+            ("project map", ("clear", "")),
+            ("could you find me an inbox", ("clear", "")),
+            ("don't find me a project map", ("clear", "")),
+        ):
+            self.assertEqual(corroborate(first, free, words, "", self.labels), expected)
+
+    def test_sorry_repairs_require_named_labels_and_keep_vetoes(self):
+        for words, target in (
+            ("Find inbox sorry profiles", "Profiles"),
+            ("Find inbox sorry", ""),
+            ("Find inbox sorry maybe profiles", ""),
+            ("Find inbox sorry delete profiles", ""),
+            ("Find the printer sorry profiles", ""),
+        ):
+            self.assertEqual(
+                corroborate(words, words, words, "", self.labels),
+                ("final", target) if target else ("clear", ""),
+            )
+
     def test_suffix_alone_requires_review_even_with_verifier_label(self):
         for suffix in ("project map", "shower the ProjectMap", "we are project-map"):
             for verified in ("", "Project Map"):

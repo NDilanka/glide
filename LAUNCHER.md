@@ -45,6 +45,8 @@ The launcher reads the model and planner environment from the Linux setup cache,
 
 ## Optional voice
 
+For **Local web app**, add `--voice-web --speech-model PATH_TO_VOSK --question-model PATH_TO_WHISPER_BIN` to offer [local spoken button selection](native/web_control/README.md#choose-a-button-by-voice). This uses a separate microphone opt-in and explicit approval per click. With these flags the launcher check uses a generated spoken correction in the practice journal.
+
 The steering panel uses local OCR and streaming Vosk. With pinned local Whisper weights and the speech runtime installed, pass `--verify-steering --question-model PATH_TO_WHISPER_BIN` for an additional check before final pointing. This option can increase latency and decline requests. See [qualification results](evidence/steering/README.md).
 
 Follow the [voice setup](voice/SETUP.md) in the runtime Python environment. Keep the local Vosk model directory next to `glide_launcher.py` or pass `--speech-model PATH`. The chooser tests whether the catalog recognizer can load the model. The reviewed panel offers microphone controls independently of spoken status. A local speech engine adds spoken status. The Live lab uses voice Stop without spoken status. Enable the microphone in the panel when you want to use it.

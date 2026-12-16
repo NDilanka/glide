@@ -2,6 +2,8 @@
 
 **Development branch · launch on hold.** The links to alpha.2 below describe the public build. The [development guide](LAUNCHER.md) covers seven entry points including [Voice steering](duplex/STEERING.md), Live conversation and Local web app. Read the [Windows and simulator results](evidence/duplex/README.md), [earlier tests](evidence/alpha3/README.md) and [remaining qualification work](PARITY.md) before trying this checkout. Use a physical Stop control. The new [conversational interruption check](evidence/conversation/README.md) quieted speech on three of three Windows questions. The separate [voice Stop checks](evidence/field/README.md) succeeded on 0/2 “red panda” attempts and 1/3 “Glide cancel” attempts. [How Freefall handles interruptions](voice/FREEFALL.md)
 
+**Development preview** · [Select a local app button by voice](native/web_control/README.md#choose-a-button-by-voice) and approve one click. See [Windows and Linux evidence](evidence/voice-action/README.md).
+
 **Plan desktop actions in plain English, review them, and check the result.** Glide is an MIT-licensed, local-first computer-use runtime for Windows and Linux. This alpha runs on a CPU and needs no API key.
 
 > Pin Coral, then create a document containing “Field notes are ready.”

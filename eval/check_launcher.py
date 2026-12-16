@@ -75,7 +75,13 @@ def main():
             }[panel]
             assert command[2:4] == ["-m", module]
             child = subprocess.Popen(
-                [*command, "--verify", "--headless"],
+                [
+                    *command,
+                    "--verify-voice"
+                    if panel == "web" and settings.voice_web
+                    else "--verify",
+                    "--headless",
+                ],
                 cwd=launcher.ROOT,
                 env=launcher.environment(settings),
                 stdout=subprocess.PIPE,
@@ -139,7 +145,11 @@ def main():
                 if child.returncode:
                     raise RuntimeError(f"{panel} could not open\n{stderr}")
                 results[panel] = json.loads(stdout)
-                if panel in ("web", "conversation"):
+                if panel == "web" and args.voice_web:
+                    assert results[panel]["toolbar_verified"]
+                    assert results[panel]["clicks_before_approval"] == 0
+                    assert results[panel]["clicks_after_approval"] == 1
+                elif panel in ("web", "conversation"):
                     assert results[panel]["passed"]
                 elif panel == "steering":
                     assert (

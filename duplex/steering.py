@@ -122,6 +122,20 @@ class Steering:
             self._events.clear()
             return result
 
+    def finish_if_current(self, revision, label):
+        """Atomically end one-shot listening if no newer update has arrived."""
+        with self._cv:
+            if (
+                not self._ready
+                or revision != self._revision
+                or not label
+                or self._target != label
+                or self._events
+            ):
+                return False
+            self._retire("stopped")
+            return True
+
     def close(self):
         with self._cv:
             self._closed = True

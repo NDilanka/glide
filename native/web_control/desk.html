@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field journal</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    color: #283e37;
+    background: #e8eee8;
+    font: 15px/1.45 "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .6rem 1.4rem;
+    padding: .8rem clamp(14px, 4vw, 46px);
+    border-bottom: 1px solid #b9c8be;
+    background: #f6f8f2;
+  }
+  h1 { margin: 0; font: normal 1.45rem Baskervville, Georgia, serif; }
+  h1::before {
+    content: "";
+    display: inline-block;
+    width: .73em;
+    height: .98em;
+    margin-right: .45em;
+    border: 1px solid #405e50;
+    border-left: 4px solid #405e50;
+    border-radius: 1px 3px 3px 1px;
+    vertical-align: -.12em;
+  }
+  nav, .panel { display: flex; align-items: center; gap: .5rem; }
+  button, select {
+    min-height: 2rem;
+    padding: .3rem .8rem;
+    color: inherit;
+    border: 1px solid #a9bbae;
+    border-radius: .4rem;
+    background: #fffef9;
+    font: inherit;
+  }
+  button { cursor: pointer; }
+  button:hover, select:hover { border-color: #53725e; }
+  button[aria-expanded="true"], button[aria-pressed="true"] {
+    border-color: #365947;
+    color: white;
+    background: #365947;
+  }
+  :focus-visible { outline: 2px solid #8d5b13; outline-offset: 2px; }
+  .panel { flex-wrap: wrap; padding: .6rem clamp(14px, 4vw, 46px); background: #dbe6dc; }
+  main { max-width: 48rem; margin: 1.2rem auto; padding: 0 1rem; }
+  article {
+    --paper: #fffdf4;
+    padding: 1.3rem clamp(16px, 4vw, 42px) .8rem;
+    border: 1px solid #d0d3bd;
+    border-top: 3px solid #b59154;
+    border-radius: 3px;
+    background: var(--paper);
+    box-shadow: 0 4px 16px #2232210d;
+  }
+  article[data-paper="Mist"] { --paper: #f0f6f6; }
+  article[data-paper="Rose"] { --paper: #fcf2eb; }
+  .field { display: block; color: #526558; font-size: .82rem; font-weight: 600; }
+  input, textarea {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: .1em 0;
+    color: #273d36;
+    background: transparent;
+  }
+  input { margin: .2rem 0 .85rem; font: 2rem/1.18 Baskervville, Georgia, serif; }
+  textarea {
+    min-height: 6.9rem;
+    margin-top: .35rem;
+    resize: vertical;
+    font: 1.08rem/1.75rem Baskervville, Georgia, serif;
+    background: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), #829a852f 0 1.75rem);
+  }
+  textarea::placeholder { color: #758176; }
+  output { display: block; margin-top: .45rem; text-align: right; color: #536457; font-size: .78rem; }
+</style>
+
+<header>
+  <h1>Field journal</h1>
+  <nav aria-label="Journal controls">
+    <button id="menu" aria-controls="page-options" aria-expanded="false">Menu</button>
+    <button id="toolbar" aria-controls="formatting" aria-expanded="false">Toolbar</button>
+  </nav>
+</header>
+<section class="panel" id="page-options" aria-label="Page options" hidden>
+  <label for="paper">Paper color</label>
+  <select id="paper"><option>Cream</option><option>Mist</option><option>Rose</option></select>
+</section>
+<section class="panel" id="formatting" aria-label="Note formatting" hidden>
+  <button aria-pressed="false" id="bold">Bold</button>
+  <button aria-pressed="false" id="italic">Italic</button>
+  <button aria-pressed="false" id="center">Center text</button>
+</section>
+<main>
+  <article>
+    <label class="field" for="title">Page title</label>
+    <input id="title" value="Walk by the water">
+    <label class="field" for="note">Notes</label>
+    <textarea id="note" placeholder="Start a note…">The tide left a line of shells beside the footbridge.</textarea>
+    <output for="note" id="count"></output>
+  </article>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const panels = [byId('menu'), byId('toolbar')];
+  for (const button of panels) {
+    button.addEventListener('click', () => {
+      const opening = button.getAttribute('aria-expanded') === 'false';
+      for (const item of panels) {
+        const visible = item === button && opening;
+        item.setAttribute('aria-expanded', String(visible));
+        byId(item.getAttribute('aria-controls')).hidden = !visible;
+      }
+    });
+  }
+  const note = byId('note');
+  const styles = [
+    ['bold', 'fontWeight', 'bold'],
+    ['italic', 'fontStyle', 'italic'],
+    ['center', 'textAlign', 'center'],
+  ];
+  for (const [id, property, value] of styles) {
+    const button = byId(id);
+    button.addEventListener('click', () => {
+      const enabled = button.getAttribute('aria-pressed') === 'false';
+      button.setAttribute('aria-pressed', String(enabled));
+      note.style[property] = enabled ? value : '';
+    });
+  }
+  byId('paper').addEventListener('change', event => {
+    document.querySelector('article').dataset.paper = event.target.value;
+  });
+  function wordCount() {
+    const number = (note.value.match(/\S+/g) || []).length;
+    byId('count').textContent = number + (number === 1 ? ' word' : ' words');
+  }
+  note.addEventListener('input', wordCount);
+  wordCount();
+</script>
+</html>

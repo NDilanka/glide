@@ -44,6 +44,20 @@ class VerifyIntentTests(unittest.TestCase):
         echo = ("Show", "The", "Calendar")
         self.assertEqual(_target("Show the calendar.", echo, _context(echo)), "")
 
+    def test_spoken_indirect_locator_requires_a_complete_unique_subject(self):
+        labels = ("Project Map", "Inbox", "Print Queue", "Print-Queue")
+        for words, target in (
+            ("Would you tell me where the project map is?", "Project Map"),
+            ("Find me an inbox.", "Inbox"),
+            ("Find the project map, sorry the inbox.", "Inbox"),
+            ("Tell me where the print queue is.", ""),
+            ("Tell me where the offscreen inbox is.", ""),
+            ("Tell me where the inbox is and click it.", ""),
+            ("I could tell me where the inbox is.", ""),
+            ("Don't tell me where the inbox is.", ""),
+        ):
+            self.assertEqual(_target(words, labels, _context(labels)), target)
+
     def test_one_decode_confidence_prompt_scope_and_no_prior_turn(self):
         verify = Verifier.__new__(Verifier)
         verify._lock = Lock()

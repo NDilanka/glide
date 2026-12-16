@@ -62,3 +62,21 @@ Run the same live checks on the Linux development box with the two installed Pyt
 ```
 
 Plain `--verify` runs the original browser checks. `--verify-model` additionally exercises the live GGUF for partial names, option selection, literal text entry, and stale reviews, plus the Xpra Port field when that form is installed.
+
+## Choose a button by voice
+
+The development build can propose one click from a spoken location request. Install the [local speech dependencies](../../voice/SETUP.md) with Playwright in the same Python environment. Supply both the English Vosk model directory and a supported local Whisper .bin file. The practice journal needs no planner model. On Windows add `--edge`.
+
+```sh
+python -m native.web_control.driver --voice-demo --speech-model "$VOSK" --question-model "$WHISPER"
+```
+
+1. Choose **Choose button by voice**. Grant microphone access to the review window when prompted. Wait for **Listening…** before speaking.
+2. Say “Show the menu, actually the toolbar”. An amber dashed outline is a guess and may be wrong. If local checks agree on a unique eligible button, the mic closes and a green outline marks the proposal.
+3. Check the exact button. Choose **Run this step** to click once or **Stop** to discard it. Keyboard focus starts on Stop. Press Shift+Tab to reach Run. The journal should reveal Bold, Italic and Center text. A changed page invalidates review. If no control changes after a click, inspect the application before retrying.
+
+Replace `--voice-demo` with `--file PATH` for another trusted standalone HTML page. To use the launcher, add `--voice-web --speech-model PATH --question-model PATH` to its usual command. The one-shot attended check uses `--attended-voice` instead of `--voice-demo`. It offers **Enable microphone**, then turns the prompt green once samples arrive. Add `--direct-cue` to practice a direct request without a correction.
+
+The parent streams 50 ms blocks of mono 24 kHz audio to local Vosk and Whisper. Voice capture expires after 30 seconds including setup. The app frame has no microphone access. The recognizer receives button names from the rendered page. The controller rechecks visibility, geometry, identity and page revision before approval. Voice supports ordinary English button names, up to 48 distinct names per view. Links, forms that submit, duplicate names and recognized sensitive actions are excluded. No voice result fills a field or automatically dispatches an action. This is a local HTML adapter. It cannot control a signed-in browser profile.
+
+See the [replays and limitations](../../evidence/voice-action/README.md) for the offline journal and Vale simulator checks.

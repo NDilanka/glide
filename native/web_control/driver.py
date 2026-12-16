@@ -19,6 +19,12 @@ else:
     from intent import Planner
 
 HERE = Path(__file__).resolve().parent
+SHELL = "https://review.glide.invalid/"
+SHELL_CSP = (
+    "default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; "
+    "style-src 'unsafe-inline'; frame-src https://app.glide.invalid; "
+    "base-uri 'none'; form-action 'none'"
+)
 APP = "https://app.glide.invalid/"
 LIMIT = 4 * 1024 * 1024
 CSP = (
@@ -112,16 +118,43 @@ def load_target(filename=None, url=None):
 
 
 class Session:
-    def __init__(self, browser, data, name, planner=None):
+    def __init__(self, browser, data, name, planner=None, *, voice_models=None):
+        self.voice = None
         self.planner = planner
         self.context = browser.new_context(
             accept_downloads=False, service_workers="block", offline=True
         )
         self.page = self.context.new_page()
+        shell = (HERE / "shell.html").read_text(encoding="utf8")
+        serve_shell = voice_models is not None
+        if serve_shell:
+            shell += (
+                "<script>"
+                + (HERE / "voice.js").read_text(encoding="utf8")
+                + "</script>"
+            )
         served = False
 
         def route(req):
-            nonlocal served
+            nonlocal served, serve_shell
+            if (
+                serve_shell
+                and req.request.url == SHELL
+                and req.request.method == "GET"
+                and req.request.is_navigation_request()
+                and req.request.frame == self.page.main_frame
+            ):
+                serve_shell = False
+                req.fulfill(
+                    body=shell,
+                    headers={
+                        "Content-Type": "text/html; charset=utf-8",
+                        "Content-Security-Policy": SHELL_CSP,
+                        "Permissions-Policy": "microphone=(self), camera=(), display-capture=()",
+                        "Referrer-Policy": "no-referrer",
+                    },
+                )
+                return
             if req.request.url == APP and req.request.method == "GET" and not served:
                 served = True
                 req.fulfill(
@@ -141,7 +174,10 @@ class Session:
         self.context.on("page", lambda p: p.close() if p != self.page else None)
         self.page.on("dialog", lambda dialog: dialog.dismiss())
         self.page.on("filechooser", lambda chooser: chooser.set_files([]))
-        self.page.set_content((HERE / "shell.html").read_text(encoding="utf8"))
+        if serve_shell:
+            self.page.goto(SHELL)
+        else:
+            self.page.set_content(shell)
         with self.page.expect_event(
             "framenavigated", predicate=lambda frame: frame.url == APP, timeout=15000
         ) as committed:
@@ -181,6 +217,13 @@ class Session:
             }""")
         self.page.bring_to_front()
         self.refresh()
+        if voice_models is not None:
+            from native.web_control.voice_review import SpokenReview
+
+            self.voice = SpokenReview(self, voice_models)
+            self.page.evaluate(
+                """by('help').textContent += ' For voice, say “Show the …” and name a visible button. Check the green outline before running.'"""
+            )
 
     def eval_app(self, expr):
         result = self.cdp.send(
@@ -289,6 +332,10 @@ class Session:
             "()=>{const t=task; task='';return [t,generation]}"
         )
         try:
+            if self.voice:
+                if action == "speak":
+                    self.voice.start(generation)
+                self.voice.tick(generation)
             if action == "prepare":
                 request = self.page.locator("#request").input_value()
                 try:
@@ -303,15 +350,20 @@ class Session:
                     self.prepare(steps, generation)
             if action == "run":
                 self.execute()
+                if self.voice:
+                    self.voice.clear()
         except (ValueError, BrowserError) as error:
             self.steps = []
             message = str(error).split("\n")[0]
-            if action == "prepare":
+            if self.voice:
+                self.voice.clear()
+            if action == "prepare" or self.voice:
                 self.page.evaluate(
                     "([g,s])=>{if(generation===g)cancel(s)}", [generation, message]
                 )
             else:
                 self.page.evaluate("s=>cancel(s)", message)
+        return action
 
 
 def launch(playwright, args):
@@ -334,6 +386,26 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--file")
     group.add_argument("--url")
+    group.add_argument(
+        "--voice-demo", action="store_true", help="Open the offline practice journal"
+    )
+    group.add_argument(
+        "--verify-voice",
+        action="store_true",
+        help="Replay generated voice in the offline practice journal",
+    )
+    group.add_argument(
+        "--attended-voice",
+        action="store_true",
+        help="Run one locally enabled practice attempt",
+    )
+    parser.add_argument(
+        "--direct-cue",
+        action="store_true",
+        help="Use a short single-target practice prompt",
+    )
+    parser.add_argument("--speech-model", type=Path)
+    parser.add_argument("--question-model", type=Path)
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument(
@@ -350,6 +422,32 @@ def main():
         "--request", help="Prefill the visible review window with this instruction"
     )
     args = parser.parse_args()
+    if args.direct_cue and not args.attended_voice:
+        parser.error("--direct-cue requires --attended-voice")
+    voice_models = None
+    if (
+        args.speech_model
+        or args.question_model
+        or args.verify_voice
+        or args.voice_demo
+        or args.attended_voice
+    ):
+        if (
+            not args.speech_model
+            or not args.question_model
+            or args.verify
+            or args.verify_model
+        ):
+            parser.error(
+                "Voice requires --speech-model and --question-model, separate from --verify"
+            )
+        if args.headless and not args.verify_voice:
+            parser.error("Use a visible window for voice.")
+        from native.web_control.voice_review import load_models
+
+        voice_models = load_models(args.speech_model, args.question_model)
+        if args.voice_demo:
+            args.file = str(HERE / "desk.html")
     if args.verify_model:
         args.verify = True
         if not args.model:
@@ -363,7 +461,7 @@ def main():
         if args.model and (not args.verify or args.verify_model)
         else None
     )
-    if not args.verify:
+    if not (args.verify or args.verify_voice or args.attended_voice):
         if args.headless:
             parser.error("Use a visible window to review steps.")
         if not args.file and not args.url:
@@ -385,7 +483,26 @@ def main():
     with sync_playwright() as pw:
         browser = launch(pw, args)
         try:
-            if args.verify:
+            if args.verify_voice or args.attended_voice:
+                from native.web_control.voice_check import check
+
+                session = Session(
+                    browser,
+                    (HERE / "desk.html").read_bytes(),
+                    "Practice journal",
+                    voice_models=voice_models,
+                )
+                print(
+                    json.dumps(
+                        check(
+                            session,
+                            attended=args.attended_voice,
+                            direct=args.direct_cue,
+                        ),
+                        indent=2,
+                    )
+                )
+            elif args.verify:
                 if __package__:
                     from .verify import verify
                 else:
@@ -397,7 +514,9 @@ def main():
                     )
                 )
             else:
-                session = Session(browser, data, name, planner)
+                session = Session(
+                    browser, data, name, planner, voice_models=voice_models
+                )
                 if args.request:
                     session.page.locator("#request").fill(args.request)
                 while not session.page.is_closed():

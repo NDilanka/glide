@@ -121,7 +121,16 @@ def arguments(argv=None):
         action="store_true",
         help="Use the local Whisper --question-model to cross-check spoken steering",
     )
+    parser.add_argument(
+        "--voice-web",
+        action="store_true",
+        help="Offer local button selection in the offline web panel",
+    )
     args = parser.parse_args(argv)
+    if args.voice_web and (
+        not args.question_model or args.question_model.suffix.lower() != ".bin"
+    ):
+        parser.error("--voice-web requires --question-model with local Whisper weights")
     if args.verify_steering and (
         not args.question_model or args.question_model.suffix.lower() != ".bin"
     ):
@@ -288,6 +297,16 @@ def panel_command(args, readiness, panel):
             str(args.model),
             "--planner-python",
             str(args.planner_python),
+            *(
+                [
+                    "--speech-model",
+                    str(args.speech_model),
+                    "--question-model",
+                    str(args.question_model),
+                ]
+                if getattr(args, "voice_web", False)
+                else []
+            ),
             *(["--edge"] if args.edge else []),
         ]
     if panel == "workbench":
