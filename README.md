@@ -140,13 +140,13 @@ See [ROADMAP.md](ROADMAP.md) for the complete milestone acceptance criteria.
 
 ## Current stage
 
-Glide is currently an **early open-source pre-release** (`v0.1.0-alpha.2` published on GitHub, with active work continuing on the `development/alpha3` branch).
+Glide is currently an **early open-source pre-release** ([`v0.1.0-alpha.3`](https://github.com/NDilanka/glide/releases/tag/v0.1.0-alpha.3) published on GitHub).
 
 ### What works and is verified today
 
-- **Public alpha (`v0.1.0-alpha.2`) on Windows 11 and Linux x86-64:** Local CPU-only planning (Qwen2.5 1.5B, no API key), reviewed multi-step workflows, real DOCX/XLSX/PDF creation with independent file readback, Live lab with screenshot annotations, two-model local CPU interchange (21/21 trials passing on Windows and Linux), and the Python SDK and MCP server.
-- **Evaluations:** 18/18 alpha.2 acceptance cases on both platforms, 22/24 on the blind English request benchmark before spreadsheet fixes, 96/96 regression cases passing (73 verified operations per host), and 32/32 paired moving-queue layouts passing in continuous observation tests.
-- **Active development branch (`development/alpha3`, 404 automated tests passing):** Expanded 8-tool launcher adding Find on screen (window OCR), Document workbench, Local web app control, Moving download queue (with real selected-file copying and DOCX follow-up), Voice steering with mid-sentence corrections, Live conversation, first verified live voice action and spoken correction on Windows, and an initial native Linux X11 click-through highlight overlay.
+- **Windows 11 and Linux x86-64 pre-release (`v0.1.0-alpha.3`):** Local CPU-only planning (Qwen2.5 1.5B, no API key), reviewed multi-step workflows, real DOCX/XLSX/PDF creation with independent file readback, two-model local CPU interchange (21/21 trials passing on Windows and Linux), and the Python SDK and MCP server.
+- **Expanded 8-tool preview launcher:** Reviewed workflows, Live lab with screenshot annotations, Find on screen (window OCR), Document workbench, Local web app control, Moving download queue (with real selected-file copying and DOCX follow-up), Voice steering with mid-sentence corrections, and Live conversation.
+- **Verified milestones and tests:** 18/18 acceptance cases on both platforms, 22/24 on the blind English request benchmark before spreadsheet fixes, 96/96 regression cases passing (73 verified operations per host), 32/32 paired moving-queue layouts passing in continuous observation tests, first verified live voice action and spoken correction on Windows, initial native Linux X11 click-through highlight overlay, and 404+ automated checks across Rust and Python.
 
 ### What is still in progress and open limitations
 
