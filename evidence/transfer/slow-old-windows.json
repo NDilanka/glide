@@ -1,0 +1,44 @@
+{
+  "synthetic": true,
+  "paced": false,
+  "vosk_sha256": "bc3703aec91c7e7b64072e959034cf84f775bd8afebf0201e9fad4c2e7509e35",
+  "whisper_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+  "trials": [
+    {
+      "case": "repair",
+      "pcm_sha256": "81721d11d19b9ad0ae0e6bd5bb3cda794bdc82b5e6c33cf9bc8a11eabeee6097",
+      "decode_ms_of_audio": [
+        1650
+      ],
+      "final_count": 0,
+      "end_count": 1,
+      "ends_before_release": 1,
+      "suggestions": 0,
+      "passed": false
+    },
+    {
+      "case": "cancel",
+      "pcm_sha256": "77d036d044d020fad9cc9dc71880d949dcd3993847892d053c43c236266b17bf",
+      "decode_ms_of_audio": [
+        1650
+      ],
+      "final_count": 0,
+      "end_count": 1,
+      "ends_before_release": 1,
+      "suggestions": 0,
+      "passed": true
+    },
+    {
+      "case": "stop",
+      "pcm_sha256": "81721d11d19b9ad0ae0e6bd5bb3cda794bdc82b5e6c33cf9bc8a11eabeee6097",
+      "decode_ms_of_audio": [
+        1650
+      ],
+      "final_count": 0,
+      "end_count": 1,
+      "ends_before_release": 1,
+      "suggestions": 0,
+      "passed": true
+    }
+  ]
+}

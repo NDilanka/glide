@@ -37,6 +37,10 @@ GROUPS = {
     "positive": {"simple": 4, "alternate": 4, "repair": 4},
     "control": {"ambiguous": 3, "negation": 3, "nearby": 2, "absent": 2, "action": 2},
 }
+TRANSFER_GROUPS = {
+    "positive": {"simple": 3, "alternate": 2, "repair": 3},
+    "control": {"ambiguous": 2, "negation": 2, "nearby": 2, "absent": 1, "action": 1},
+}
 
 
 def _counts(rows):
@@ -101,7 +105,7 @@ def _check_row(row, case, frame_ms):
         )
 
 
-def holdout(data):
+def holdout(data, *, groups=GROUPS):
     fields(
         data,
         ("synthetic", "paced", "sample_rate", "frame_ms", *HASHES, "summary", "trials"),
@@ -124,14 +128,17 @@ def holdout(data):
         "invalid holdout SHA-256",
     )
     rows = data["trials"]
-    require(isinstance(rows, list) and len(rows) == 24, "missing holdout clips")
+    expected_clips = sum(sum(coverage.values()) for coverage in groups.values())
+    require(
+        isinstance(rows, list) and len(rows) == expected_clips, "missing holdout clips"
+    )
     by_group = {"positive": [], "control": []}
     for case, row in enumerate(rows, 1):
         _check_row(row, case, data["frame_ms"])
         group = "positive" if row["positive"] else "control"
-        require(row["group"] in tuple(GROUPS[group]), "unexpected holdout group")
+        require(row["group"] in tuple(groups[group]), "unexpected holdout group")
         by_group[group].append(row)
-    for group, coverage in GROUPS.items():
+    for group, coverage in groups.items():
         subset = by_group[group]
         require(
             Counter(row["group"] for row in subset) == coverage,
@@ -162,13 +169,14 @@ def holdout(data):
 def audit(directory=EVIDENCE, suite="holdout"):
     result = {"validated": {}, "missing": [], "invalid": {}, "paired_hosts": []}
     paired_hashes = {}
+    groups = TRANSFER_GROUPS if suite == "transfer" else GROUPS
     for host in HOSTS:
         receipts = {}
         for version in VERSIONS:
             name = f"{suite}-{version}-{host}.json"
             try:
                 data = read_json((directory / name).read_text(encoding="utf-8-sig"))
-                result["validated"][name] = holdout(data)
+                result["validated"][name] = holdout(data, groups=groups)
                 receipts[version] = data
             except FileNotFoundError:
                 result["missing"].append(name)

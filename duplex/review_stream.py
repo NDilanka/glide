@@ -4,6 +4,7 @@ from concurrent.futures import Future
 from threading import Thread
 
 from .checked_stream import CheckedStream, _decode
+from .steer_consensus import decide
 
 
 def _joined(frames):
@@ -34,9 +35,23 @@ class ReviewStream(CheckedStream):
     _GUARD = 23
     _LEAD = 6
 
+    def __init__(self, model, verifier, *, consent):
+        self._deferred_pcm = None
+        super().__init__(model, verifier, consent=consent)
+
+    def interrupt(self):
+        self._deferred_pcm = None
+        super().interrupt()
+
+    def _emit(self, kind, text=""):
+        if kind == "speech":
+            self._deferred_pcm = None
+        super()._emit(kind, text)
+
     def _reset_turn(self):
         super()._reset_turn()
         self._scratch = None
+        self._superseded = None
         self._silent = 0
         self._pause = 0
         self._floor = None
@@ -59,7 +74,9 @@ class ReviewStream(CheckedStream):
             self._silent += 1
         else:
             self._silent = 0
-            self._scratch = None
+            if self._scratch is not None:
+                self._superseded = self._scratch
+                self._scratch = None
         if (
             self._silent >= self._LEAD
             and text
@@ -69,16 +86,7 @@ class ReviewStream(CheckedStream):
         ):
             self._job = Future()
             self._scratch = self._job
-            Thread(
-                target=_decode,
-                args=(
-                    self._job,
-                    self._verifier,
-                    _joined(self._speech_frames),
-                    self._labels,
-                ),
-                daemon=True,
-            ).start()
+            self._start_decode(_joined(self._speech_frames))
         # A fading syllable can count as several quiet packets before a
         # true silent gap begins. Require a full second of *complete*
         # near-silent packets, plus one for the unknown frame alignment.
@@ -88,13 +96,43 @@ class ReviewStream(CheckedStream):
             and (not self._silent or self._silent >= 21)
         )
 
+    def _start_decode(self, pcm):
+        Thread(
+            target=_decode,
+            args=(self._job, self._verifier, pcm, self._labels),
+            daemon=True,
+        ).start()
+
     def _complete(self, transcript, other, label):
-        if self._scratch is None or len(self._speech_frames) > 400:
+        check = self._scratch
+        # A slow pass over a discarded prefix can still own the model when
+        # the correction ends. Keep only the complete, locally grounded turn.
+        # New speech and interruption immediately discard this one-slot wait.
+        if (
+            check is None
+            and self._superseded is not None
+            and self._superseded is self._job
+            and not self._job.done()
+            and len(self._speech_frames) <= 400
+            # The simple provider can miss a conversational repair. Let
+            # both live readings justify waiting, never a final selection.
+            and (label or decide(transcript, other, "", self._labels))
+        ):
+            check = Future()
+            self._deferred_pcm = _joined(self._speech_frames)
+        if check is None or len(self._speech_frames) > 400:
             super()._complete(transcript, other, label)
             return
         self._emit("clear")
-        self._active_check = (self._scratch, transcript, other)
+        self._active_check = (check, transcript, other)
         self._emit("partial", "Checking speech locally…")
         self._speech_frames.clear()
         self._ring.clear()
         self._scratch = None
+
+    def poll(self):
+        if self._deferred_pcm is not None and self._job.done():
+            self._job = self._active_check[0]
+            pcm, self._deferred_pcm = self._deferred_pcm, None
+            self._start_decode(pcm)
+        return super().poll()

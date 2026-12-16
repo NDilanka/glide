@@ -13,18 +13,22 @@ _GERUND = (
     r"(?:(?:showing|telling|reminding) me where|showing(?: me)?|finding(?: me)?|"
     r"locating|highlighting|pointing (?:me to|to|at|out)|circling)"
 )
+_SURFACE = r"(?:on (?:this|the) (?:screen|page)|in (?:this|the) window)"
+_WHERE = rf"where(?: {_SURFACE})? (?:is|are|(?:can|could|do|would) i (?:find|see))"
+_EMBEDDED = re.compile(r"^(?:(?:to|i can|i could) (?:see|find)|it (?:reads|says)) ")
 _REQUEST = re.compile(
     r"^(?:hey glide |glide )?(?:please )?(?:"
     r"(?:(?:would|do) you mind )"
     + _GERUND
     + r"|(?:(?:could|can|would|will) you )?(?:please )?(?:"
     + _DIRECT
-    + r"|help me (?:find|locate)|where (?:is|are)|where's|where (?:can|do) i find))(?= |$) *"
+    + rf"|help me (?:find|locate)|where's|{_WHERE}))(?= |$) *"
 )
 
 # A standalone "no" may negate the request. Require an explicit repair marker.
 _REPAIR = re.compile(
-    r"\b(?:oh )?(?:(?:no )?(?:actually|sorry)(?: i meant?)?|no wait(?: i meant?)?|"
+    r"\b(?:oh )?(?:(?:wait|actually|sorry) i was thinking of|"
+    r"(?:no )?(?:actually|sorry)(?: i meant?)?|no wait(?: i meant?)?|"
     r"wait i meant?|(?:no )?i meant?|make that)\b"
 )
 _VETO = re.compile(
@@ -64,7 +68,13 @@ def _subjects(subject, request):
         for ending in ("", " please", " for me", " for me please", " please for me")
     }
     if request[0].strip().endswith("me where"):
-        subjects.update(re.sub(r" (?:is|are)$", "", text) for text in tuple(subjects))
+        # "Show me where X is" and "show me where to find X" are distinct
+        # constructions. A trailing copula applies only to the former.
+        for text in tuple(subjects):
+            if _EMBEDDED.match(text):
+                subjects.add(_EMBEDDED.sub("", text, count=1))
+            else:
+                subjects.add(re.sub(r" (?:is|are)$", "", text))
     return subjects
 
 

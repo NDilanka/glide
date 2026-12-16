@@ -82,6 +82,29 @@ class ConsensusTests(unittest.TestCase):
                     ("final", "Atlas"),
                 )
 
+    def test_embedded_and_spatial_questions_ground_the_entire_subject(self):
+        labels = ("Files", "Library", "It Reads Files", "Reports", "Reports")
+        for words, expected in (
+            ("Where in this window could I see the files?", "Files"),
+            ("Would you tell me where I can find Library?", "Library"),
+            ("Show me where it reads Library.", "Library"),
+            ("Show me where it reads Files.", ""),
+            ("Where on the page are Reports?", ""),
+            ("Where on my phone are Files?", ""),
+            ("Do not tell me where I can find Library.", ""),
+            ("Show me where it reads private Library.", ""),
+            ("Show me where it reads Files and click Library.", ""),
+            ("I told him where in this window he could see Library.", ""),
+            ("Where can I see Library? Wait, I was thinking of Files.", "Files"),
+            ("Where can I see Library? Wait, I was thinking of Reports.", ""),
+            ("I was thinking of Library.", ""),
+        ):
+            with self.subTest(words=words):
+                self.assertEqual(
+                    corroborate(words, words, words, "", labels),
+                    ("final", expected) if expected else ("clear", ""),
+                )
+
     def test_polite_wrappers_preserve_ambiguity_negation_and_whole_subjects(self):
         labels = ("Inbox", "Inbox For Me", "List", "Inbox Actually List")
         for phrase in (

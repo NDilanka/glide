@@ -7,9 +7,9 @@ from pathlib import Path
 from eval import audit_voice_action as audit
 
 
-def receipt():
+def receipt(group_spec=audit.GROUPS):
     rows = []
-    for section, groups in audit.GROUPS.items():
+    for section, groups in group_spec.items():
         for group, size in groups.items():
             for _ in range(size):
                 index = len(rows)
@@ -36,8 +36,8 @@ def receipt():
         "trials": rows,
         "summary": {
             "all": audit._counts(rows),
-            "positive": audit._counts(rows[:12]),
-            "control": audit._counts(rows[12:]),
+            "positive": audit._counts([row for row in rows if row["positive"]]),
+            "control": audit._counts([row for row in rows if not row["positive"]]),
         },
     }
 
@@ -99,6 +99,39 @@ class VoiceActionEvidenceTest(unittest.TestCase):
             self.assertFalse(result["ok"])
             self.assertEqual(result["paired_hosts"], ["linux"])
             self.assertIn("whisper_sha256", result["invalid"]["windows"])
+
+    def test_transfer_uses_its_own_coverage_and_pairs_trial_metadata(self):
+        data = receipt(audit.TRANSFER_GROUPS)
+        with self.assertRaisesRegex(ValueError, "missing holdout clips"):
+            audit.holdout(data)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for host in audit.HOSTS:
+                for version in audit.VERSIONS:
+                    (directory / f"transfer-{version}-{host}.json").write_text(
+                        json.dumps(data), encoding="utf-8"
+                    )
+
+            result = audit.audit(directory, suite="transfer")
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["paired_hosts"], list(audit.HOSTS))
+            summary = result["validated"]["transfer-new-linux.json"]["summary"]
+            self.assertEqual(summary["all"]["clips"], 16)
+            self.assertEqual(summary["positive"]["missed"], 8)
+
+            filename = "transfer-new-linux.json"
+            data["trials"][0]["clip_ms"] += 50
+            (directory / filename).write_text(json.dumps(data), encoding="utf-8")
+            result = audit.audit(directory, suite="transfer")
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["paired_hosts"], ["windows"])
+            self.assertIn("trial metadata differs", result["invalid"]["linux"])
+
+            data["trials"][0]["group"] = "repair"
+            (directory / filename).write_text(json.dumps(data), encoding="utf-8")
+            result = audit.audit(directory, suite="transfer")
+            self.assertFalse(result["ok"])
+            self.assertIn("missing holdout coverage", result["invalid"][filename])
 
     def test_approval_counts_and_flags(self):
         data = dict.fromkeys(audit.JOURNAL_FLAGS, True)
