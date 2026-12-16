@@ -96,7 +96,7 @@ def _attended(session, direct):
         "approved": False,
         "verified": False,
     }
-    deadline = time.monotonic() + 180
+    deadline = time.monotonic() + 300
     started = None
     while time.monotonic() < deadline and not page.is_closed():
         action = session.tick()

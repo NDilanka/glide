@@ -70,6 +70,33 @@ class VerifyIntentTests(unittest.TestCase):
             with self.subTest(words=words):
                 self.assertEqual(_target(words, labels, _context(labels)), target)
 
+    def test_context_groups_short_names_and_keeps_commands_as_isolated_words(self):
+        labels = (
+            "Climate Record",
+            "Show Climate Record",
+            "Click this",
+            "Not Now",
+            "I Meant Inbox",
+            "Team\nInbox",
+        )
+        terms = set(_context(labels).split(", "))
+        self.assertIn("Climate Record", terms)
+        self.assertTrue({"Show", "Click", "this", "Team", "Inbox"} <= terms)
+        self.assertFalse(
+            {
+                "Show Climate Record",
+                "Click this",
+                "Not Now",
+                "I Meant Inbox",
+                "Team Inbox",
+            }
+            & terms
+        )
+        self.assertEqual(_target("Show Climate Record", labels, _context(labels)), "")
+        many = tuple(f"Project {n}" for n in range(81))
+        self.assertEqual(len(_context(many).split(", ")), 80)
+        self.assertNotIn("Project ", _context(many))
+
     def test_one_decode_confidence_prompt_scope_and_no_prior_turn(self):
         verify = Verifier.__new__(Verifier)
         verify._lock = Lock()
@@ -92,7 +119,7 @@ class VerifyIntentTests(unittest.TestCase):
             model.transcribe.assert_called_once()
             self.assertEqual(
                 model.transcribe.call_args.kwargs["initial_prompt"],
-                "Calendar, File, Menu",
+                "Calendar, File Menu",
             )
             self.assertEqual(model._params.initial_prompt, "")
             segment.probability = float("nan")

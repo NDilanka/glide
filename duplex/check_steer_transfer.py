@@ -106,7 +106,7 @@ _LABELS = (
 )
 
 
-def _read_card(tessdata):
+def _read_card(tessdata, labels=_LABELS, duplicate=_DUPLICATE):
     from PIL import Image, ImageDraw, ImageFont
 
     from .stream_screen import read_scene
@@ -114,20 +114,29 @@ def _read_card(tessdata):
     image = Image.new("RGB", (1460, 720), "#ede8e3")
     draw = ImageDraw.Draw(image)
     font = ImageFont.load_default(size=43)
-    for index, label in enumerate(_LABELS):
+    for index, label in enumerate(labels):
         x, y = 52 + 460 * (index % 3), 64 + 150 * (index // 3)
         draw.rounded_rectangle((x, y, x + 424, y + 112), 18, fill="#fffaf6")
         draw.text((x + 25, y + 56), label, anchor="lm", font=font, fill="#3d271a")
 
     scene, _ = read_scene(image, tessdata, revision=1)
-    if set(scene.labels) != set(_LABELS) - {_DUPLICATE} or scene.ambiguous != (
-        _DUPLICATE,
+    if set(scene.labels) != set(labels) - {duplicate} or scene.ambiguous != (
+        duplicate,
     ):
         raise ValueError("Transfer card OCR differed from the fixture.")
     return scene, hashlib.sha256(image.tobytes()).hexdigest()
 
 
-def check(model_path, tessdata, question_model):
+def check(
+    model_path,
+    tessdata,
+    question_model,
+    *,
+    labels=_LABELS,
+    duplicate=_DUPLICATE,
+    cases=_CASES,
+    seed=641,
+):
     from vosk import Model, SetLogLevel
 
     from voice.check_generalization import model_digest
@@ -135,8 +144,8 @@ def check(model_path, tessdata, question_model):
     from .check_confirmed_steering import replay
     from .steer_verify import Verifier
 
-    scene, pixels_digest = _read_card(tessdata)
-    clips = [_clip(case, seed) for seed, case in enumerate(_CASES, 641)]
+    scene, pixels_digest = _read_card(tessdata, labels, duplicate)
+    clips = [_clip(case, index) for index, case in enumerate(cases, seed)]
     digest = hashlib.sha256()
     for pcm in clips:
         digest.update(len(pcm).to_bytes(8, "little"))
@@ -146,7 +155,7 @@ def check(model_path, tessdata, question_model):
     model = Model(str(model_path.resolve()))
     verifier = Verifier(question_model)
     rows = []
-    for index, (case, pcm) in enumerate(zip(_CASES, clips, strict=True), 1):
+    for index, (case, pcm) in enumerate(zip(cases, clips, strict=True), 1):
         start = monotonic()
         events = replay(model, verifier, replace(scene, revision=index), pcm)
         wall_ms = round((monotonic() - start) * 1000)

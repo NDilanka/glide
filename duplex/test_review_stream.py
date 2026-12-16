@@ -166,6 +166,27 @@ class Checks(unittest.TestCase):
         )
         self.assertEqual(_joined([consonant] * 20), consonant * 20)
 
+    def test_intermittent_noise_finishes_only_after_two_full_pause_windows(self):
+        for levels in ((0, 1, 4, 6, 3), (17, 22, 40, 67, 70, 58, 29, 19)):
+            with self.subTest(levels=levels):
+                self.stream._reset_turn()
+                self.feed(3000)
+                for i in range(55):
+                    if self.feed(levels[i % len(levels)]):
+                        break
+                else:
+                    self.fail("Intermittent low-level noise kept the turn open")
+                self.assertGreaterEqual(i + 1, 2 * self.stream._GUARD)
+                self.assertIsNone(self.stream._scratch)
+
+    def test_louder_sound_or_revised_text_during_noise_keeps_listening(self):
+        self.feed(3200)
+        for i in range(2 * self.stream._GUARD - 1):
+            self.assertFalse(self.feed((2, 18, 31)[i % 3]))
+        self.assertFalse(self.feed(85))
+        for i in range(12):
+            self.assertFalse(self.feed((2, 18, 31)[i % 3], "show the menu actually"))
+
     def test_non_silent_tail_gets_full_verification(self):
         self.feed(4000)
         for _ in range(23):
@@ -174,3 +195,63 @@ class Checks(unittest.TestCase):
         self.stream._complete("show the menu", "show the menu", "Menu")
         self.stream._job.result(1)
         self.assertEqual(self.calls, [2400 * 24])
+
+
+class RepeatedCueTests(unittest.TestCase):
+    def setUp(self):
+        self.s = ReviewStream(None, None, consent=True)
+        self.addCleanup(self.s.close)
+        self.s._labels = ("Charts", "Notes", "Drafts")
+        self.first = "find the charts actually actually the notes"
+        self.other = "fine the charts actually actually the notes"
+        self.words = "Find the charts, actually the notes."
+
+    def test_repeated_cue_with_same_whisper_request(self):
+        for cue in ("actually", "sorry"):
+            first, free, words = [
+                s.replace("actually", cue) for s in (self.first, self.other, self.words)
+            ]
+            with self.subTest(cue=cue):
+                self.assertEqual(
+                    self.s._decision(first, free, words, ""), ("final", "Notes")
+                )
+
+    def test_cannot_override_conflict_negation_or_unknown_word(self):
+        for free, words, verified in (
+            (self.other, self.words, "Drafts"),
+            (self.other, self.words.replace("notes", "drafts"), ""),
+            (self.other.replace("fine", "cancel"), self.words, ""),
+            (self.other.replace("fine", "[unk]"), self.words, ""),
+            (self.other.replace("fine", "ignore"), self.words, ""),
+            (self.other.replace("fine", "delete"), self.words, ""),
+            (self.other.replace("fine", "never"), self.words, ""),
+            (self.other.replace("notes", "drafts"), self.words, ""),
+            (self.other, "don't " + self.words, ""),
+            (self.other, self.words + " and save them", ""),
+            (self.other, self.words.replace("actually", "sorry"), ""),
+            (self.other.replace("actually actually", "actually"), self.words, ""),
+            (
+                self.other.replace("actually actually", "actually [unk] actually"),
+                self.words,
+                "",
+            ),
+        ):
+            with self.subTest(free=free, words=words, verified=verified):
+                self.assertEqual(
+                    self.s._decision(self.first, free, words, verified), ("clear", "")
+                )
+
+    def test_ambiguous_label_or_literal_repair_stays_clear(self):
+        for extra in ("Notes", "Actually Notes", "Charts Actually Actually The Notes"):
+            self.s._labels = ("Charts", "Notes", extra)
+            self.assertEqual(
+                self.s._decision(self.first, self.other, self.words, ""), ("clear", "")
+            )
+
+    def test_ordinary_repeated_words_are_preserved(self):
+        self.assertEqual(
+            self.s._decision(
+                "find charts charts", "find charts charts", "find charts", ""
+            ),
+            ("clear", ""),
+        )

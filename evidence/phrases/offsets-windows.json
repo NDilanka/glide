@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "inference": false,
+  "rows": [
+    {
+      "case": 4,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    },
+    {
+      "case": 5,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    },
+    {
+      "case": 6,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    },
+    {
+      "case": 7,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    },
+    {
+      "case": 8,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    },
+    {
+      "case": 9,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    },
+    {
+      "case": 10,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    },
+    {
+      "case": 11,
+      "offsets": 1200,
+      "early": 0,
+      "missing": 0
+    }
+  ]
+}

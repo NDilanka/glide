@@ -1,10 +1,14 @@
 """Overlap local verification with a pause in a single reviewed voice command."""
 
+import re
+from collections import deque
 from concurrent.futures import Future
 from threading import Thread
 
 from .checked_stream import CheckedStream, _decode
-from .steer_consensus import decide
+from .steer_consensus import _REPAIR, _reading, _unsafe, _words, decide
+
+_REPEATED = re.compile(r"\b(actually|sorry) \1\b")
 
 
 def _joined(frames):
@@ -55,9 +59,30 @@ class ReviewStream(CheckedStream):
         self._silent = 0
         self._pause = 0
         self._floor = None
+        self._low_tail = deque(maxlen=2 * self._GUARD)
+
+    def _recurring_noise(self, rms):
+        # Compare two full guard intervals. Release only on the lower half of
+        # the earlier noise levels and after the newer peaks fit that envelope.
+        if len(self._low_tail) < self._low_tail.maxlen or self._stable < len(
+            self._low_tail
+        ):
+            return False
+        levels = list(self._low_tail)
+        earlier = sorted(levels[: self._GUARD])
+        recent_peak = max(levels[self._GUARD :])
+        return (
+            earlier[-1] > 2
+            and 2 < recent_peak <= 1.25 * earlier[-1]
+            and rms <= max(2, earlier[self._GUARD // 2])
+        )
 
     def _end_of_turn(self, rms, text, endpoint):
-        ended = super()._end_of_turn(rms, text, endpoint)
+        ended = self._update_endpoint(rms, text, endpoint)
+        if self._quiet and rms <= 120:
+            self._low_tail.append(rms)
+        else:
+            self._low_tail.clear()
         # Relative silence can include a soft syllable after a loud word.
         # A clear rise above the local pause floor restarts the guard.
         if not self._quiet or (
@@ -77,6 +102,16 @@ class ReviewStream(CheckedStream):
             if self._scratch is not None:
                 self._superseded = self._scratch
                 self._scratch = None
+        guarded = self._pause >= self._GUARD and (
+            not self._silent or self._silent >= 21
+        )
+        if ended and not guarded and self._recurring_noise(rms):
+            # Intermittent noise can repeatedly reset both silence counters.
+            # Check the complete audio instead of relying on a quiet prefix.
+            if self._scratch is not None:
+                self._superseded = self._scratch
+                self._scratch = None
+            return True
         if (
             self._silent >= self._LEAD
             and text
@@ -90,11 +125,7 @@ class ReviewStream(CheckedStream):
         # A fading syllable can count as several quiet packets before a
         # true silent gap begins. Require a full second of *complete*
         # near-silent packets, plus one for the unknown frame alignment.
-        return (
-            ended
-            and self._pause >= self._GUARD
-            and (not self._silent or self._silent >= 21)
-        )
+        return ended and guarded
 
     def _start_decode(self, pcm):
         Thread(
@@ -129,6 +160,33 @@ class ReviewStream(CheckedStream):
         self._speech_frames.clear()
         self._ring.clear()
         self._scratch = None
+
+    def _decision(self, first, other, words, target):
+        result = super()._decision(first, other, words, target)
+        if result[0] != "clear" or max(map(len, (first, other, words))) > 2048:
+            return result
+        # A shared streaming model can repeat a repair cue in both reads.
+        # Only the one-shot UI with separate approval may reconcile it.
+        # Never alter the original readings, any label or a negative word.
+        scene, free, independent = map(_words, (first, other, words))
+        match = _REPEATED.search(scene)
+        if not match or _REPEATED.findall(free) != [match[1]]:
+            return result
+        if any(match[1] in _words(label).split() for label in self._labels):
+            return result
+        clean = _REPEATED.sub(r"\1", scene, count=1)
+        if (
+            clean != independent
+            or len(_REPAIR.split(clean)) != 2
+            or scene.split()[1:] != free.split()[1:]
+            or not free.split()[0].isalpha()
+            or free.split()[0] in {"ignore", "skip", "avoid", "dismiss", "forget"}
+        ):
+            return result
+        names = [(_words(label).replace(" ", ""), label) for label in self._labels]
+        if _unsafe(other, names) or not _reading(first, names)[0]:
+            return result
+        return super()._decision(clean, _REPEATED.sub(r"\1", free), words, target)
 
     def poll(self):
         if self._deferred_pcm is not None and self._job.done():

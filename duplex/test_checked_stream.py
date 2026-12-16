@@ -129,6 +129,34 @@ class CheckTests(unittest.TestCase):
         self.s._show("find menu and")
         self.assertFalse(any(e.kind == "preview" for e in self.s.poll()))
 
+    def test_soft_speech_resuming_at_the_endpoint_restarts_quiet_guard(self):
+        # Fade into a steady pause after a loud request. The next word can
+        # rise above that pause while remaining below the speech-relative gate.
+        for floor, resumed in ((0, 8), (40, 72)):
+            with self.subTest(floor=floor):
+                self.s._reset_turn()
+                self.assertFalse(self.s._end_of_turn(3500, "find reports", False))
+                for _ in range(15):
+                    self.assertFalse(self.s._end_of_turn(floor, "find reports", False))
+                self.assertFalse(self.s._end_of_turn(resumed, "find reports", False))
+                self.assertFalse(
+                    self.s._end_of_turn(2500, "find reports actually", True)
+                )
+
+    def test_fading_speech_is_not_part_of_the_settled_room_floor(self):
+        self.assertFalse(self.s._end_of_turn(4000, "find reports", False))
+        for level in [490, 280, 180, 90] + [35] * 12:
+            self.assertFalse(self.s._end_of_turn(level, "find reports", False))
+        self.assertFalse(self.s._end_of_turn(35, "find reports", False))
+        self.assertTrue(self.s._end_of_turn(35, "find reports", False))
+
+    def test_isolated_dip_in_room_noise_does_not_delay_the_endpoint(self):
+        self.assertFalse(self.s._end_of_turn(3200, "show menu", False))
+        levels = [38, 40, 34, 39, 41, 37, 35, 4, 39, 41, 40, 36, 38, 40, 39, 37]
+        for level in levels[:-1]:
+            self.assertFalse(self.s._end_of_turn(level, "show menu", False))
+        self.assertTrue(self.s._end_of_turn(levels[-1], "show menu", False))
+
     def test_sustained_noise_floor_after_loud_speech(self):
         self.assertFalse(self.s._end_of_turn(4000, "show menu", True))
         for _ in range(15):

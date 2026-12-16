@@ -3,6 +3,7 @@
 import json
 from collections import deque
 from concurrent.futures import Future
+from statistics import median
 from threading import Thread
 
 from .local_stream import LocalStream, _subject
@@ -92,6 +93,7 @@ class CheckedStream(LocalStream):
 
     def _reset_turn(self):
         super()._reset_turn()
+        self._pause_levels = deque(maxlen=14)
         self._peak = 0
         self._ambient = 0.0
         self._stable = 0
@@ -142,6 +144,32 @@ class CheckedStream(LocalStream):
         return ""
 
     def _end_of_turn(self, rms, text, endpoint):
+        ended = self._update_endpoint(rms, text, endpoint)
+        if not self._quiet:
+            self._pause_levels.clear()
+            return False
+        # A quiet first consonant can follow a pause without crossing the
+        # threshold derived from the previous loud syllable. Compare it with
+        # the recent pause itself. A median tolerates isolated noise dips.
+        floor = (
+            median(list(self._pause_levels)[-5:])
+            if len(self._pause_levels) >= 5
+            else None
+        )
+        if floor is not None and rms > max(2, 1.5 * floor):
+            self._pause_levels.clear()
+            self._quiet = 1
+            ended = False
+        self._pause_levels.append(rms)
+        # Fading speech also falls below the peak-relative threshold. Require
+        # the last 700 ms to have settled near the floor before closing.
+        return (
+            ended
+            and len(self._pause_levels) == self._pause_levels.maxlen
+            and max(self._pause_levels) <= max(2, 2 * floor)
+        )
+
+    def _update_endpoint(self, rms, text, endpoint):
         # A decoder segment can end while the speaker is still talking.
         # Also accept a sustained fall relative to speech volume in a noisy room.
         self._peak = max(self._peak, rms)
@@ -186,6 +214,9 @@ class CheckedStream(LocalStream):
         self._speech_frames.clear()
         self._ring.clear()
 
+    def _decision(self, first, other, words, target):
+        return corroborate(first, other, words, target, self._labels)
+
     def poll(self):
         events = super().poll()
         if self._active_check:
@@ -195,7 +226,7 @@ class CheckedStream(LocalStream):
                 words, target = job.result()
                 if words:
                     events.append(Update("partial", words[:1024], self._revision))
-                kind, name = corroborate(first, other, words, target, self._labels)
+                kind, name = self._decision(first, other, words, target)
                 events.append(Update(kind, name, self._revision))
                 events.append(Update("end", revision=self._revision))
         return events

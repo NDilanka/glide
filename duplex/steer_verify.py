@@ -11,7 +11,7 @@ from threading import Lock
 from voice.activity import SpeechActivity
 from voice.question_verifier import QuestionVerifier, _whisper_samples, _whisper_text
 
-from .steer_consensus import _reading, _unsafe
+from .steer_consensus import _REPAIR, _REQUEST, _reading, _unsafe
 from .steer_consensus import _words as grounded_words
 
 _RATE = 24000
@@ -27,12 +27,33 @@ def _words(text):
 
 
 def _context(labels):
-    vocabulary = {}
+    words = {}
+    terms = {}
     for label in labels:
-        for word in _words(label):
-            vocabulary.setdefault(word.casefold(), word)
-    # Separating words prevents OCR lines from becoming example commands.
-    return ", ".join(vocabulary[key] for key in sorted(vocabulary)[:80])
+        tokens = _words(label)
+        for word in tokens:
+            words.setdefault(word.casefold(), word)
+        phrase = " ".join(tokens)
+        # Preserve short label names as pronunciation context. Commands,
+        # repairs, punctuation and multiline OCR contribute separate words.
+        if (
+            1 < len(tokens) <= 3
+            and phrase == label.strip()
+            and not _REPAIR.search(phrase.casefold())
+            and not _unsafe(phrase, ())
+            and not any(
+                _REQUEST.match(" ".join(tokens[i:]).casefold())
+                for i in range(len(tokens))
+            )
+        ):
+            terms.setdefault(phrase.casefold(), phrase)
+        else:
+            for word in tokens:
+                terms.setdefault(word.casefold(), word)
+    # On large scenes retain the original distinct-word vocabulary budget.
+    if sum(len(term.split()) for term in terms) > 80:
+        terms = words
+    return ", ".join(terms[key] for key in sorted(terms)[:80])
 
 
 def _target(transcript, labels, prompt):

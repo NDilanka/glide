@@ -18,6 +18,9 @@ from .voice_check import _SYNTH
 from .voice_review import load_models
 
 FRAMES = 130
+SETUP_SECONDS = 300
+REVIEW_SECONDS = 360
+SESSION_SECONDS = 570
 PROMPT = "Show the menu, actually the toolbar"
 
 
@@ -95,7 +98,7 @@ _LAYOUT = """([sentence,seconds])=>{
   by('scope').textContent='Wait for green, then read the sentence once.';
   by('scope').style.cssText='padding:14px;font-size:21px;font-weight:600;background:#e2ebe9';
   by('help').textContent='The microphone runs for '+seconds+' seconds. The audio stays in memory on this computer. You can review the readings before sharing. No app action will run.';
-  by('review').textContent='Choose Enable microphone and allow access in Edge.';
+  by('review').textContent='Choose Enable microphone within five minutes and allow access in Edge.';
   window.finishCheck=false;
   by('stop').onclick=()=>{cancel('Stopped.');window.finishCheck=true;};
   const watch=new MutationObserver(()=>{
@@ -111,10 +114,10 @@ _LAYOUT = """([sentence,seconds])=>{
   watch.observe(by('speak'),{attributes:true});
 }"""
 
-_RESULTS = """([rows,privateReview])=>{
+_RESULTS = """([rows,privateReview,reviewSeconds])=>{
     by('scope').textContent='Review the readings. Share only if all words belong to the scripted test.';
     by('help').textContent='Choose Discard to close without returning words. Sharing sends the six displayed readings and match flags to your assistant.';
-    const expiry=performance.now()+180000;
+    const expiry=performance.now()+reviewSeconds*1000;
     const clock=()=>{
       const remaining=Math.max(0,Math.ceil((expiry-performance.now())/1000));
       by('review').textContent='Microphone off. Nothing has been shared. Automatic discard in '+remaining+' s.';
@@ -142,7 +145,7 @@ _RESULTS = """([rows,privateReview])=>{
     const send=document.createElement('button');
     send.id='share-words';send.textContent='Share these test words';
     send.style.cssText='background:#194c7a;color:white';
-    send.onclick=e=>{if(e.isTrusted && document.hasFocus() && !window.finishCheck)window.shareApproved=true};
+    send.onclick=e=>{if(e.isTrusted && document.hasFocus() && !window.finishCheck && performance.now()<expiry)window.shareApproved=true};
     table.after(send);
     by('stop').focus();
 }"""
@@ -162,7 +165,8 @@ def run(session, models, small, synthetic, *, discard=False, private=False):
     page.set_default_timeout(4000)
     if synthetic:
         page.click("#speak")
-    deadline = monotonic() + 180
+    started = monotonic()
+    deadline = started + SETUP_SECONDS
     epoch = None
     played = False
     blocks = []
@@ -206,8 +210,11 @@ def run(session, models, small, synthetic, *, discard=False, private=False):
     blocks.clear()
     if page.is_closed() or page.evaluate("finishCheck"):
         return declined
-    page.evaluate(_RESULTS, [rows, private])
-    deadline = monotonic() + 180
+    remaining = min(REVIEW_SECONDS, int(started + SESSION_SECONDS - monotonic()))
+    if remaining <= 0:
+        return declined
+    page.evaluate(_RESULTS, [rows, private, remaining])
+    deadline = monotonic() + remaining
     if synthetic:
         if not all("toolbar" in t.lower().replace(" ", "") for _, t in rows):
             raise ValueError("Synthetic transcript mismatch")
