@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "browser_version": "160.0.8195.19",
+  "selected_files": 5,
+  "saved": 2,
+  "browser_downloads": 0,
+  "host_only_content": true,
+  "unselected_refused": true,
+  "changed_before_approval_refused": true,
+  "changed_after_approval_refused": true,
+  "existing_copy_preserved": true,
+  "changed_review_refused": true,
+  "pause_revoked": true,
+  "separate_approval": true,
+  "typed_correction": true,
+  "row_review": true,
+  "long_label_fallback": true,
+  "held_review_aborted": true,
+  "full_destination_checked": true,
+  "paused_row_requires_approval": true,
+  "utf8_preserved": true,
+  "originals_intact": true
+}

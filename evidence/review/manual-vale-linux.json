@@ -1,0 +1,17 @@
+{
+    "synthetic": true,
+    "browser_version": "160.0.8195.19",
+    "hands_free_reviewed": true,
+    "pause_ms": 2500,
+    "no_review_during_manual_pause": true,
+    "mic_off_at_done": true,
+    "keyboard_done": true,
+    "late_cancellation": true,
+    "corrected_target": true,
+    "finish_to_review_ms": 2484,
+    "clicks_before_approval": 0,
+    "approved_clicks": 1,
+    "only_coral_pinned": true,
+    "files_untouched": true,
+    "downloads": 0
+}

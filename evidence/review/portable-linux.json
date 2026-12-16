@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "browser_version": "160.0.8195.19",
+  "browser_deliveries": 3,
+  "saved_samples": 3,
+  "published_documents": 1,
+  "writer_invoked": false,
+  "portable_docx": true,
+  "heading_and_body_read_back": true,
+  "output_bytes": 2298,
+  "payload_sha256": "4f2e9acd72de33eb64176ba38ce82a920032200d7863b3806d2a53123ae1b118",
+  "reference_without_source_refused": true,
+  "source_replacement_refused": true,
+  "untrusted_approval_refused": true,
+  "late_stop_prevented_publication": true,
+  "held_stop_prevented_publication": true,
+  "changed_review_refused": true,
+  "existing_document_preserved": true,
+  "same_folder_only": true,
+  "typed_followup": true,
+  "reference_consumed": true,
+  "keyboard_approval": true
+}

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "browser_version": "160.0.8195.19",
+  "miss_recovered": true,
+  "no_microphone": true,
+  "unique_visible_choices": true,
+  "separate_run": true,
+  "aligned_outline": true,
+  "stale_press_blocked": true,
+  "held_stop_blocked": true,
+  "changed_app_blocked": true,
+  "diagnostic_controls_hidden": true,
+  "app_clicks": 1
+}

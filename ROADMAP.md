@@ -14,6 +14,8 @@ Glide owns capture, privacy, the action queue, permissions and input. A model se
 
 The first experience to work toward is saving one requested download while a queue keeps changing. The user can change their mind, move the mouse, or pause at any point. A successful run saves exactly the requested file in the selected location and leaves everything else untouched.
 
+The [moving queue](sim/downloads/README.md) runs six generated documents through a real browser. A change of request before the final save cancels the transfer. [Windows and Linux checks](evidence/review/README.md) cover reordering, delayed delivery and spoken replacement. Linux checks also cover pausing, pointer takeover inside the page, making a DOCX from a saved sample and copying an individually selected file. Next, repeat those checks in Edge and test an independent app with a changing queue. Desktop-wide takeover and unattended file management remain outside the scope of this panel.
+
 ## Streaming audio and vision · December 16, 2026
 
 The [first implementation](duplex/STEERING.md) and [qualification results](evidence/steering/README.md) cover a read-only portion of this milestone. The goal is a provider-independent session that can follow changing instructions while the user is speaking. Keep local Whisper as an offline fallback for completed questions. The [public evidence and its limits](PARITY.md#how-skydive-handles-spoken-direction) explain why the desktop runtime should support direct audio input. Both prior physical Windows tests stopped playback on every attempt and accepted just one of three scripted questions per model. Those results motivate the work. They do not show that another model will fix the misses.

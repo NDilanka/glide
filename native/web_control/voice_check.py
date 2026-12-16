@@ -38,8 +38,8 @@ def _practice_layout(page, direct=False):
         """direct=>{
       document.title='Glide · Voice practice';
       document.querySelector('h1').textContent='Voice practice · Open the toolbar';
-      for(const id of ['prepare','request','available']) by(id).hidden=true;
-      document.querySelector('label').hidden=true;
+      for(const id of ['choose','prepare','request','available']) by(id).hidden=true;
+      document.querySelector('label').hidden=true;by('manual-option').hidden=true;
       by('scope').textContent='First, enable your microphone. Wait for the green cue.';
       const cue=by('scope');
       const monitor=new MutationObserver(()=>{
@@ -58,7 +58,8 @@ def _practice_layout(page, direct=False):
         }
       });
       monitor.observe(by('speak'),{attributes:true,childList:true});
-      monitor.observe(by('run'),{attributes:true});
+      // Each offer uses a new Run button, so an old press cannot approve it.
+      monitor.observe(document.querySelector('main'),{attributes:true,subtree:true,attributeFilter:['disabled']});
       by('scope').style.cssText='font-size:19px;font-weight:600;margin:12px 0 16px;padding:12px;border-radius:8px;background:#e2ebe9';
       by('run').before(by('speak'),' ');
       by('speak').textContent='Enable microphone';

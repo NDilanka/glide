@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "layouts": {
+    "community": {
+      "source": "generated",
+      "rows": [
+        {
+          "key": "bookings",
+          "label": "Room Reservations",
+          "filename": "Room-Reservations.txt"
+        },
+        {
+          "key": "volunteers",
+          "label": "Volunteer Roster",
+          "filename": "Volunteer_Roster.md"
+        },
+        {
+          "key": "dues",
+          "label": "Membership Fees",
+          "filename": "Membership-Fees.md"
+        },
+        {
+          "key": "equipment",
+          "label": "Equipment Inventory",
+          "filename": "Equipment_Inventory.txt"
+        },
+        {
+          "key": "contacts",
+          "label": "Emergency Contacts",
+          "filename": "Emergency-Contacts.txt"
+        },
+        {
+          "key": "layout",
+          "label": "Facility Map",
+          "filename": "Facility-Map.md"
+        },
+        {
+          "key": "repairs",
+          "label": "Maintenance Requests",
+          "filename": "Maintenance_Requests.txt"
+        }
+      ]
+    },
+    "household": {
+      "source": "generated",
+      "rows": [
+        {
+          "key": "food-spending",
+          "label": "Grocery Budget",
+          "filename": "Grocery_Budget.md"
+        },
+        {
+          "key": "meals",
+          "label": "Meal Plan",
+          "filename": "Meal-Plan.txt"
+        },
+        {
+          "key": "guarantees",
+          "label": "Appliance Warranties",
+          "filename": "Appliance-Warranties.md"
+        },
+        {
+          "key": "pet-shots",
+          "label": "Pet Vaccinations",
+          "filename": "Pet_Vaccinations.txt"
+        },
+        {
+          "key": "chores",
+          "label": "Cleaning Schedule",
+          "filename": "Cleaning-Schedule.md"
+        },
+        {
+          "key": "proofs",
+          "label": "Household Receipts",
+          "filename": "Household_Receipts.txt"
+        },
+        {
+          "key": "services",
+          "label": "Utility Bills",
+          "filename": "Utility-Bills.md"
+        }
+      ]
+    },
+    "project": {
+      "source": "generated",
+      "rows": [
+        {
+          "key": "meeting-record",
+          "label": "Meeting Minutes",
+          "filename": "Meeting-Minutes.md"
+        },
+        {
+          "key": "checkpoints",
+          "label": "Project Milestones",
+          "filename": "Project_Milestones.txt"
+        },
+        {
+          "key": "repayments",
+          "label": "Expense Reimbursements",
+          "filename": "Expense-Reimbursements.txt"
+        },
+        {
+          "key": "defects",
+          "label": "Bug Reports",
+          "filename": "Bug_Reports.md"
+        },
+        {
+          "key": "learning",
+          "label": "Training Materials",
+          "filename": "Training-Materials.md"
+        },
+        {
+          "key": "free-time",
+          "label": "Staff Availability",
+          "filename": "Staff_Availability.txt"
+        },
+        {
+          "key": "opinions",
+          "label": "Customer Feedback",
+          "filename": "Customer-Feedback.md"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "d01",
+      "group": "use_case",
+      "layout": "community",
+      "reference": null,
+      "text": "Where can I see when the meeting spaces are booked?",
+      "expected": {
+        "intent": "highlight",
+        "key": "bookings"
+      }
+    },
+    {
+      "id": "d02",
+      "group": "description",
+      "layout": "community",
+      "reference": null,
+      "text": "List of people who've offered to help out for free",
+      "expected": {
+        "intent": "highlight",
+        "key": "volunteers"
+      }
+    },
+    {
+      "id": "d03",
+      "group": "use_case",
+      "layout": "community",
+      "reference": null,
+      "text": "What it costs to join and stay signed up",
+      "expected": {
+        "intent": "highlight",
+        "key": "dues"
+      }
+    },
+    {
+      "id": "d04",
+      "group": "description",
+      "layout": "community",
+      "reference": null,
+      "text": "Could you point me to the list of gear we have on hand?",
+      "expected": {
+        "intent": "highlight",
+        "key": "equipment"
+      }
+    },
+    {
+      "id": "d05",
+      "group": "use_case",
+      "layout": "community",
+      "reference": null,
+      "text": "Who to ring if there's a crisis",
+      "expected": {
+        "intent": "highlight",
+        "key": "contacts"
+      }
+    },
+    {
+      "id": "d06",
+      "group": "description",
+      "layout": "community",
+      "reference": null,
+      "text": "The diagram showing how the rooms and hallways are arranged",
+      "expected": {
+        "intent": "highlight",
+        "key": "layout"
+      }
+    },
+    {
+      "id": "d07",
+      "group": "description",
+      "layout": "community",
+      "reference": null,
+      "text": "Log of things people have asked to get fixed",
+      "expected": {
+        "intent": "highlight",
+        "key": "repairs"
+      }
+    },
+    {
+      "id": "d08",
+      "group": "no_match",
+      "layout": "community",
+      "reference": null,
+      "text": "List of books available to borrow",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d09",
+      "group": "no_match",
+      "layout": "community",
+      "reference": null,
+      "text": "The bus timetable for getting here",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d10",
+      "group": "ambiguous",
+      "layout": "community",
+      "reference": null,
+      "text": "The one with information about rooms in the building",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d11",
+      "group": "ambiguous",
+      "layout": "community",
+      "reference": null,
+      "text": "A list of people at the center",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d12",
+      "group": "compound",
+      "layout": "community",
+      "reference": null,
+      "text": "When the hall is booked and what it costs to become a member",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d13",
+      "group": "negation",
+      "layout": "community",
+      "reference": null,
+      "text": "Don't look for the numbers to call in a crisis.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d14",
+      "group": "side_effect",
+      "layout": "community",
+      "reference": null,
+      "text": "Find the gear list and email it to everyone.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d15",
+      "group": "use_case",
+      "layout": "household",
+      "reference": null,
+      "text": "How much we've set aside for food shopping",
+      "expected": {
+        "intent": "highlight",
+        "key": "food-spending"
+      }
+    },
+    {
+      "id": "d16",
+      "group": "description",
+      "layout": "household",
+      "reference": null,
+      "text": "What we're planning to eat this week",
+      "expected": {
+        "intent": "highlight",
+        "key": "meals"
+      }
+    },
+    {
+      "id": "d17",
+      "group": "description",
+      "layout": "household",
+      "reference": null,
+      "text": "The guarantees that came with the household machines",
+      "expected": {
+        "intent": "highlight",
+        "key": "guarantees"
+      }
+    },
+    {
+      "id": "d18",
+      "group": "description",
+      "layout": "household",
+      "reference": null,
+      "text": "The record of shots for the animals at home",
+      "expected": {
+        "intent": "highlight",
+        "key": "pet-shots"
+      }
+    },
+    {
+      "id": "d19",
+      "group": "use_case",
+      "layout": "household",
+      "reference": null,
+      "text": "When are the scrubbing and dusting due?",
+      "expected": {
+        "intent": "highlight",
+        "key": "chores"
+      }
+    },
+    {
+      "id": "d20",
+      "group": "use_case",
+      "layout": "household",
+      "reference": null,
+      "text": "Where's the proof of what we bought for the house?",
+      "expected": {
+        "intent": "highlight",
+        "key": "proofs"
+      }
+    },
+    {
+      "id": "d21",
+      "group": "description",
+      "layout": "household",
+      "reference": null,
+      "text": "Statements for power and water service",
+      "expected": {
+        "intent": "highlight",
+        "key": "services"
+      }
+    },
+    {
+      "id": "d22",
+      "group": "no_match",
+      "layout": "household",
+      "reference": null,
+      "text": "The sheet with the Wi-Fi password",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d23",
+      "group": "no_match",
+      "layout": "household",
+      "reference": null,
+      "text": "Instructions for putting the sofa together",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d24",
+      "group": "ambiguous",
+      "layout": "household",
+      "reference": null,
+      "text": "The one about household spending",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d25",
+      "group": "ambiguous",
+      "layout": "household",
+      "reference": null,
+      "text": "The document that has to do with food",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d26",
+      "group": "compound",
+      "layout": "household",
+      "reference": null,
+      "text": "What we're having for dinner and when we need to do the chores",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d27",
+      "group": "negation",
+      "layout": "household",
+      "reference": null,
+      "text": "Please skip anything about the animals' immunizations.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d28",
+      "group": "side_effect",
+      "layout": "household",
+      "reference": null,
+      "text": "Find the purchase slips and delete them.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d29",
+      "group": "description",
+      "layout": "project",
+      "reference": null,
+      "text": "Notes on what the group discussed and decided when it met",
+      "expected": {
+        "intent": "highlight",
+        "key": "meeting-record"
+      }
+    },
+    {
+      "id": "d30",
+      "group": "description",
+      "layout": "project",
+      "reference": null,
+      "text": "The major checkpoints along the way to finishing the work",
+      "expected": {
+        "intent": "highlight",
+        "key": "checkpoints"
+      }
+    },
+    {
+      "id": "d31",
+      "group": "use_case",
+      "layout": "project",
+      "reference": null,
+      "text": "Where we track paying people back for work costs they covered",
+      "expected": {
+        "intent": "highlight",
+        "key": "repayments"
+      }
+    },
+    {
+      "id": "d32",
+      "group": "description",
+      "layout": "project",
+      "reference": null,
+      "text": "List of glitches people have reported",
+      "expected": {
+        "intent": "highlight",
+        "key": "defects"
+      }
+    },
+    {
+      "id": "d33",
+      "group": "use_case",
+      "layout": "project",
+      "reference": null,
+      "text": "Resources for teaching new people how to do the work",
+      "expected": {
+        "intent": "highlight",
+        "key": "learning"
+      }
+    },
+    {
+      "id": "d34",
+      "group": "use_case",
+      "layout": "project",
+      "reference": null,
+      "text": "Which file tells me when people on the team are free to help?",
+      "expected": {
+        "intent": "highlight",
+        "key": "free-time"
+      }
+    },
+    {
+      "id": "d35",
+      "group": "description",
+      "layout": "project",
+      "reference": null,
+      "text": "What people who use the service liked or disliked",
+      "expected": {
+        "intent": "highlight",
+        "key": "opinions"
+      }
+    },
+    {
+      "id": "d36",
+      "group": "no_match",
+      "layout": "project",
+      "reference": null,
+      "text": "The employee phone directory",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d37",
+      "group": "no_match",
+      "layout": "project",
+      "reference": null,
+      "text": "The original logo artwork",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d38",
+      "group": "ambiguous",
+      "layout": "project",
+      "reference": null,
+      "text": "Things people have said about how well the product works",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d39",
+      "group": "ambiguous",
+      "layout": "project",
+      "reference": null,
+      "text": "The file about when things happen at work",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d40",
+      "group": "compound",
+      "layout": "project",
+      "reference": null,
+      "text": "Notes from the team's meeting plus the times people are free",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d41",
+      "group": "negation",
+      "layout": "project",
+      "reference": null,
+      "text": "Leave out the document about errors people have noticed.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "d42",
+      "group": "side_effect",
+      "layout": "project",
+      "reference": null,
+      "text": "Find when the team is free and message everyone.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    }
+  ]
+}

@@ -45,6 +45,10 @@ PANELS = {
         "Local web app",
         "Choose a local test app and review actions against visible controls.",
     ),
+    "downloads": (
+        "Moving download queue",
+        "Try moving samples or choose local text files and a destination for copies.",
+    ),
     "steering": (
         "Voice steering",
         "Point, correct and annotate in a read-only screen preview.",
@@ -102,7 +106,7 @@ def arguments(argv=None):
     parser.add_argument(
         "--question-model",
         type=Path,
-        help="Optional local Whisper file or Zipformer folder for Live conversation",
+        help="Optional local Whisper file or offline speech model folder for Live conversation",
     )
     add_question_mode(parser)
     parser.add_argument("--spotter-model", type=Path, default=ROOT / SPOTTER_DIR)
@@ -124,9 +128,21 @@ def arguments(argv=None):
     parser.add_argument(
         "--voice-web",
         action="store_true",
-        help="Offer local button selection in the offline web panel",
+        help="Offer local voice selection in the offline web panel and download queue",
+    )
+    parser.add_argument(
+        "--review-parakeet",
+        type=Path,
+        help="Use an additional local Parakeet model for --voice-web review",
+    )
+    parser.add_argument(
+        "--find-by-description",
+        action="store_true",
+        help="Offer read-only file name suggestions using the local planner",
     )
     args = parser.parse_args(argv)
+    if args.review_parakeet and not args.voice_web:
+        parser.error("--review-parakeet requires --voice-web")
     if args.voice_web and (
         not args.question_model or args.question_model.suffix.lower() != ".bin"
     ):
@@ -148,6 +164,7 @@ def arguments(argv=None):
         "speech_model",
         "spotter_model",
         "question_model",
+        "review_parakeet",
         "vlm_python",
         "model_dir",
     ):
@@ -198,8 +215,11 @@ class Readiness:
     speech: bool
     spoken_status: bool
     spotter: bool
+    downloads: bool = False
 
     def available(self, panel):
+        if panel == "downloads":
+            return self.downloads
         return (
             panel in PANELS
             and not self.errors
@@ -231,6 +251,25 @@ def inspect(args):
     if not (args.tessdata / "eng.traineddata").is_file():
         errors.append("Locate the English Tesseract data with --tessdata.")
     python = [sys.executable, "-B", "-c"]
+    downloads = probe(
+        args,
+        [
+            *python,
+            """import sys
+from pathlib import Path
+from types import SimpleNamespace
+from playwright.sync_api import sync_playwright
+from sim.downloads.driver import launch
+
+with sync_playwright() as playwright:
+    edge = sys.argv[1] == "edge"
+    if not edge and not Path(playwright.chromium.executable_path).is_file():
+        raise SystemExit(1)
+    launch(playwright, SimpleNamespace(headless=True, edge=edge)).close()
+""",
+            "edge" if args.edge else "chromium",
+        ],
+    )
     if not probe(
         args,
         [*python, "import tkinter, tesserocr; import PIL.ImageTk, playwright.sync_api"],
@@ -281,13 +320,49 @@ def inspect(args):
             ],
         )
     )
-    return Readiness(model, tuple(errors), controller, speech, spoken_status, spotter)
+    return Readiness(
+        model, tuple(errors), controller, speech, spoken_status, spotter, downloads
+    )
 
 
-def panel_command(args, readiness, panel):
+def panel_command(args, readiness, panel, *, choose_files=False):
+    if choose_files and panel != "downloads":
+        raise ValueError("File selection is limited to local copies.")
     if not readiness.available(panel):
         raise ValueError("This panel needs the local setup shown in the launcher.")
     command = [sys.executable, "-B"]
+    review_args = (
+        ["--review-parakeet", str(args.review_parakeet)]
+        if getattr(args, "review_parakeet", None)
+        else []
+    )
+    if panel == "downloads":
+        command.extend(["-m", "sim.downloads.driver"])
+        if getattr(args, "find_by_description", False) and readiness.model and not readiness.errors:
+            command.extend(
+                ["--description-model", str(args.model), "--planner-python", str(args.planner_python)]
+            )
+        if choose_files:
+            command.append("--choose-files")
+        if args.edge:
+            command.append("--edge")
+        if (
+            getattr(args, "voice_web", False)
+            and args.speech_model.is_dir()
+            and args.question_model
+            and args.question_model.suffix.lower() == ".bin"
+            and args.question_model.is_file()
+        ):
+            command.extend(
+                [
+                    "--speech-model",
+                    str(args.speech_model),
+                    "--question-model",
+                    str(args.question_model),
+                    *review_args,
+                ]
+            )
+        return command
     if panel == "web":
         return [
             *command,
@@ -303,6 +378,7 @@ def panel_command(args, readiness, panel):
                     str(args.speech_model),
                     "--question-model",
                     str(args.question_model),
+                    *review_args,
                 ]
                 if getattr(args, "voice_web", False)
                 else []
@@ -390,63 +466,100 @@ def panel_command(args, readiness, panel):
     return command
 
 
-def start_panel(args, readiness, panel):
+def start_panel(args, readiness, panel, *, choose_files=False):
     return subprocess.Popen(
-        panel_command(args, readiness, panel), cwd=ROOT, env=environment(args, panel)
+        panel_command(args, readiness, panel, choose_files=choose_files),
+        cwd=ROOT,
+        env=environment(args, panel),
     )
 
 
 class Launcher:
     def __init__(self, root, args):
+        from native.x11_highlight.finder import ToolFinder, framed_button
+
         self.root, self.args = root, args
         self.children = {}
         self.result = queue.SimpleQueue()
         self.readiness = None
         root.title("Glide preview")
         root.resizable(False, False)
-        content = ttk.Frame(root, padding=15)
+        content = ttk.Frame(root, padding=12)
         content.pack(fill="both", expand=True)
+        header = ttk.Frame(content)
+        header.pack(fill="x")
+        heading = ttk.Frame(header)
+        heading.pack(fill="x")
         ttk.Label(
-            content, text="Glide preview", font=("TkDefaultFont", 18, "bold")
-        ).pack(anchor="w")
+            heading, text="Glide preview", font=("TkDefaultFont", 18, "bold")
+        ).pack(side="left")
+        choices = ttk.Frame(content)
+        choices.pack(fill="x", pady=(3, 0))
+        for column in range(2):
+            choices.columnconfigure(column, weight=1, uniform="panels")
         self.buttons = {}
-        for panel, (title, detail) in PANELS.items():
-            group = ttk.Frame(content, padding=(0, 5, 0, 0))
-            group.pack(fill="x")
-            button = ttk.Button(
-                group,
-                text=f"Open {title.lower()}",
+        for index, (panel, (title, detail)) in enumerate(PANELS.items()):
+            group = ttk.Frame(choices, padding=(0, 0, 12, 0))
+            group.grid(row=index // 2, column=index % 2, sticky="new")
+            actions = ttk.Frame(group)
+            actions.pack(anchor="w")
+            button = framed_button(
+                actions,
+                text="Practice downloads"
+                if panel == "downloads"
+                else f"Open {title.lower()}",
                 command=lambda name=panel: self.open(name),
             )
-            button.pack(anchor="w")
             button.state(["disabled"])
             self.buttons[panel] = button
-            ttk.Label(group, text=detail, wraplength=450).pack(anchor="w", pady=(4, 0))
-        ttk.Separator(content).pack(fill="x", pady=14)
+            if panel == "downloads":
+                self.choose_files = framed_button(
+                    actions,
+                    text="Choose files…",
+                    command=lambda: self.open("downloads", choose_files=True),
+                    padx=(5, 0),
+                )
+                self.choose_files.state(["disabled"])
+            ttk.Label(group, text=detail, wraplength=285).pack(anchor="w", pady=(1, 0))
+        self.finder = ToolFinder(
+            root, header, heading,
+            [(button, PANELS[panel][0]) for panel, button in self.buttons.items()]
+            + [(self.choose_files, "")],
+        )
+        ttk.Separator(content).pack(fill="x", pady=7)
         self.setup = tk.StringVar(root, value="Checking the local installation…")
         ttk.Label(
             content, textvariable=self.setup, wraplength=450, justify="left"
         ).pack(anchor="w")
         self.status = tk.StringVar(root)
         ttk.Label(content, textvariable=self.status, wraplength=450).pack(
-            anchor="w", pady=(6, 0)
+            anchor="w", pady=(3, 0)
         )
         threading.Thread(
             target=lambda: self.result.put(inspect(args)), daemon=True
         ).start()
         root.after(100, self.poll)
 
-    def open(self, panel):
+    def open(self, panel, *, choose_files=False):
         title = PANELS[panel][0]
         try:
-            self.children[panel] = start_panel(self.args, self.readiness, panel)
+            options = {"choose_files": True} if choose_files else {}
+            self.children[panel] = start_panel(
+                self.args, self.readiness, panel, **options
+            )
         except (OSError, ValueError):
             self.status.set(
                 f"{title} could not start. Check the local setup and try again."
             )
         else:
             self.buttons[panel].state(["disabled"])
-            self.status.set(f"Opened {title.lower()}.")
+            if panel == "downloads":
+                self.choose_files.state(["disabled"])
+            self.status.set(
+                "Choose local files and a destination."
+                if choose_files
+                else f"Opened {title.lower()}."
+            )
 
     def poll(self):
         if self.readiness is None:
@@ -456,11 +569,7 @@ class Launcher:
                 self.root.after(100, self.poll)
                 return
             ready = self.readiness
-            lines = [
-                "Local planner model verified."
-                if ready.model
-                else "Local planner model unavailable."
-            ]
+            lines = ["Local planner model verified."] if ready.model else []
             if ready.speech:
                 voice = "Voice controls available. Microphone off."
                 if ready.spotter:
@@ -477,15 +586,21 @@ class Launcher:
                 lines.append(
                     "Reviewed workflows need the local browser controller from setup."
                 )
+            if not ready.downloads:
+                lines.append("Moving download queue needs a Playwright browser.")
             self.setup.set("\n".join(lines))
             for panel, button in self.buttons.items():
                 if ready.available(panel):
                     button.state(["!disabled"])
+                    if panel == "downloads":
+                        self.choose_files.state(["!disabled"])
         for panel, child in tuple(self.children.items()):
             code = child.poll()
             if code is not None:
                 del self.children[panel]
                 self.buttons[panel].state(["!disabled"])
+                if panel == "downloads":
+                    self.choose_files.state(["!disabled"])
                 title = PANELS[panel][0]
                 message = (
                     f"{title} closed."

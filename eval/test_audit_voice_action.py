@@ -133,6 +133,21 @@ class VoiceActionEvidenceTest(unittest.TestCase):
             self.assertFalse(result["ok"])
             self.assertIn("missing holdout coverage", result["invalid"][filename])
 
+    def test_fresh_receipts_allow_kal_and_keep_voice_validation(self):
+        data = receipt(audit.TRANSFER_GROUPS)
+        data["trials"][0]["speaker"] = "kal"
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for host in audit.HOSTS:
+                for version in audit.VERSIONS:
+                    (directory / f"fresh-{version}-{host}.json").write_text(
+                        json.dumps(data), encoding="utf-8"
+                    )
+            self.assertTrue(audit.audit(directory, suite="fresh")["ok"])
+        data["trials"][0]["speaker"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "unexpected holdout acoustics"):
+            audit.holdout(data, groups=audit.TRANSFER_GROUPS)
+
     def test_approval_counts_and_flags(self):
         data = dict.fromkeys(audit.JOURNAL_FLAGS, True)
         data.update(

@@ -17,6 +17,8 @@ The launch is on hold. No matched Skydive run has been performed. The IDs identi
 
 ## Additional development paths
 
+The [moving download queue](sim/downloads/README.md) combines selection, a changing list, a real browser transfer and a verified file in one offline task. Practice uses six generated files and can convert a saved sample to DOCX with a second approval. A separate picker accepts up to twelve individual text files for copying. Neither mode reads personal browser history. The [review measurements](evidence/review/README.md) separate one successful spoken correction on Windows, generated utterances and typed command tests. The [host audit](eval/audit_review_host.py) reports missing and invalid evidence per platform.
+
 The [local web app adapter](native/web_control/README.md) can inspect newly revealed controls in an offline HTML application and verify a reviewed action. The [streaming harness](streaming/README.md) bounds delivery to a single approved Notes sequence. The [local service](service/README.md) streams proposals to a client over private pipes. Its output grants no permission to execute.
 
 ## How Skydive handles spoken direction

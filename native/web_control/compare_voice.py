@@ -87,8 +87,8 @@ def compare(blocks, model, base, small, labels):
 _LAYOUT = """([sentence,seconds])=>{
   document.title='Glide · Local comparison';
   document.querySelector('h1').textContent='One local voice comparison';
-  for(const id of ['prepare','request','available','run']) by(id).hidden=true;
-  document.querySelector('label').hidden=true;
+  for(const id of ['choose','prepare','request','available','run']) by(id).hidden=true;
+  document.querySelector('label').hidden=true;by('manual-option').hidden=true;
   document.querySelector('iframe').hidden=true;
   by('speak').title='Capture a single sample for local review';
   addEventListener('keydown',e=>{if(e.key==='Escape')window.finishCheck=true});

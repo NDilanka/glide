@@ -2,8 +2,9 @@
 
 import threading
 import unittest
+from unittest.mock import patch
 
-from .review_stream import ReviewStream, _joined
+from .review_stream import ManualReviewStream, ReviewStream, _joined
 
 
 class Checks(unittest.TestCase):
@@ -51,6 +52,32 @@ class Checks(unittest.TestCase):
         self.stream._complete("show the menu", "show the menu", "Menu")
         self.assertEqual(self.finals(), ["Menu"])
         self.assertEqual(len(self.calls), 1)
+
+    def test_longer_room_pause_is_opt_in_and_does_not_delay_clean_speech(self):
+        for extended, level, expected in (
+            (False, 55, 23), (True, 55, 35), (True, 0, 23),
+        ):
+            with self.subTest(extended=extended, level=level):
+                self.stream = ReviewStream(None, self, consent=True, extended_pauses=extended)
+                self.addCleanup(self.stream.close)
+                self.feed(3000)
+                for _ in range(expected - 1):
+                    self.assertFalse(self.feed(level))
+                self.assertTrue(self.feed(level))
+
+    def test_soft_correction_restarts_extended_pause(self):
+        self.stream = ReviewStream(None, self, consent=True, extended_pauses=True)
+        self.addCleanup(self.stream.close)
+        self.feed(3000)
+        for _ in range(30):
+            self.assertFalse(self.feed(55))
+        self.assertFalse(self.feed(240))
+        # The rise is packet one of a new quiet interval. Its level is still
+        # below the peak-relative threshold.
+        self.assertEqual(self.stream._pause, 1)
+        for _ in range(33):
+            self.assertFalse(self.feed(55, "show the menu actually the toolbar"))
+        self.assertTrue(self.feed(55, "show the menu actually the toolbar"))
 
     def test_resumed_speech_invalidates_completed_work(self):
         self.start()
@@ -197,6 +224,72 @@ class Checks(unittest.TestCase):
         self.assertEqual(self.calls, [2400 * 24])
 
 
+class SealedManualEvidenceTests(unittest.TestCase):
+    labels = ("Menu", "Toolbar")
+
+    def setUp(self):
+        self.stream = ManualReviewStream(None, self, consent=True)
+        self.stream._labels = self.labels
+        self.stream._names = [(name.casefold(), name) for name in self.labels]
+        self.stream._revision = 1
+        self.calls = 0
+        self.addCleanup(self.stream.close)
+
+    def verify(self, pcm, labels):
+        self.calls += 1
+        return "Show the toolbar", "Toolbar"
+
+    def test_impossible_decisions_end_without_an_independent_decode(self):
+        for scene, free in (
+            ("show the offscreen map", "show the toolbar"),
+            ("", "locate the toolbar"),
+            ("show the toolbar", "don't show the toolbar"),
+            ("show the toolbar", "click the toolbar"),
+        ):
+            with self.subTest(scene=scene, free=free):
+                for whisper in ("show the toolbar", "menu", "", "click menu"):
+                    for target in ("", *self.labels):
+                        self.assertEqual(
+                            self.stream._decision(scene, free, whisper, target),
+                            ("clear", ""),
+                        )
+                self.stream._speech_frames.append(bytes(2400))
+                self.stream._ring.append(bytes(2400))
+                self.stream._complete(scene, free, "Toolbar")
+                self.assertEqual([e.kind for e in self.stream.poll()], ["clear", "end"])
+                self.assertFalse(self.stream._speech_frames or self.stream._ring)
+                self.assertIsNone(self.stream._job)
+                self.assertEqual(self.calls, 0)
+
+    def test_bare_scene_label_repairs_and_free_reader_noise_still_get_verified(self):
+        for scene, free in (
+            ("toolbar", "show the toolbar"),
+            (
+                "show the menu actually the toolbar",
+                "show the menu actually the toolbar",
+            ),
+            ("show the toolbar", "or uh maybe"),
+            (
+                "show the menu actually actually the toolbar",
+                "sure the menu actually actually the toolbar",
+            ),
+        ):
+            with self.subTest(scene=scene, free=free):
+                before = self.calls
+                expected = self.stream._decision(
+                    scene, free, "Show the toolbar", "Toolbar"
+                )
+                self.stream._complete(scene, free, "Toolbar")
+                self.stream._job.result(1)
+                self.assertEqual(self.calls, before + 1)
+                events = self.stream.poll()
+                self.assertIn(
+                    ("partial", "Show the toolbar"), [(e.kind, e.text) for e in events]
+                )
+                self.assertEqual((events[-2].kind, events[-2].text), expected)
+                self.assertEqual(events[-1].kind, "end")
+
+
 class RepeatedCueTests(unittest.TestCase):
     def setUp(self):
         self.s = ReviewStream(None, None, consent=True)
@@ -255,3 +348,143 @@ class RepeatedCueTests(unittest.TestCase):
             ),
             ("clear", ""),
         )
+
+
+class PendingRequestBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.start = threading.Event()
+        self.release = threading.Event()
+        self.calls = []
+        self.words = ""
+        self.stream = ReviewStream(None, self, consent=True)
+        self.stream._labels = ("Menu", "Calendar")
+        self.stream._names = [("menu", "Menu"), ("calendar", "Calendar")]
+        self.stream._revision = 1
+        self.addCleanup(self.stream.close)
+        self.addCleanup(self.release.set)
+
+    def verify(self, pcm, labels):
+        self.calls.append(pcm)
+        if len(self.calls) == 1:
+            self.start.set()
+            self.release.wait(3)
+            return "show the menu", "Menu"
+        return self.words, "Calendar"
+
+    def pending(self, first, free=None, *, blocked=False):
+        self.prefix = bytes([1]) * 2400
+        self.suffix = bytes([2]) * 2400
+        self.stream._speech_frames = [self.prefix]
+        self.stream._complete(first, free if free is not None else first, "Menu")
+        self.assertTrue(self.start.wait(1))
+        job = self.stream._job
+        self.stream._reset_turn()
+        self.stream._ring.append(self.suffix)
+        self.stream._emit("speech")
+        if not blocked:
+            self.release.set()
+            job.result(1)
+        return job
+
+    def complete(self, second):
+        self.stream._complete(second, second, "Calendar")
+        self.stream._job.result(1)
+        events = self.stream.poll()
+        self.assertEqual(sum(e.kind == "end" for e in events), 1)
+        return [(e.kind, e.text) for e in events if e.kind in ("final", "suggest")]
+
+    def test_two_separate_imperatives_never_offer_second(self):
+        self.words = "find the calendar"
+        self.pending("show the menu")
+        self.assertEqual(self.complete("find the calendar"), [])
+
+    def test_explicit_resumed_correction_requires_full_audio_and_evidence(self):
+        self.words = "show the menu no i mean the calendar"
+        self.pending("show the menu")
+        self.assertEqual(
+            self.complete("no i mean the calendar"), [("final", "Calendar")]
+        )
+        self.assertEqual(self.calls[-1], self.prefix + self.suffix)
+
+    def test_pause_between_words_preserves_first_audio(self):
+        self.words = "please find the calendar"
+        self.pending("please find")
+        self.assertEqual(self.complete("the calendar"), [("final", "Calendar")])
+        self.assertEqual(self.calls[-1], self.prefix + self.suffix)
+
+    def test_resumed_veto_stays_clear_even_if_verifier_drops_it(self):
+        self.words = "show the menu"
+        self.pending("show the menu")
+        self.assertEqual(self.complete("cancel that"), [])
+
+    def test_explicit_correction_with_a_new_verb_stays_eligible(self):
+        self.words = "show the menu actually find the calendar"
+        self.pending("show the menu")
+        self.assertEqual(
+            self.complete("actually find the calendar"), [("final", "Calendar")]
+        )
+        self.assertEqual(self.calls[-1], self.prefix + self.suffix)
+
+    def test_initial_veto_survives_resumed_request(self):
+        self.words = "actually find the calendar"
+        self.pending("never show the menu")
+        self.assertEqual(self.complete("actually find the calendar"), [])
+
+    def test_slow_check_retains_packets_that_would_fall_out_of_preroll(self):
+        from .checked_stream import CheckedStream
+
+        prefix = bytes([1]) * 2400
+        self.stream._pending_frames = [prefix]
+        self.stream._active_check = (object(), "please find", "please find")
+        packets = [bytes([i]) * 2400 for i in range(2, 32)]
+        with patch.object(
+            CheckedStream, "audio", lambda stream, block: stream._ring.append(block)
+        ):
+            for block in packets:
+                self.stream.audio(block)
+        self.stream._emit("speech")
+        self.assertEqual(self.stream._speech_frames, [prefix, *packets])
+
+    def test_combined_check_waits_for_previous_inference_without_using_its_result(self):
+        self.words = "please find the calendar"
+        job = self.pending("please find", blocked=True)
+        self.stream._complete("the calendar", "the calendar", None)
+        self.stream._reset_turn()
+        self.assertFalse(any(e.kind in ("final", "end") for e in self.stream.poll()))
+        self.release.set()
+        job.result(1)
+        events = self.stream.poll()
+        self.stream._job.result(1)
+        events.extend(self.stream.poll())
+        self.assertEqual([e.text for e in events if e.kind == "final"], ["Calendar"])
+        self.assertEqual(self.calls, [self.prefix, self.prefix + self.suffix])
+
+    def test_overlong_pending_audio_fails_closed(self):
+        from .checked_stream import CheckedStream
+
+        block = bytes([1]) * 2400
+        self.stream._pending_frames = [block] * 400
+        self.stream._active_check = (object(), "show the menu", "show the menu")
+        self.stream._ring.extend([block] * self.stream._ring.maxlen)
+        with patch.object(
+            CheckedStream, "audio", lambda stream, packet: stream._ring.append(packet)
+        ):
+            for _ in range(20):
+                self.stream.audio(block)
+        self.assertEqual(len(self.stream._pending_frames), 401)
+        self.stream._emit("speech")
+        self.stream._complete(
+            "actually the calendar", "actually the calendar", "Calendar"
+        )
+        events = self.stream.poll()
+        self.assertIn("end", [e.kind for e in events])
+        self.assertFalse(self.calls)
+        self.assertFalse(any(e.kind in ("final", "suggest") for e in events))
+
+    def test_new_activation_discards_displaced_request(self):
+        self.words = "find the calendar"
+        self.pending("show the menu")
+        self.stream.interrupt()
+        self.stream._speech_frames = [self.suffix]
+        self.assertEqual(self.complete("find the calendar"), [("final", "Calendar")])
+        self.assertEqual(self.calls[-1], self.suffix)

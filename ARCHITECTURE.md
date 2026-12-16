@@ -78,6 +78,12 @@ The [streaming milestone](ROADMAP.md#streaming-audio-and-vision--december-16-202
 
 Only the viewer draws a provisional or final highlight. The selected label must match exactly one line in the current view. No streaming provider receives a desktop input handle. This experiment is separate from the reviewed-action supervisor and the optional single-image Realtime path.
 
+## From speech to a reviewed file
+
+The [local button reviewer](native/web_control/voice_review.py) and [file queue](sim/downloads/driver.py) share a [turn reader](duplex/review_stream.py). The user chooses automatic timing, extra time for noisy pauses or an explicit finish gesture before recording. A sealed recording cannot accept new packets. The optional [third decoder](duplex/paired_review.py) can withhold a disputed request. A current visible choice still requires a separate approval. Starting a new turn, typing or stopping invalidates callbacks from the previous request.
+
+The [file supervisor](sim/downloads/supervisor.py) ties one selection to one destination, checks the bytes and publishes without replacing an existing name. Practice uses a real browser transfer. In [selected file mode](sim/downloads/source.py), Python opens only the chosen originals and verifies their identity and content again. The browser displays names and destination metadata. File contents stay with the host. Pausing revokes the save and can retain a candidate for a fresh review. A [document follow-up](sim/downloads/followup.py) uses one previously saved practice sample and requires another approval for the new output.
+
 ## Lessons from Freefall
 
 The [reviewed revision](https://github.com/walidboulanouar/freefall/tree/c1bfb38e422251cf3b04aecb8d99c80aa6b8e3dc) informed the design. Glide keeps an independent implementation.

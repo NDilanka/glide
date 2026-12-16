@@ -14,6 +14,7 @@ from voice.check_activity import _audible_ms
 from voice.check_hybrid import pcm
 from voice.echo_check import samples
 from voice.question_mode import add_question_mode, check_question_mode
+from voice.question_verifier import is_parakeet_directory
 from voice.speech import STATUS_MESSAGES
 
 from .check_session import Events, OfflineAudio, frame
@@ -88,6 +89,14 @@ def conversation(args, rate):
                 assert events.wait("yield", 2).turn == first
             device.callback(data[i : i + block], block // 2, None, False)
         assert delay is not None
+        reviewed = args.direct_questions and is_parakeet_directory(args.question_model)
+        if reviewed:
+            events.wait("unheard", 4)
+            suggestion = events.wait("suggestion", 4)
+            assert suggestion.text == "what is on the screen"
+            assert not any(e.kind == "draft" for e in events.pending)
+            # Simulate an explicit local submission after review.
+            assert session.submit(suggestion.text) == first + 1
         follow = events.wait("draft", 4)
         assert follow.turn == first + 1 and follow.text == "what is on the screen"
         assert events.wait("done", 120).turn == follow.turn
@@ -112,6 +121,7 @@ def conversation(args, rate):
             "stop_flag_clear_after_cutoff": True,
             "exact_unaddressed_question": True,
             "one_new_turn": True,
+            **({"explicit_draft_submission": True} if reviewed else {}),
             "ocr_answer": True,
         }
 

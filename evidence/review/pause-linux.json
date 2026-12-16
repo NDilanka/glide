@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "browser_version": "160.0.8195.19",
+  "saved": 1,
+  "delayed_blob_dropped": true,
+  "document_after_resumed_save": true,
+  "portable_docx": true,
+  "pause_and_stop_distinct_layouts": 3,
+  "pause_before_dispatch": true,
+  "pause_before_final_claim": true,
+  "fresh_keyboard_review": true,
+  "invalidations": 6,
+  "correct_contents": true
+}

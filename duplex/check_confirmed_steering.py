@@ -19,8 +19,8 @@ from .steer_verify import Verifier
 from .stream_screen import read_scene, test_card
 
 
-def replay(model, verifier, scene, pcm):
-    stream = CheckedStream(model, verifier, consent=True)
+def replay(model, verifier, scene, pcm, *, stream_factory=CheckedStream):
+    stream = stream_factory(model, verifier, consent=True)
     events = []
     try:
         stream.scene(scene)

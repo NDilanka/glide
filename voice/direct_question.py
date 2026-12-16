@@ -12,7 +12,9 @@ class DirectQuestion:
         self._rate = rate
         self._verifier = verifier
         self._probe = probe
-        self._strict_review = strict_review
+        self._strict_review = (
+            strict_review or getattr(verifier, "draft_only", False) is True
+        )
         self.reset()
 
     def reset(self):

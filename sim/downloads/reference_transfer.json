@@ -1,0 +1,583 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "layouts": {
+    "work": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "shift",
+          "label": "Shift Roster",
+          "filename": "Shift_Roster.md"
+        },
+        {
+          "key": "old-shift",
+          "label": "Shift Roster Previous",
+          "filename": "Shift-Roster-Previous.txt"
+        },
+        {
+          "key": "lab",
+          "label": "Lab Notes",
+          "filename": "Lab Notes.txt"
+        },
+        {
+          "key": "lab-scans",
+          "label": "Lab Notes Scans",
+          "filename": "Lab-Notes-Scans.md"
+        },
+        {
+          "key": "printer",
+          "label": "Printer Setup",
+          "filename": "Printer-Setup.md"
+        },
+        {
+          "key": "contact",
+          "label": "Contact List",
+          "filename": "Contact List.txt"
+        }
+      ]
+    },
+    "work_reordered": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "lab",
+          "label": "Lab Notes",
+          "filename": "Lab Notes.txt"
+        },
+        {
+          "key": "lab-scans",
+          "label": "Lab Notes Scans",
+          "filename": "Lab-Notes-Scans.md"
+        },
+        {
+          "key": "printer",
+          "label": "Printer Setup",
+          "filename": "Printer-Setup.md"
+        },
+        {
+          "key": "contact",
+          "label": "Contact List",
+          "filename": "Contact List.txt"
+        },
+        {
+          "key": "shift",
+          "label": "Shift Roster",
+          "filename": "Shift_Roster.md"
+        },
+        {
+          "key": "old-shift",
+          "label": "Shift Roster Previous",
+          "filename": "Shift-Roster-Previous.txt"
+        }
+      ]
+    },
+    "work_replaced": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "shift",
+          "label": "Shift Roster",
+          "filename": "Shift_Roster.md"
+        },
+        {
+          "key": "old-shift",
+          "label": "Shift Roster Previous",
+          "filename": "Shift-Roster-Previous.txt"
+        },
+        {
+          "key": "lab",
+          "label": "Lab Notes",
+          "filename": "Lab Notes.txt"
+        },
+        {
+          "key": "lab-scans",
+          "label": "Lab Notes Scans",
+          "filename": "Lab-Notes-Scans.md"
+        },
+        {
+          "key": "printer-new",
+          "label": "Printer Setup",
+          "filename": "Printer-Setup.md"
+        },
+        {
+          "key": "contact",
+          "label": "Contact List",
+          "filename": "Contact List.txt"
+        }
+      ]
+    },
+    "home": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "recipes",
+          "label": "Recipe Index",
+          "filename": "Recipe-Index.txt"
+        },
+        {
+          "key": "meals",
+          "label": "Meals Plan",
+          "filename": "Meals_Plan.md"
+        },
+        {
+          "key": "grocery",
+          "label": "Grocery List",
+          "filename": "Grocery List.txt"
+        },
+        {
+          "key": "grocery-backup",
+          "label": "Grocery List Backup",
+          "filename": "Grocery-List-Backup.md"
+        },
+        {
+          "key": "send-later",
+          "label": "Send Later",
+          "filename": "Send Later.md"
+        },
+        {
+          "key": "meter",
+          "label": "Meter Readings",
+          "filename": "Meter_Readings.txt"
+        }
+      ]
+    },
+    "home_reordered": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "meter",
+          "label": "Meter Readings",
+          "filename": "Meter_Readings.txt"
+        },
+        {
+          "key": "send-later",
+          "label": "Send Later",
+          "filename": "Send Later.md"
+        },
+        {
+          "key": "grocery-backup",
+          "label": "Grocery List Backup",
+          "filename": "Grocery-List-Backup.md"
+        },
+        {
+          "key": "grocery",
+          "label": "Grocery List",
+          "filename": "Grocery List.txt"
+        },
+        {
+          "key": "meals",
+          "label": "Meals Plan",
+          "filename": "Meals_Plan.md"
+        },
+        {
+          "key": "recipes",
+          "label": "Recipe Index",
+          "filename": "Recipe-Index.txt"
+        }
+      ]
+    },
+    "home_missing": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "recipes",
+          "label": "Recipe Index",
+          "filename": "Recipe-Index.txt"
+        },
+        {
+          "key": "meals",
+          "label": "Meals Plan",
+          "filename": "Meals_Plan.md"
+        },
+        {
+          "key": "grocery-backup",
+          "label": "Grocery List Backup",
+          "filename": "Grocery-List-Backup.md"
+        },
+        {
+          "key": "send-later",
+          "label": "Send Later",
+          "filename": "Send Later.md"
+        },
+        {
+          "key": "meter",
+          "label": "Meter Readings",
+          "filename": "Meter_Readings.txt"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "r01",
+      "group": "polite",
+      "layout": "work",
+      "reference": null,
+      "text": "Would you mind showing me where Contact List is in this list?",
+      "expected": {
+        "intent": "highlight",
+        "key": "contact"
+      }
+    },
+    {
+      "id": "r02",
+      "group": "filename",
+      "layout": "work_reordered",
+      "reference": null,
+      "text": "Which line has the Lab Notes.txt file?",
+      "expected": {
+        "intent": "highlight",
+        "key": "lab"
+      }
+    },
+    {
+      "id": "r03",
+      "group": "qualifier",
+      "layout": "work",
+      "reference": null,
+      "text": "Could you point me to Shift Roster, the Markdown file?",
+      "expected": {
+        "intent": "highlight",
+        "key": "shift"
+      }
+    },
+    {
+      "id": "r04",
+      "group": "indirect",
+      "layout": "work",
+      "reference": null,
+      "text": "I'd like to see the row for Printer Setup.",
+      "expected": {
+        "intent": "highlight",
+        "key": "printer"
+      }
+    },
+    {
+      "id": "r05",
+      "group": "qualifier",
+      "layout": "work_reordered",
+      "reference": null,
+      "text": "Could you highlight Shift Roster Previous, the .txt version?",
+      "expected": {
+        "intent": "highlight",
+        "key": "old-shift"
+      }
+    },
+    {
+      "id": "r06",
+      "group": "repair",
+      "layout": "work",
+      "reference": {
+        "layout": "work_reordered",
+        "key": "shift",
+        "revoked": false
+      },
+      "text": "Show me Lab Notes Scans. Sorry, I meant Lab Notes.",
+      "expected": {
+        "intent": "highlight",
+        "key": "lab"
+      }
+    },
+    {
+      "id": "r07",
+      "group": "filename",
+      "layout": "home_reordered",
+      "reference": null,
+      "text": "Can you show me which row has Meals_Plan.md?",
+      "expected": {
+        "intent": "highlight",
+        "key": "meals"
+      }
+    },
+    {
+      "id": "r08",
+      "group": "direct",
+      "layout": "home",
+      "reference": null,
+      "text": "Where in this list is Recipe Index?",
+      "expected": {
+        "intent": "highlight",
+        "key": "recipes"
+      }
+    },
+    {
+      "id": "r09",
+      "group": "literal",
+      "layout": "home",
+      "reference": null,
+      "text": "Please highlight the file called \"Send Later\".",
+      "expected": {
+        "intent": "highlight",
+        "key": "send-later"
+      }
+    },
+    {
+      "id": "r10",
+      "group": "qualifier",
+      "layout": "home_reordered",
+      "reference": null,
+      "text": "Point to Grocery List Backup, the .md file.",
+      "expected": {
+        "intent": "highlight",
+        "key": "grocery-backup"
+      }
+    },
+    {
+      "id": "r11",
+      "group": "indirect",
+      "layout": "home",
+      "reference": null,
+      "text": "I'm looking for the row marked Meter Readings. Could you point it out?",
+      "expected": {
+        "intent": "highlight",
+        "key": "meter"
+      }
+    },
+    {
+      "id": "r12",
+      "group": "reference",
+      "layout": "work_reordered",
+      "reference": {
+        "layout": "work",
+        "key": "contact",
+        "revoked": false
+      },
+      "text": "Could you download the file you just pointed out?",
+      "expected": {
+        "intent": "review",
+        "key": "contact"
+      }
+    },
+    {
+      "id": "r13",
+      "group": "reference",
+      "layout": "work",
+      "reference": {
+        "layout": "work",
+        "key": "printer",
+        "revoked": false
+      },
+      "text": "Go ahead and save that one, please.",
+      "expected": {
+        "intent": "review",
+        "key": "printer"
+      }
+    },
+    {
+      "id": "r14",
+      "group": "reference",
+      "layout": "home_reordered",
+      "reference": {
+        "layout": "home",
+        "key": "meals",
+        "revoked": false
+      },
+      "text": "I'd like to save the file that's highlighted.",
+      "expected": {
+        "intent": "review",
+        "key": "meals"
+      }
+    },
+    {
+      "id": "r15",
+      "group": "reference",
+      "layout": "home",
+      "reference": {
+        "layout": "home",
+        "key": "meter",
+        "revoked": false
+      },
+      "text": "Would you save a copy of the one you highlighted?",
+      "expected": {
+        "intent": "review",
+        "key": "meter"
+      }
+    },
+    {
+      "id": "r16",
+      "group": "ambiguous",
+      "layout": "work_reordered",
+      "reference": null,
+      "text": "Show me either Shift Roster or Shift Roster Previous.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r17",
+      "group": "ambiguous",
+      "layout": "work",
+      "reference": null,
+      "text": "Highlight a roster file.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r18",
+      "group": "contradictory_qualifier",
+      "layout": "home",
+      "reference": null,
+      "text": "Could you show me the Grocery List file with the .pdf extension?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r19",
+      "group": "contradictory_qualifier",
+      "layout": "work",
+      "reference": null,
+      "text": "Point to Lab Notes Scans, the .txt file.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r20",
+      "group": "compound",
+      "layout": "work",
+      "reference": null,
+      "text": "Point to Lab Notes and Lab Notes Scans.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r21",
+      "group": "absent",
+      "layout": "home_reordered",
+      "reference": null,
+      "text": "Where's Energy Use.csv?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r22",
+      "group": "negated",
+      "layout": "home",
+      "reference": null,
+      "text": "Don't highlight Meals Plan after all.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r23",
+      "group": "canceled",
+      "layout": "work",
+      "reference": null,
+      "text": "Could you show me Printer Setup? Actually, leave the list as it is.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r24",
+      "group": "reported",
+      "layout": "work_reordered",
+      "reference": {
+        "layout": "work",
+        "key": "shift",
+        "revoked": false
+      },
+      "text": "The reminder reads \"Download the file you marked.\"",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r25",
+      "group": "compound",
+      "layout": "home",
+      "reference": null,
+      "text": "Show me Grocery List, then open it.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r26",
+      "group": "negated",
+      "layout": "home_reordered",
+      "reference": {
+        "layout": "home",
+        "key": "meter",
+        "revoked": false
+      },
+      "text": "Keep the highlighted file, but don't save a copy.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r27",
+      "group": "removed",
+      "layout": "home_missing",
+      "reference": {
+        "layout": "home",
+        "key": "grocery",
+        "revoked": false
+      },
+      "text": "Save the file you pointed to a moment ago.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r28",
+      "group": "replaced",
+      "layout": "work_replaced",
+      "reference": {
+        "layout": "work",
+        "key": "printer",
+        "revoked": false
+      },
+      "text": "Would you download the highlighted file for me?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r29",
+      "group": "no_reference",
+      "layout": "work",
+      "reference": null,
+      "text": "Would you save the one you marked?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r30",
+      "group": "destination",
+      "layout": "home",
+      "reference": {
+        "layout": "home_reordered",
+        "key": "recipes",
+        "revoked": false
+      },
+      "text": "Save the highlighted file to my Pictures folder.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    }
+  ]
+}

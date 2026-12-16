@@ -81,9 +81,12 @@ def main():
     parser.add_argument("--edge", action="store_true")
     parser.add_argument("--speech-model", required=True)
     parser.add_argument("--question-model", required=True)
+    parser.add_argument("--review-parakeet")
     args = parser.parse_args()
     args.headless = True
-    models = load_models(args.speech_model, args.question_model)
+    models = load_models(
+        args.speech_model, args.question_model, review_parakeet=args.review_parakeet
+    )
     with sync_playwright() as engine:
         browser = launch(engine, args)
         try:

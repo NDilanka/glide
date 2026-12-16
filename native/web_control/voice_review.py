@@ -3,7 +3,7 @@
 import base64
 from pathlib import Path
 
-from duplex.review_stream import ReviewStream
+from duplex.review_stream import ManualReviewStream, ReviewStream
 from duplex.steer_verify import Verifier
 from duplex.steering import Steering
 from duplex.stream_types import Scene
@@ -11,20 +11,34 @@ from duplex.stream_types import Scene
 from .voice_target import VoiceTargets
 
 
-def load_models(model, weights):
+def load_models(model, weights, *, review_parakeet=None):
     from vosk import Model, SetLogLevel
 
     SetLogLevel(-2)
-    return Model(str(Path(model).resolve())), Verifier(Path(weights))
+    verifier = Verifier(Path(weights))
+    if review_parakeet is not None:
+        from duplex.paired_review import PairedVerifier
+        from duplex.parakeet import Parakeet
+
+        verifier = PairedVerifier(verifier, Parakeet(Path(review_parakeet)))
+    return Model(str(Path(model).resolve())), verifier
 
 
 class SpokenReview:
     def __init__(self, session, models):
         self.session = session
-        self.stream = Steering(lambda: ReviewStream(*models, consent=True))
+        self.manual = False
+        self.extended_pauses = False
+        self.sealed = False
+        self.stream = Steering(
+            lambda: (ManualReviewStream if self.manual else ReviewStream)(
+                *models, consent=True, extended_pauses=self.extended_pauses
+            )
+        )
         self.generation = None
         self.targets = None
         self.listening = False
+        self.choosing = False
         self.name = ""
         self.observed = set()
         self.session.page.on("close", lambda *_: self.stream.close())
@@ -34,8 +48,9 @@ class SpokenReview:
         self.generation = self.targets = None
         self.name = ""
         self.listening = False
+        self.choosing = False
 
-    def start(self, generation):
+    def _begin(self, generation):
         self.clear()
         self.observed.clear()
         self.session.steps = []
@@ -45,14 +60,73 @@ class SpokenReview:
         )
         targets = VoiceTargets(state, visible=visible)
         if not targets.labels:
-            raise ValueError("No unique button is available for a voice review.")
+            raise ValueError("No unique visible button is available to review.")
         self.generation = generation
         self.targets = targets
+
+    def typed_locator(self, generation, request):
+        """Handle a location request, leaving other action syntax to its own planner."""
+        from duplex.steer_consensus import _REPORTED, _REQUEST, _VETO, _words
+        from duplex.steer_typed import typed
+
+        text = _words(request)
+        if not _REQUEST.match(text):
+            # Notes and clear are overlay-only. Reported or negated words
+            # cannot become a different action by falling through to planning.
+            kind, _ = typed(request, ())
+            if (
+                kind != "abstain"
+                or _REPORTED.search(text)
+                or _VETO.search(text)
+                or text.startswith(('"', "'", "“", "‘"))
+            ):
+                raise ValueError("Name one visible button to review.")
+            return False
+
+        self._begin(generation)
+        # A blocked literal still competes with a shorter label, including
+        # when a role such as "tab" is part of the visible button's name.
+        labels = self.targets.labels + self.targets.ambiguous * 2
+        kind, name = typed(request, labels)
+        if kind != "point" or name not in self.targets.labels:
+            raise ValueError("Name one unique visible button to review.")
+        self.name = name
+        self._propose()
+        return True
+
+    def open_choices(self, generation):
+        self._begin(generation)
+        self.choosing = True
+        if not self.session.page.evaluate(
+            "openChoices", [generation, self.targets.labels]
+        ):
+            raise ValueError("Selection cancelled.")
+
+    def pick(self, generation, index):
+        if (
+            not self.choosing
+            or self.generation != generation
+            or type(index) is not int
+            or not 0 <= index < len(self.targets.labels)
+        ):
+            raise ValueError("Selection expired. Choose again.")
+        self.choosing = False
+        self.name = self.targets.labels[index]
+        self._propose()
+
+    def start(self, generation, *, manual=False, extended_pauses=False):
+        self._begin(generation)
+        self.manual = manual is True
+        self.extended_pauses = not self.manual and extended_pauses is True
+        self.sealed = False
         self.listening = True
         # No screen capture. Only this local recognizer uses the button names.
         self.stream.begin(
             Scene(
-                generation, b"local button labels", targets.labels, targets.ambiguous
+                generation,
+                b"local button labels",
+                self.targets.labels,
+                self.targets.ambiguous,
             ),
             consent=True,
         )
@@ -71,7 +145,9 @@ class SpokenReview:
             return
         session = self.session
         if session.app("snapshot") != self.targets.state:
-            raise ValueError("Application changed. Voice selection cancelled.")
+            raise ValueError("Application changed. Selection cancelled.")
+        if self.choosing:
+            return
         if not self.listening:
             self._align()
             return
@@ -80,7 +156,14 @@ class SpokenReview:
             self.clear()
             return
         for sequence, data in packets:
-            if not self.stream.send(
+            if data is None:
+                if not self.manual or not self.stream.finish_input(
+                    generation, sequence
+                ):
+                    raise ValueError("Incomplete voice request. Review cancelled.")
+                self.sealed = True
+                continue
+            if self.sealed or not self.stream.send(
                 generation, sequence, base64.b64decode(data, validate=True)
             ):
                 raise ValueError("Audio interrupted. Request cancelled.")
@@ -102,20 +185,25 @@ class SpokenReview:
             elif event.kind == "clear":
                 self._display("Checking speech locally…")
             elif event.kind == "final":
+                if self.manual and not self.sealed:
+                    raise ValueError("Wait for Done speaking before review.")
                 self.name = event.text
             elif event.kind == "end":
                 if not self.name:
-                    raise ValueError(
-                        "No confirmed button. Try again or type the instruction."
-                    )
+                    raise ValueError(self._miss_message())
                 ended = True
             elif event.kind in ("error", "gap", "stopped", "answer", "suggest"):
-                raise ValueError("No confirmed button. Review cancelled.")
+                raise ValueError(self._miss_message())
 
         if ended:
             if not self.stream.finish_if_current(generation, self.name):
                 raise ValueError("Speech changed. Review cancelled.")
             self._propose()
+
+    def _miss_message(self):
+        if self.session.page.evaluate("!by('choose').hidden"):
+            return "No confirmed button. Type “Show” and the button name, then choose Review, or use Choose from list."
+        return "No confirmed button. Try again."
 
     def _align(self):
         if not self.session.page.evaluate(
@@ -125,14 +213,18 @@ class SpokenReview:
             raise ValueError("Button no longer in view.")
 
     def _propose(self):
-        self.listening = False
         session = self.session
         step = self.targets.resolve(self.name, session.app("snapshot"))
-        if not session.page.evaluate(
-            "args=>voice.finish(...args)",
-            [self.generation, self.targets.bounds(self.name)],
-        ):
+        bounds = self.targets.bounds(self.name)
+        if self.listening:
+            visible = session.page.evaluate(
+                "args=>voice.finish(...args)", [self.generation, bounds]
+            )
+        else:
+            visible = session.page.evaluate("bounds=>voice.visible(bounds)", bounds)
+        if not visible:
             raise ValueError("Button no longer in view.")
+        self.listening = False
         session.prepare([step], self.generation, self.targets.state)
         # Start on Stop so pressing Enter accidentally cannot approve a click.
         session.page.evaluate("by('stop').focus({preventScroll:true})")

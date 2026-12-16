@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
-from eval.audit_steering import confirmed, count, fields, read_json, require
+from eval.audit_steering import SPEAKERS, confirmed, count, fields, read_json, require
 
 EVIDENCE = ROOT / "evidence" / "voice-action"
 HOSTS = ("linux", "windows")
@@ -61,8 +61,7 @@ def _check_row(row, case, frame_ms):
         "nonboolean holdout trial flag",
     )
     require(
-        row["speaker"] in ("slt", "awb", "rms")
-        and row["room"] in ("quiet", "fan", "room"),
+        row["speaker"] in SPEAKERS and row["room"] in ("quiet", "fan", "room"),
         "unexpected holdout acoustics",
     )
     require(
@@ -169,7 +168,7 @@ def holdout(data, *, groups=GROUPS):
 def audit(directory=EVIDENCE, suite="holdout"):
     result = {"validated": {}, "missing": [], "invalid": {}, "paired_hosts": []}
     paired_hashes = {}
-    groups = TRANSFER_GROUPS if suite == "transfer" else GROUPS
+    groups = TRANSFER_GROUPS if suite in ("transfer", "fresh") else GROUPS
     for host in HOSTS:
         receipts = {}
         for version in VERSIONS:

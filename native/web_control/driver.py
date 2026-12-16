@@ -222,7 +222,7 @@ class Session:
 
             self.voice = SpokenReview(self, voice_models)
             self.page.evaluate(
-                """by('help').textContent += ' For voice, say “Show the …” and name a visible button. Check the green outline before running.'"""
+                """by('choose').hidden=false; by('help').textContent += ' For voice, say “Show the …” and name a visible button. Check the green outline before running.'"""
             )
 
     def eval_app(self, expr):
@@ -278,7 +278,7 @@ class Session:
             """([kind,label,value,expect,count,expectedGeneration])=>{
             if(generation!==expectedGeneration)throw Error('Review cancelled.');
             if(!document.hasFocus()||document.hidden)throw Error('Focus this window first.');
-            planning=false; armed=true; by('run').disabled=false;
+            planning=false; armed=true; enableRun(generation);
             by('review').textContent='Review '+kind+' “'+label+'”'+(value?' with “'+value+'”':'')+(expect?' and see “'+expect+'”':'')+'. '+count+' step(s) remaining.';
             const reviewGeneration=generation;
             setTimeout(()=>{if(armed && generation===reviewGeneration)cancel('Review expired. Review again.')},45000);
@@ -328,20 +328,29 @@ class Session:
             )
 
     def tick(self):
-        action, generation = self.page.evaluate(
-            "()=>{const t=task; task='';return [t,generation]}"
+        action, generation, index = self.page.evaluate(
+            "()=>{const t=task,i=choiceIndex; task='';choiceIndex=null;return [t,generation,i]}"
         )
         try:
             if self.voice:
                 if action == "speak":
-                    self.voice.start(generation)
+                    manual, extended = self.page.evaluate("g=>voice.timing(g)", generation)
+                    self.voice.start(generation, manual=manual, extended_pauses=extended)
+                elif action == "choices":
+                    self.voice.open_choices(generation)
+                elif action == "pick":
+                    self.voice.pick(generation, index)
                 self.voice.tick(generation)
             if action == "prepare":
                 request = self.page.locator("#request").input_value()
                 try:
                     steps = parse(request)
                 except ValueError:
-                    if not self.planner or '"' in request:
+                    if '"' in request or len(request) > 2000:
+                        raise
+                    if self.voice and self.voice.typed_locator(generation, request):
+                        return action
+                    if not self.planner:
                         raise
                     state = self.app("snapshot")
                     steps = self.planner.plan(request, state["rows"])
@@ -406,6 +415,11 @@ def main():
     )
     parser.add_argument("--speech-model", type=Path)
     parser.add_argument("--question-model", type=Path)
+    parser.add_argument(
+        "--review-parakeet",
+        type=Path,
+        help="Also check completed speech with a local Parakeet model directory",
+    )
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument(
@@ -428,6 +442,7 @@ def main():
     if (
         args.speech_model
         or args.question_model
+        or args.review_parakeet
         or args.verify_voice
         or args.voice_demo
         or args.attended_voice
@@ -445,7 +460,9 @@ def main():
             parser.error("Use a visible window for voice.")
         from native.web_control.voice_review import load_models
 
-        voice_models = load_models(args.speech_model, args.question_model)
+        voice_models = load_models(
+            args.speech_model, args.question_model, review_parakeet=args.review_parakeet
+        )
         if args.voice_demo:
             args.file = str(HERE / "desk.html")
     if args.verify_model:

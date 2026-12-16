@@ -71,17 +71,23 @@ The development build can propose one click from a spoken location request. Inst
 python -m native.web_control.driver --voice-demo --speech-model "$VOSK" --question-model "$WHISPER"
 ```
 
-1. Choose **Choose button by voice**. Grant microphone access to the review window when prompted. Wait for **Listening…** before speaking.
-2. Say “Show the menu, actually the toolbar”. An amber dashed outline is a guess and may be wrong. If local checks agree on a unique eligible button, the mic closes and a green outline marks the proposal.
+1. For automatic turn detection, choose **Choose button by voice**. If you pause to think, first check **Wait for Done speaking**. Grant microphone access to the review window when prompted. Wait for **Listening…** before speaking.
+2. Say “Show the menu, actually the toolbar”. In automatic mode an amber dashed outline is a guess and may be wrong. In manual mode, take a pause if needed and choose **Done speaking** within 18 seconds. This switches off the microphone and sends the complete turn for local review. If local checks agree on a unique eligible button, a green outline marks the proposal.
 3. Check the exact button. Choose **Run this step** to click once or **Stop** to discard it. Keyboard focus starts on Stop. Press Shift+Tab to reach Run. The journal should reveal Bold, Italic and Center text. A changed page invalidates review. If no control changes after a click, inspect the application before retrying.
+
+**Choose from list** opens the current visible, uniquely named buttons without using the microphone. Select a name to review its green outline, then use **Run this step** to approve it. Escape or **Cancel** closes the list. The headless generated check runs with `python -m native.web_control.check_choices`. Add `--edge` to use Edge.
+
+You can also start typing during a voice request. Typing switches off the microphone and invalidates the earlier request. Enter “Show the menu, actually the toolbar” and choose **Review**. Check the outline and approve only the button you meant. An earlier recognition that finishes late cannot replace this review. Run `python -m native.web_control.check_typed_repair` to exercise the handoff with a generated microphone track and a scripted late answer.
 
 Replace `--voice-demo` with `--file PATH` for another trusted standalone HTML page. To use the launcher, add `--voice-web --speech-model PATH --question-model PATH` to its usual command. The one-shot attended check uses `--attended-voice` instead of `--voice-demo`. It offers **Enable microphone**, then turns the prompt green once samples arrive. Add `--direct-cue` to practice a direct request without a correction.
 
 The parent streams 50 ms blocks of mono 24 kHz audio to local Vosk and Whisper. Voice capture expires after 30 seconds including setup. The app frame has no microphone access. The recognizer receives button names from the rendered page. The controller rechecks visibility, geometry, identity and page revision before approval. Voice supports ordinary English button names, up to 48 distinct names per view. Links, forms that submit, duplicate names and recognized sensitive actions are excluded. No voice result fills a field or automatically dispatches an action. This is a local HTML adapter. It cannot control a signed-in browser profile.
 
-The one-shot reviewer keeps listening during a short pause. You can correct the target or cancel before the green outline appears. A long pause may end the turn, so always check the proposed label. If a correction comes too late, use **Stop** or Escape and start again. Speech cannot cancel a click after approval. See the [timing measurements and limitations](../../evidence/turns/README.md).
+The automatic reviewer keeps listening during a short pause. If steady background noise causes it to cut off a correction, try **More time for pauses** before listening. It can add 600 ms and can combine two separate requests. Use it for one instruction at a time. **Wait for Done speaking** disables that option and lets you decide when the turn ends. In manual mode a timeout discards the turn. Both modes share a 30-second limit including microphone setup and review preparation. **Stop** or Escape discards a pending proposal even during decoding. Speech cannot cancel a click after approval. See [timing measurements](../../evidence/turns/README.md) and [the manual and automatic tests](../../evidence/review/README.md).
 
 See the [replays and limitations](../../evidence/voice-action/README.md) for the offline journal and Vale simulator checks.
+
+For an additional independent transcript, add `--review-parakeet DIRECTORY` to the voice command. See [optional local speech review](../../duplex/PAIRED_REVIEW.md) for model files, CPU costs and refusal rules. You still decide whether the proposed button should receive a click.
 
 ## Compare local decoders
 

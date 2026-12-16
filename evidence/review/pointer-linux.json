@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "browser_version": "160.0.8195.19",
+  "default_off": true,
+  "moving_to_save_allowed": true,
+  "movement_before_dispatch_cancelled": true,
+  "delayed_delivery_discarded": true,
+  "movement_immediately_before_claim_cancelled": true,
+  "movement_after_claim_kept_receipt": true,
+  "stationary_keyboard_save_completed": true,
+  "one_css_pixel_cancelled": true,
+  "movement_with_option_off_completed": true,
+  "focus_loss_cancelled": true,
+  "browser_downloads": 6,
+  "files_published": 3
+}

@@ -51,6 +51,21 @@ def fixture(platform):
 
 
 class DirectQuestionAuditTests(unittest.TestCase):
+    def test_pinned_whisper_receipts_remain_distinct_from_new_decoder(self):
+        observed = direct.audit()
+        self.assertEqual(observed["failures"], {})
+        for platform in ("linux", "windows"):
+            key = (direct.EVIDENCE / f"direct-{platform}.json").as_posix()
+            self.assertEqual(observed["reports"][key]["decoder_source"], "70ed618")
+            self.assertEqual(
+                observed["reports"][key]["decoder_sha256"],
+                direct.WHISPER_DECODER_70ED618,
+            )
+        self.assertNotIn(
+            direct.WHISPER_DECODER_70ED618, direct.current_decoder_hashes()
+        )
+        self.assertNotIn(direct.INITIAL_DECODER_SHA256, direct.replay_decoder_hashes())
+
     def test_noise_rejects_answer_without_decoding_or_duplicate_draft(self):
         path = direct.ROOT / direct.general.EVIDENCE / "noise-direct-linux.json"
         data = json.loads(path.read_bytes())

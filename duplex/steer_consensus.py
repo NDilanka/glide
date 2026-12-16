@@ -5,31 +5,67 @@ import unicodedata
 
 # Anchor requests at the start. In particular a gerund only establishes intent
 # after a directed question ("would you mind showing ...").
+_DIRECTION = r"(?:out|(?:me )?(?:to|towards?)|at)"
+_CIRCLE = r"a circle (?:around|on)"
 _DIRECT = (
     r"(?:(?:show|tell|remind) me where|show(?: me)?|find(?: me)?|locate|"
-    r"highlight|point (?:me to|to|at|out)|circle|draw a circle (?:around|on))"
+    rf"highlight|point {_DIRECTION}|guide me (?:to|towards?)|"
+    rf"circle|(?:draw|put) {_CIRCLE})"
 )
 _GERUND = (
     r"(?:(?:showing|telling|reminding) me where|showing(?: me)?|finding(?: me)?|"
-    r"locating|highlighting|pointing (?:me to|to|at|out)|circling)"
+    rf"locating|highlighting|pointing {_DIRECTION}|circling|(?:drawing|putting) {_CIRCLE})"
 )
-_SURFACE = r"(?:on (?:this|the) (?:screen|page)|in (?:this|the) window)"
-_WHERE = rf"where(?: {_SURFACE})? (?:is|are|(?:can|could|do|would) i (?:find|see))"
-_EMBEDDED = re.compile(r"^(?:(?:to|i can|i could) (?:see|find)|it (?:reads|says)) ")
+_SURFACE = r"(?:on (?:here|(?:this|the) (?:screen|page))|in (?:this|the) window)"
+_SEEK = r"(?:see|find|locate|look for)"
+_WHERE = rf"where(?: {_SURFACE})? (?:is|are|(?:can|could|do|should|would) i {_SEEK})"
+_EMBEDDED = re.compile(
+    rf"^(?:(?:to|i can|i could|i should) {_SEEK}|it (?:reads|says)) "
+)
+_ROLE = (
+    r"(?:tab|button|label|option|section|field|control|link|icon|panel|tile|card|item)"
+)
+_NAMED = r"(?:named|called|marked|labelled|labeled)"
+_DESCRIPTOR = re.compile(
+    rf"^(?:(?:the |a |an )?{_ROLE} {_NAMED}|"
+    rf"(?:which one|whichever|whatever|the one) (?:is {_NAMED}|says|reads)) "
+)
+_SUFFIX = re.compile(rf" {_ROLE}$")
+_COURTESY = (
+    r"(?:(?:could|can|would|will) you(?: be able to| do me a favou?r and)?|"
+    r"(?:(?:is there )?any chance|i(?:'d| would) appreciate it if) you (?:could|can|would)|"
+    r"(?:may|can|could) i (?:ask|get) you to|i(?:'d| would) like you to|"
+    r"when you (?:get|have) (?:a chance|a moment))"
+)
+_SEEKING = r"i(?:'m| am) (?:looking for|trying to (?:find|locate))"
+_FOLLOWUP = re.compile(
+    r" (?:where(?: is|'s) (?:it|that)|"
+    r"(?:(?:can|would|could) you )?(?:please )?(?:point (?:it|that) out|show (?:it|that) to me))$"
+)
 _REQUEST = re.compile(
-    r"^(?:hey glide |glide )?(?:please )?(?:"
+    rf"^(?:hey glide |glide )?(?:please )?(?:{_SURFACE} )?(?:"
     r"(?:(?:would|do) you mind )"
     + _GERUND
-    + r"|(?:(?:could|can|would|will) you )?(?:please )?(?:"
+    + r"|(?:do|can|could) you (?:see|know) where"
+    + r"|(?P<inquiry>i(?: want| need| would like|'d like) to know where)"
+    + r"|(?:i need|i'd like) help (?:finding|locating)"
+    + r"|how (?:can|do|would) i (?:find|locate)"
+    + r"|which (?:one )?(?:of these )?is"
+    + rf"|(?P<seeking>{_SEEKING})"
+    + rf"|(?:{_COURTESY} )?"
+    + r"(?:please )?(?:"
     + _DIRECT
     + rf"|help me (?:find|locate)|where's|{_WHERE}))(?= |$) *"
 )
 
 # A standalone "no" may negate the request. Require an explicit repair marker.
+_MEANT = r"i (?:meant to (?:say|ask for)|meant?)"
 _REPAIR = re.compile(
-    r"\b(?:oh )?(?:(?:wait|actually|sorry) i was thinking of|"
-    r"(?:no )?(?:actually|sorry)(?: i meant?)?|no wait(?: i meant?)?|"
-    r"wait i meant?|(?:no )?i meant?|make that)\b"
+    rf"\b(?:oh )?(?:(?:wait|actually|sorry|oops) i was (?:thinking of|looking for)|"
+    rf"(?:no )?(?:(?:wait|actually|sorry|oops) )?{_MEANT}|"
+    r"(?:no )?(?:actually|sorry)(?: make it)?|no wait|(?:no )?better make (?:that|it)|"
+    r"make that|on second thought|or rather|"
+    r"scratch that|wait(?= (?:can|could|will|would) you ))\b"
 )
 _VETO = re.compile(
     r"\b(?:not|no|never|without|cannot|cancel|stop|maybe|either|or|instead of|and then)\b|n't\b"
@@ -55,59 +91,107 @@ def _matches(subjects, names):
     return [label for key, label in names if key in keys]
 
 
-def _name(subjects, names):
-    matches = _matches(subjects, names)
-    return matches[0] if len(matches) == 1 else ""
-
-
-def _subjects(subject, request):
+def _subjects(subject, request, *, corrected=False):
     # Preserve the literal label as a candidate, including any ambiguity with
     # a label ending in a polite adjunct or the copula of an embedded question.
-    subjects = {
-        subject.removesuffix(ending)
-        for ending in ("", " please", " for me", " for me please", " please for me")
-    }
-    if request[0].strip().endswith("me where"):
+    subjects = {subject}
+    if corrected:
+        subjects.add(subject.removesuffix(" instead"))
+    for adjunct in (
+        r" please$",
+        r" (?:for me|when you can|when you have a moment)$",
+        r" please$",
+    ):
+        subjects.update(re.sub(adjunct, "", text) for text in tuple(subjects))
+    # Location and role phrases are optional interpretations, never blind
+    # deletions. A visible literal name always competes with the shorter one.
+    subjects.update(re.sub(rf" {_SURFACE}$", "", text) for text in tuple(subjects))
+    if request["seeking"]:
+        # A statement of interest by itself does not authorize a highlight.
+        subjects = {
+            _FOLLOWUP.sub("", text) for text in subjects if _FOLLOWUP.search(text)
+        }
+        if not subjects:
+            return set()
+        subjects.add(subject)
+    if request[0].strip().endswith(" where"):
         # "Show me where X is" and "show me where to find X" are distinct
         # constructions. A trailing copula applies only to the former.
-        for text in tuple(subjects):
-            if _EMBEDDED.match(text):
-                subjects.add(_EMBEDDED.sub("", text, count=1))
-            else:
-                subjects.add(re.sub(r" (?:is|are)$", "", text))
+        complements = set()
+        for text in subjects:
+            embedded = _EMBEDDED.sub("", text, count=1)
+            base = (
+                embedded
+                if embedded != text
+                else re.sub(r" (?:is|are)(?: located)?$", "", text)
+            )
+            if base != text:
+                complements.add(base)
+        if request["inquiry"] and not complements:
+            return set()
+        subjects.update(complements)
+    for text in tuple(subjects):
+        if _DESCRIPTOR.match(text):
+            subjects.add(_DESCRIPTOR.sub("", text, count=1))
+        elif _SUFFIX.search(text):
+            base = _SUFFIX.sub("", text)
+            if base not in ("the", "a", "an"):
+                subjects.add(base)
     return subjects
 
 
-def _reading(raw, names):
-    """Return the unique grounded label and whether the transcript requested it."""
+def _locator(raw, matches):
+    """Resolve the whole utterance and keep the last explicit drawing verb.
+
+    Speech can join a compound word across a space. Typed text keeps its
+    spelling and may refer to the previous highlight. Both policies must
+    resolve each complete noun phrase to a unique visible label.
+    """
+
+    def name(subjects):
+        hits = matches(subjects)
+        return hits[0] if len(hits) == 1 else ""
+
     if len(raw) > 2048 or any(mark in raw for mark in "[](){}<>♪♫"):
-        return "", False
+        return "", None
     text = _words(raw)
     segments = _REPAIR.split(text)
     if any(_VETO.search(part) or _ACTION.search(part) for part in segments):
-        return "", False
+        return "", None
     request = _REQUEST.match(segments[0])
     if request is None:
         # A clipped noun phrase can corroborate a label but cannot establish intent.
-        return (_name((text,), names) if len(segments) == 1 else ""), False
-    if len(segments) > 1 and _matches(_subjects(text[request.end() :], request), names):
+        return (name((text,)) if len(segments) == 1 else ""), None
+    if len(segments) > 1 and matches(_subjects(text[request.end() :], request)):
         # A literal control name contains the apparent repair. Either reading
         # could be intended, so neither location is safe to select.
-        return "", False
+        return "", None
     subject = segments[0][request.end() :].strip()
-    for correction in segments[1:]:
-        if subject not in ("", "the", "a", "an") and not _name(
-            _subjects(subject, request), names
+    for index, (marker, correction) in enumerate(
+        zip(_REPAIR.finditer(text), segments[1:], strict=True)
+    ):
+        if subject not in ("", "the", "a", "an") and not name(
+            _subjects(subject, request, corrected=index > 0)
         ):
-            return "", False
+            return "", None
         correction = correction.strip()
         updated = _REQUEST.match(correction)
+        if marker[0].endswith("scratch that") and not updated:
+            # A retraction only leads to another selection if the speaker
+            # makes a new explicit request.
+            return "", None
         if updated:
             request = updated
             subject = correction[updated.end() :].strip()
         else:
             subject = correction
-    return _name(_subjects(subject, request), names), True
+    return name(_subjects(subject, request, corrected=len(segments) > 1)), request
+
+
+def _reading(raw, names):
+    """Return the unique grounded label and whether the transcript requested it."""
+    label, request = _locator(raw, lambda subjects: _matches(subjects, names))
+    return label, request is not None
 
 
 def decide(
@@ -158,10 +242,46 @@ _COMPOUND = re.compile(r"\b(?:and|then|plus|both)\b")
 _NEGATIVE = re.compile(r"\b(?:not|no|never|without|cannot|cancel|stop)\b|n't\b")
 
 
+# Reported speech from an unrestricted decoder is affirmative evidence of
+# attribution, even if another decoder dropped the reporting clause.
+_REPORTED = re.compile(
+    r"\b(?:according to|(?:over)?heard|said|told|asked|wrote|"
+    r"(?:was|were|is|are) (?:asking|saying|telling|wondering)|"
+    r"(?:wants?|wanted|needs?|needed) (?:me|you|us|them) to)\b|"
+    r"\b\w+ (?:says?|reads?|asks?|tells?|suggests?) (?=\S)"
+)
+_RETRACTED = re.compile(
+    r"\b(?:never ?mind|forget (?:it|that|i asked)|leave (?:it|that) alone|i take (?:it|that) back)\b"
+)
+
+
 def _unsafe(raw, names, *, noisy=False):
     text = _words(raw)
+    if _RETRACTED.search(text):
+        return True
+    if text.startswith(('"', "'", "“", "‘")):
+        return True
+    # "Can you tell me where" is a request directed at Glide. A free
+    # transcript can hear that opening but garble the noun. Test attribution
+    # outside that recognized opening, including all following corrections.
+    head = _REQUEST.match(text)
+    if _REPORTED.search(text, head.end() if head else 0):
+        label, explicit = _reading(raw, names)
+        if not (label and explicit):
+            return True
+    if "scratch that" in text and not _reading(raw, names)[0]:
+        return True
+    segments = _REPAIR.split(text)
+    if len(segments) > 2:
+        # A visible name may span just two adjacent clauses inside a longer
+        # series of repairs. The competing literal reading still matters.
+        literal_repairs = [
+            (key, label) for key, label in names if _REPAIR.search(_words(label))
+        ]
+        if literal_repairs and _mentions(text, literal_repairs)[0]:
+            return True
     veto = _NEGATIVE if noisy else _VETO
-    for part in _REPAIR.split(text):
+    for part in segments:
         if veto.search(part) or _ACTION.search(part):
             return True
         if _EXTERNAL.search(part):

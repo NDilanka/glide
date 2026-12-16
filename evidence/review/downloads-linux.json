@@ -1,0 +1,22 @@
+{
+    "synthetic": true,
+    "browser_version": "160.0.8195.19",
+    "actual_browser_downloads": 12,
+    "files_published": 1,
+    "payload_sha256": "6f223a84d897ff5fd21cdf139378a568ea10a93d5bde85483a44aa29e1ceece5",
+    "delayed_dropped": 2,
+    "independent_bytes_checked": true,
+    "correct_destination_only": true,
+    "sentinels_intact": true,
+    "untrusted_approval_refused": true,
+    "live_reorder": true,
+    "abstentions": 5,
+    "cancellations_after_delivery": 8,
+    "stale_save_press_blocked": true,
+    "held_stop_prevented_dispatch": true,
+    "keyboard_save": true,
+    "invalidated_selections": 6,
+    "expiry_refused": true,
+    "same_name_replacement": true,
+    "existing_file_preserved": true
+}

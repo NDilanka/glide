@@ -1,4 +1,4 @@
-"""Verify a completed 24 kHz steering utterance with one unrestricted local Whisper pass."""
+"""Verify a completed 24 kHz steering utterance with unrestricted local Whisper recognition."""
 
 import math
 import os
@@ -11,7 +11,7 @@ from threading import Lock
 from voice.activity import SpeechActivity
 from voice.question_verifier import QuestionVerifier, _whisper_samples, _whisper_text
 
-from .steer_consensus import _REPAIR, _REQUEST, _reading, _unsafe
+from .steer_consensus import _COMPOUND, _REPAIR, _REQUEST, _reading, _unsafe
 from .steer_consensus import _words as grounded_words
 
 _RATE = 24000
@@ -24,6 +24,12 @@ _MIN_TOKEN = 0.20
 
 def _words(text):
     return _TOKEN.findall(unicodedata.normalize("NFKC", text).replace("’", "'"))
+
+
+def _content_words(text):
+    return [
+        word for word in grounded_words(text).split() if word not in ("a", "an", "the")
+    ]
 
 
 def _context(labels):
@@ -170,6 +176,30 @@ class Verifier:
             self._model = QuestionVerifier(path)._whisper
         self._lock = Lock()
 
+    def _decode(self, samples, labels, prompt):
+        # The binding persists overrides across utterances.
+        try:
+            segments = self._model.transcribe(
+                samples,
+                extract_probability=True,
+                initial_prompt=prompt,
+                audio_ctx=max(384, math.ceil(len(samples) / 320) + 16),
+                max_tokens=96,
+                no_context=True,
+            )
+        finally:
+            self._model._params.initial_prompt = ""
+        text = " ".join(s.text.strip() for s in segments).strip()
+        if len(segments) != 1 or not 0 <= segments[0].probability <= 1:
+            return text, "", False
+        label = _target(text, labels, prompt)
+        supported = (
+            bool(label)
+            and segments[0].probability >= _MIN_SEGMENT
+            and _confident_words(self._model)
+        )
+        return text, label, supported
+
     def verify(self, pcm: bytes, labels: tuple[str, ...]) -> tuple[str, str]:
         """Return the transcript for review and the unique grounded target, if accepted."""
         if (
@@ -184,28 +214,35 @@ class Verifier:
         try:
             prompt = _context(labels)
             with _load_dlls(self._paths):
-                # The binding persists overrides. Supply the entire current
-                # vocabulary on every pass and clear it when the pass finishes.
-                try:
-                    segments = self._model.transcribe(
-                        samples,
-                        extract_probability=True,
-                        initial_prompt=prompt,
-                        audio_ctx=max(384, math.ceil(len(samples) / 320) + 16),
-                        max_tokens=96,
-                        no_context=True,
+                text, label, supported = self._decode(samples, labels, prompt)
+                if supported or not label:
+                    return text, label if supported else ""
+                # Title case in headings is optional in spoken sentence context.
+                # Keep initials and mixed-case names in their original spelling.
+                sentence_case = _TOKEN.sub(
+                    lambda m: (
+                        m[0].lower() if len(m[0]) > 1 and m[0].istitle() else m[0]
+                    ),
+                    prompt,
+                )
+                if sentence_case != prompt:
+                    second, other, supported = self._decode(
+                        samples, labels, sentence_case
                     )
-                finally:
-                    self._model._params.initial_prompt = ""
-                transcript = " ".join(s.text.strip() for s in segments).strip()
-                if (
-                    len(segments) != 1
-                    or not _MIN_SEGMENT <= segments[0].probability <= 1
-                ):
-                    return transcript, ""
-                label = _target(transcript, labels, prompt)
-                if label and _confident_words(self._model):
-                    return transcript, label
-                return transcript, ""
+                    # A retry can supply a missed article while retaining the
+                    # substantive words of the complete request and its repairs.
+                    if (
+                        supported
+                        and other == label
+                        and _content_words(text) == _content_words(second)
+                    ):
+                        return second, label
+                    if (
+                        (other and other != label)
+                        or _unsafe(second, ())
+                        or (not other and _COMPOUND.search(grounded_words(second)))
+                    ):
+                        return "", ""
+                return text, ""
         finally:
             self._lock.release()

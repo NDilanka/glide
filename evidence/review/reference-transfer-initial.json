@@ -1,0 +1,83 @@
+{
+  "synthetic": true,
+  "typed_only": true,
+  "fixture_sha256": "947d992537bcd66dcd0c80543171caa5bd01d6e81813f6a39275fcf0e0e3a9e6",
+  "trials": 30,
+  "correct": {
+    "highlight": 4,
+    "review": 1,
+    "none": 15
+  },
+  "errors": [
+    {
+      "case": "r01",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r03",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r04",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r05",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r08",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r10",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r11",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r12",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r13",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "case": "r14",
+      "observed": {
+        "intent": "none",
+        "key": null
+      }
+    }
+  ]
+}

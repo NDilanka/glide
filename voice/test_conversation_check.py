@@ -214,6 +214,28 @@ class ConversationCheckTests(unittest.TestCase):
                 {"primary_exact", "primary_confident", "verifier_exact"} & row.keys()
             )
 
+    def test_review_only_diagnostic_counts_exact_drafts_separately(self):
+        from .question_verifier import PARAKEET_ID
+
+        self.session.question_model_id = PARAKEET_ID
+        self.start(score_questions=True, direct_questions=True)
+        for words in SCORED_QUESTIONS:
+            self.check.action.invoke()
+            now = time.monotonic()
+            self.check.green(now)
+            target = self.check.target
+            self.check.receive(VoiceEvent("yield", target=target), now + 0.01)
+            self.session.arm.call_args.kwargs["question_probe"]({}, words)
+            self.check.receive(VoiceEvent("unheard", words, target=target), now + 0.1)
+            self.check.confirm("went_quiet")
+        report = json.loads(self.out.getvalue())
+        self.assertEqual(report["direct_model"], PARAKEET_ID)
+        self.assertTrue(report["direct_draft_only"])
+        self.assertTrue(report["passed"])
+        for trial in report["trials"]:
+            self.assertTrue(trial["draft_offered"] and trial["draft_exact"])
+            self.assertFalse(trial["followup"] or trial["matched_exact"])
+
     def test_rejected_endpoint_records_only_flags_for_its_own_trial(self):
         self.start(score_questions=True)
         scores = []

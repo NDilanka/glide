@@ -1,0 +1,23 @@
+{
+    "synthetic": true,
+    "browser_version": "160.0.8195.19",
+    "app_mic_denied": true,
+    "escape_during_preview": true,
+    "changed_then_restored_blocked": true,
+    "stale_approval_blocked": true,
+    "corrected_preview": true,
+    "outline_aligned": true,
+    "tracks_stopped": true,
+    "keyboard_approval": true,
+    "direct_proposal": true,
+    "paused_correction": true,
+    "paused_veto": true,
+    "permission_denial_blocked": true,
+    "cue_after_audio": true,
+    "permission_focus_return": true,
+    "listening_blur_stopped": true,
+    "track_loss_blocked": true,
+    "clicks_before_approval": 0,
+    "clicks_after_approval": 1,
+    "toolbar_verified": true
+}

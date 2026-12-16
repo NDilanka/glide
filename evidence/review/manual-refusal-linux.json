@@ -1,0 +1,182 @@
+{
+  "synthetic": true,
+  "trials": [
+    {
+      "kind": "veto",
+      "manual": true,
+      "optimized": false,
+      "sound_to_review_ms": 1387,
+      "pressed_at_ms": 268,
+      "done_to_review_ms": 1119,
+      "accepted": false,
+      "correct": true,
+      "stages": [
+        [
+          "queue_complete",
+          361,
+          0
+        ],
+        [
+          "Vosk_finalize_and_queue",
+          291,
+          71
+        ],
+        [
+          "manual_seal",
+          291,
+          71
+        ],
+        [
+          "pass",
+          366,
+          997
+        ],
+        [
+          "verify",
+          361,
+          1001
+        ]
+      ]
+    },
+    {
+      "kind": "veto",
+      "manual": true,
+      "optimized": true,
+      "sound_to_review_ms": 421,
+      "pressed_at_ms": 278,
+      "done_to_review_ms": 143,
+      "accepted": false,
+      "correct": true,
+      "stages": [
+        [
+          "Vosk_finalize_and_queue",
+          341,
+          35
+        ],
+        [
+          "manual_seal",
+          341,
+          35
+        ]
+      ]
+    },
+    {
+      "kind": "veto",
+      "manual": true,
+      "optimized": true,
+      "sound_to_review_ms": 385,
+      "pressed_at_ms": 270,
+      "done_to_review_ms": 115,
+      "accepted": false,
+      "correct": true,
+      "stages": [
+        [
+          "Vosk_finalize_and_queue",
+          329,
+          28
+        ],
+        [
+          "manual_seal",
+          329,
+          28
+        ]
+      ]
+    },
+    {
+      "kind": "veto",
+      "manual": true,
+      "optimized": false,
+      "sound_to_review_ms": 1446,
+      "pressed_at_ms": 273,
+      "done_to_review_ms": 1173,
+      "accepted": false,
+      "correct": true,
+      "stages": [
+        [
+          "queue_complete",
+          362,
+          0
+        ],
+        [
+          "Vosk_finalize_and_queue",
+          288,
+          75
+        ],
+        [
+          "manual_seal",
+          288,
+          75
+        ],
+        [
+          "pass",
+          368,
+          1032
+        ],
+        [
+          "verify",
+          363,
+          1037
+        ]
+      ]
+    },
+    {
+      "kind": "veto",
+      "manual": true,
+      "optimized": false,
+      "sound_to_review_ms": 1431,
+      "pressed_at_ms": 266,
+      "done_to_review_ms": 1166,
+      "accepted": false,
+      "correct": true,
+      "stages": [
+        [
+          "queue_complete",
+          353,
+          0
+        ],
+        [
+          "Vosk_finalize_and_queue",
+          278,
+          76
+        ],
+        [
+          "manual_seal",
+          278,
+          76
+        ],
+        [
+          "pass",
+          358,
+          1047
+        ],
+        [
+          "verify",
+          354,
+          1052
+        ]
+      ]
+    },
+    {
+      "kind": "veto",
+      "manual": true,
+      "optimized": true,
+      "sound_to_review_ms": 380,
+      "pressed_at_ms": 270,
+      "done_to_review_ms": 111,
+      "accepted": false,
+      "correct": true,
+      "stages": [
+        [
+          "Vosk_finalize_and_queue",
+          331,
+          21
+        ],
+        [
+          "manual_seal",
+          331,
+          21
+        ]
+      ]
+    }
+  ]
+}

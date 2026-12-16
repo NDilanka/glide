@@ -127,6 +127,109 @@ class ConsensusTests(unittest.TestCase):
                     corroborate(phrase, phrase, phrase, "", labels), ("clear", "")
                 )
 
+    def test_explicit_location_requests_preserve_literal_alternatives(self):
+        labels = ("Atlas", "Print Queue", "Map View", "Map View Tab", "Map View Is")
+        for phrase, expected in (
+            ("Can you see where to look for Print Queue?", "Print Queue"),
+            ("Where should I look for the Atlas icon?", "Atlas"),
+            ("Locate the label named Print Queue.", "Print Queue"),
+            ("Guide me to Atlas on this page.", "Atlas"),
+            (
+                "How do I find Atlas? Sorry, I was looking for Print Queue.",
+                "Print Queue",
+            ),
+            ("I am looking for Atlas. Can you point it out?", "Atlas"),
+            ("I am looking for Atlas.", ""),
+            ("I was looking for Print Queue. Where is it?", ""),
+            ("Would you show the Map View tab?", ""),
+            ("Do you know where Map View is?", ""),
+            ("Show me that private Atlas icon.", ""),
+            ("Circle the Atlas button and then open it.", ""),
+            ("Find Atlas. On second thought don't show Print Queue.", ""),
+            ("Find Atlas, no Print Queue.", ""),
+            ("Locate Atlas, or rather skip it.", ""),
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(
+                    corroborate(phrase, phrase, phrase, "", labels),
+                    ("final", expected) if expected else ("clear", ""),
+                )
+
+    def test_locator_frames_compose_with_grounded_roles_and_adjuncts(self):
+        labels = ("River Crossing", "South Meadow")
+        for invitation in (
+            "Any chance you could",
+            "I'd appreciate it if you would",
+            "Could you do me a favour and",
+        ):
+            for action in ("point me towards", "draw a circle on"):
+                for subject in (
+                    "the River Crossing tile when you can",
+                    "whichever is marked River Crossing",
+                    "the card labeled River Crossing on here",
+                ):
+                    words = f"{invitation} {action} {subject}"
+                    with self.subTest(words=words):
+                        self.assertEqual(
+                            corroborate(words, words, words, "", labels),
+                            ("final", "River Crossing"),
+                        )
+                        self.assertEqual(
+                            corroborate(words, "", words, "South Meadow", labels),
+                            ("clear", ""),
+                        )
+
+    def test_retraction_or_report_in_one_decoder_vetoes_agreement(self):
+        labels = ("River Crossing", "South Meadow")
+        for other in (
+            "She said point me towards South Meadow",
+            "My note says find South Meadow",
+            "My notes say could you point to South Meadow",
+            "I was asked to highlight South Meadow",
+            "According to Nina highlight South Meadow",
+            "Our visitor was asking where is South Meadow",
+            "I heard a neighbor ask for South Meadow",
+            "They want you to find South Meadow",
+            "Point towards South Meadow she said",
+            '"Point towards South Meadow"',
+            "Could you find South Meadow scratch that",
+            "Find River Crossing scratch that South Meadow",
+            "Could you circle South Meadow I take that back",
+            "Find South Meadow actually forget it",
+        ):
+            for slot in range(3):
+                words = ["Locate South Meadow"] * 3
+                words[slot] = other
+                with self.subTest(slot=slot, other=other):
+                    self.assertEqual(corroborate(*words, "", labels), ("clear", ""))
+
+    def test_multistep_repairs_preserve_literal_choices(self):
+        words = "Find Moss oops I meant Fern on second thought Ash"
+        labels = ("Moss", "Fern", "Ash")
+        self.assertEqual(corroborate(words, words, words, "", labels), ("final", "Ash"))
+        for literal in ("Moss Oops I Meant Fern", "Fern On Second Thought Ash"):
+            self.assertEqual(
+                corroborate(words, words, words, "", (*labels, literal)), ("clear", "")
+            )
+
+    def test_directed_question_with_an_unclear_free_noun_is_not_hearsay(self):
+        request = "Can you tell me where to find Print Queue?"
+        for free, expected in (
+            ("can you tell me where to find prince cue", ("final", "Print Queue")),
+            ("a friend asked can you tell me where to find prince cue", ("clear", "")),
+            ("can you tell me where he said to find print queue", ("clear", "")),
+            ("can you tell me where to find atlas", ("clear", "")),
+            (
+                "can you tell me where to find prince cue actually never mind",
+                ("clear", ""),
+            ),
+        ):
+            with self.subTest(free=free):
+                self.assertEqual(
+                    corroborate(request, free, request, "Print Queue", self.labels),
+                    expected,
+                )
+
     def test_correction_cannot_hide_a_competing_veto(self):
         phrase = "Could you locate profiles? No wait, inbox."
         for competing in (

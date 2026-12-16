@@ -12,6 +12,7 @@ from pathlib import Path
 from tkinter import font, ttk
 
 from voice.question_mode import add_question_mode, check_question_mode
+from voice.question_verifier import PARAKEET_ID
 
 from .followup import confident_utterance
 from .session import VoiceSession
@@ -527,11 +528,22 @@ class ConversationCheck:
             )
             and all(
                 row["yielded"]
-                and row["followup"]
+                and (
+                    row.get("draft_offered") and not row["followup"]
+                    if self.direct_model == PARAKEET_ID
+                    else row["followup"]
+                )
                 and row["speaker_report"] == "went_quiet"
                 and (
                     not self.score_questions
-                    or (row["matched_exact"] and row["gaps"] == 0)
+                    or (
+                        row["gaps"] == 0
+                        and (
+                            row["draft_exact"]
+                            if self.direct_model == PARAKEET_ID
+                            else row["matched_exact"]
+                        )
+                    )
                 )
                 for row in self.results[self.control_trials :]
             )
@@ -562,6 +574,11 @@ class ConversationCheck:
                     version=6,
                     direct_questions=True,
                     direct_model=self.direct_model,
+                    **(
+                        {"direct_draft_only": True}
+                        if self.direct_model == PARAKEET_ID
+                        else {}
+                    ),
                 )
         if self.diagnostic is not None:
             report["diagnostic"] = self.diagnostic
@@ -581,7 +598,9 @@ class ConversationCheck:
             if self.direct_questions:
                 identity = self.session.question_model_id
                 self.direct_model = (
-                    identity if identity in ("small.en", "base.en") else "other"
+                    identity
+                    if identity in ("small.en", "base.en", PARAKEET_ID)
+                    else "other"
                 )
             self.echo_available = self.session.echo_available
             if self.echo_available:
@@ -613,6 +632,10 @@ class ConversationCheck:
                 if now <= self.deadline:
                     observation["followup"] = event.kind == "followup"
                     observation["unheard"] = event.kind == "unheard"
+                    if self.direct_model == PARAKEET_ID:
+                        observation["draft_offered"] = observation["unheard"] and bool(
+                            event.text
+                        )
                     observation["followup_ms"] = round((now - self.yield_at) * 1000)
                     if self.probe is not None:
                         observation.update(self.probe.flags)

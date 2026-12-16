@@ -1259,9 +1259,17 @@ class VoiceSession:
             # hybrid session. Per-turn streams still start with empty state.
             self._prepare_spotter()
             if self._question_model and self._question_verifier is None:
-                from .question_verifier import QuestionVerifier
+                from .question_verifier import (
+                    QuestionVerifier,
+                    direct_question_verifier,
+                )
 
-                self._question_verifier = QuestionVerifier(self._question_model)
+                load = (
+                    direct_question_verifier
+                    if self._direct_questions
+                    else QuestionVerifier
+                )
+                self._question_verifier = load(self._question_model)
             with self._state:
                 segment = self._generation
                 armed = self._target is not None

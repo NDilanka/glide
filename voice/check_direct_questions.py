@@ -16,7 +16,7 @@ from .bench_questions import (
     read_fixtures,
 )
 from .check_generalization import model_digest, score, sha256_file, summarize_group
-from .question_verifier import QuestionVerifier
+from .question_verifier import direct_question_verifier
 
 
 def benchmark(question_model, fixtures):
@@ -25,7 +25,7 @@ def benchmark(question_model, fixtures):
     decoder_sha256 = sha256_file(Path(__file__).with_name("direct_question.py"))
     trials = corpus("all")
     clips, rate = read_fixtures(fixtures, trials, None)
-    decoder = partial(DirectQuestion, verifier=QuestionVerifier(question_model))
+    decoder = partial(DirectQuestion, verifier=direct_question_verifier(question_model))
     rows = []
     digest = hashlib.sha256()
     for trial in trials:

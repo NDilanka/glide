@@ -10,7 +10,7 @@ from pathlib import Path
 from .bench_questions import captured_blocks
 from .check_capture_load import trial_audio
 from .direct_question import DirectQuestion
-from .question_verifier import QuestionVerifier
+from .question_verifier import direct_question_verifier
 
 RATE = 44100
 
@@ -62,7 +62,7 @@ def main():
     parser.add_argument("--fixtures", required=True, type=Path)
     parser.add_argument("--question-model", required=True, type=Path)
     args = parser.parse_args()
-    engine = QuestionVerifier(args.question_model)
+    engine = direct_question_verifier(args.question_model)
     clips = trial_audio(args.fixtures, RATE)
     trials = [
         {

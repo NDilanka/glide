@@ -1,13 +1,13 @@
 # Glide preview launcher
 
-This development checkout includes seven tools. The public alpha.2 has the first two.
+This development checkout includes eight tools. The public alpha.2 has the first two.
 
 - **Reviewed workflows** prepares [Office and simulated desktop plans](language/README.md). Review the targets and contents before running them.
 - **Live lab** explores a disposable app. [Mark up the screenshots](live/ANNOTATIONS.md) and review each step before approving a single replay.
 - **Find on screen** uses [local text recognition](observer/README.md) in a window or tab you explicitly share. It can highlight a phrase but cannot click it.
 - **Document workbench** runs reviewed [typing, scrolling and dragging](native/workbench/README.md) inside its disposable browser editor. Try `Set text to "Agenda", then move Done before Draft, then scroll down 100 pixels.`
-
 - **Local web app** loads a [trusted standalone HTML file](native/web_control/README.md) in an offline copy. Review each click, field entry or menu choice against the latest view. The original stays untouched.
+- **[Moving download queue](sim/downloads/README.md)** has two entry points. **Practice downloads** opens six generated files. Try “Save the weather report”, pause with F8, review again and approve. After the save, try “Turn it into a document”. Practice output disappears on close. **Choose files…** opens a picker for local text or Markdown originals and a destination. Approved copies in that folder persist. This panel needs Playwright and a browser. The picker also needs Tk.
 - **[Voice steering](duplex/STEERING.md)** combines spoken corrections and typed directions with a read-only pointer. Try “Show the menu actually the toolbar” and type “circle that”. The launcher enables this option when the local voice package is ready.
 - **Live conversation** lets you [ask about one shared window or tab](duplex/SESSION.md). Ask a question by typing, or turn on the microphone and try “Glide, what is on the screen?” Opt in separately to hear replies. Changing pixels retire a reply. Escape ends the session.
 
@@ -20,6 +20,8 @@ In Windows Reviewed workflows, **Stop run on Windows input** watches for a chang
 The window checks the pinned local planner model, planner Python, English OCR data and desktop Python packages. Reviewed workflows also require the browser controller under `target/release/examples/`. The launcher uses the existing Office and browser setup. It downloads and installs nothing.
 
 ## Windows
+
+For a shorter first run with Python, Playwright and Edge installed, use [Start-Download-Practice.cmd](windows/Start-Download-Practice.cmd). [Check-Local-Files.cmd](windows/Check-Local-Files.cmd) runs six checks with generated files in temporary directories. Both skip planner, speech and Office setup.
 
 Open [Start-Glide-Preview.cmd](windows/Start-Glide-Preview.cmd) after running [Setup-Language.cmd](windows/Setup-Language.cmd). The launcher defaults to Edge and writes reviewed workflow artifacts under `Results`. It uses a compatible `.speech` environment when one is available, otherwise the `.glide-venv` from setup.
 
@@ -45,7 +47,9 @@ The launcher reads the model and planner environment from the Linux setup cache,
 
 ## Optional voice
 
-For **Local web app**, add `--voice-web --speech-model PATH_TO_VOSK --question-model PATH_TO_WHISPER_BIN` to offer [local spoken button selection](native/web_control/README.md#choose-a-button-by-voice). This uses a separate microphone opt-in and explicit approval per click. With these flags the launcher check uses a generated spoken correction in the practice journal.
+For **Local web app** and **Moving download queue**, add `--voice-web --speech-model PATH_TO_VOSK --question-model PATH_TO_WHISPER_BIN` to offer [local spoken selection](native/web_control/README.md#choose-a-button-by-voice). The microphone stays off until you enable it. Select **Wait for Done speaking** if you want time to pause and correct yourself. Each click or save needs separate approval. With these flags the launcher check uses a generated spoken correction in the practice journal.
+
+Add `--review-parakeet DIRECTORY` to `--voice-web` to compare another [local speech reading](duplex/PAIRED_REVIEW.md) in those two panels. This optional model uses more CPU and memory. It does not enable the microphone or approve an action.
 
 The steering panel uses local OCR and streaming Vosk. With pinned local Whisper weights and the speech runtime installed, pass `--verify-steering --question-model PATH_TO_WHISPER_BIN` for an additional check before final pointing. This option can increase latency and decline requests. See [qualification results](evidence/steering/README.md).
 
@@ -55,4 +59,4 @@ If the [keyword verifier](voice/SPOTTER.md) is installed, put its extracted dire
 
 ## Invisible startup check
 
-Replace `glide_launcher.py` with `eval/check_launcher.py` in either platform's command. On a headless Linux machine, prefix the command with `xvfb-run -a`. The check exercises all seven choices when speech is available, including a generated voice and window in the steering panel. The steering check needs FFmpeg with the Flite filter. Without speech it exercises the other six. It withdraws the Tk windows, checks that audio stays off and runs offline browser checks with generated frames and disposable documents.
+Replace `glide_launcher.py` with `eval/check_launcher.py` in either platform's command. On a headless Linux machine, prefix the command with `xvfb-run -a`. With full dependencies the check exercises all eight choices, including a generated voice and window in the steering panel. The steering check needs FFmpeg with the Flite filter. It withdraws the Tk windows, checks that audio stays off at startup and runs offline browser checks with generated frames and disposable documents.

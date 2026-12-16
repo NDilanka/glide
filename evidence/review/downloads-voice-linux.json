@@ -1,0 +1,12 @@
+{
+    "synthetic": true,
+    "manual_veto": true,
+    "automatic_correction": true,
+    "queue_reordered": true,
+    "approved_transfer_superseded": true,
+    "files_before_corrected_save": 0,
+    "files_saved": 1,
+    "payload_sha256": "96797816989acbd8a3a1f9d6dc8fb21aa817abb5e50c51469308a48fef8307fe",
+    "saved_bytes_verified": true,
+    "capture_closed": true
+}

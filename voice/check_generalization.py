@@ -177,9 +177,10 @@ def benchmark(
         decoder = load_baseline(baseline)
         source = baseline
     if question_model is not None:
-        from .question_verifier import QuestionVerifier
+        from .question_verifier import QuestionVerifier, direct_question_verifier
 
-        decoder = partial(decoder, verifier=QuestionVerifier(question_model))
+        load = direct_question_verifier if direct_questions else QuestionVerifier
+        decoder = partial(decoder, verifier=load(question_model))
     if cross_check:
         decoder = partial(decoder, strict_review=True)
 

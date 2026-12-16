@@ -13,6 +13,7 @@ from PIL import Image
 from playwright.async_api import Error, async_playwright
 
 from voice.question_mode import add_question_mode, check_question_mode
+from voice.question_verifier import is_parakeet_directory
 
 from .realtime import Preview, RealtimeReview, openai_socket
 from .realtime_gguf import GGUFReview
@@ -122,9 +123,14 @@ async def run(browser, args, *, connector=None, exercise=None):
             at('yield').dataset.crossCheck = 'on';
         }""")
     if getattr(args, "direct_questions", False):
-        await page.evaluate("""() => {
-            at('yield').dataset.directQuestions = 'on';
-        }""")
+        await page.evaluate(
+            """draftOnly => {
+            const mode = at('yield');
+            mode.dataset.directQuestions = draftOnly ? 'review' : 'on';
+            if (draftOnly) mode.querySelector('[value="followup"]').textContent = 'Quiet and draft my question';
+        }""",
+            is_parakeet_directory(args.question_model),
+        )
     closed = asyncio.Event()
     sharing = False
     voice_epoch = 0

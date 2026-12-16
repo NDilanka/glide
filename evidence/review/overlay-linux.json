@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "private_xvfb": true,
+  "control_size_px": [
+    100,
+    40
+  ],
+  "captured_outline_pixels": 876,
+  "outline_thickness_px": 3,
+  "poll_interval_ms": 40,
+  "click_through_colored_margin": true,
+  "click_through_control": true,
+  "followed_move": true,
+  "changed_pixels_cleared": true,
+  "stale_before_show_refused": true,
+  "control_move_cleared": true,
+  "client_resize_cleared": true,
+  "transient_focus_loss_cleared": true,
+  "hidden_cleared": true,
+  "timeout_cleared": true,
+  "stop_cleared": true,
+  "occluded_cleared": true,
+  "destroyed_cleared": true,
+  "replay_refused": true,
+  "already_obscured_refused": true,
+  "stopped_or_expired_before_show_refused": true,
+  "max_observed_change_to_clear_ms": 45.8,
+  "observed_stop_to_clear_ms": 0.34
+}

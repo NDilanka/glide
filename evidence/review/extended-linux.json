@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "browser_version": "160.0.8195.19",
+  "pcm_sha256": "21802db4f367c31f7720b78136198eafeeac66324c040f0615d511fb58228076",
+  "pause_ms": 1150,
+  "no_premature_review": true,
+  "late_cancellation": true,
+  "toolbar_verified": true,
+  "manual_exclusive": true,
+  "capture_closed": true,
+  "clicks_before_approval": 0,
+  "clicks_after_approval": 1
+}

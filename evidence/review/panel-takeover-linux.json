@@ -1,0 +1,18 @@
+{
+  "linux_chromium": "160.0.8195.19",
+  "runs": 4,
+  "passing_by_check": {
+    "repair_on_card": 4,
+    "repair_on_window": 4,
+    "takeover_and_explicit_resume": 4,
+    "stopped_during_preview": 4,
+    "tracks_ended": 4
+  },
+  "page_errors": 0,
+  "escape_to_checked_ms": [
+    8.3,
+    6.8,
+    5.4,
+    7.6
+  ]
+}

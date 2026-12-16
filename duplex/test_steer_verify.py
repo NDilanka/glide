@@ -140,7 +140,34 @@ class VerifyIntentTests(unittest.TestCase):
                 self.assertEqual(verify.verify(b"pcm", ("Calendar",)), ("", ""))
             finally:
                 verify._lock.release()
-            self.assertEqual(model.transcribe.call_count, 3)
+            self.assertEqual(model.transcribe.call_count, 4)
+
+    def test_weak_grounding_only_retries_the_same_substantive_request(self):
+        verify = Verifier.__new__(Verifier)
+        verify._lock = Lock()
+        verify._paths = ()
+        model = verify._model = Mock()
+        model._params = SimpleNamespace(initial_prompt="")
+        for first, second, result, count in (
+            ("Show Notes", "show the notes", ("show the notes", "Notes"), 2),
+            ("Show Notes", "locate notes", ("Show Notes", ""), 2),
+            ("Show Notes", "find mail", ("", ""), 2),
+            ("Show Notes", "show notes and mail", ("", ""), 2),
+            ("Show Notes", "don't show notes", ("", ""), 2),
+            ("Show private Notes", "show notes", ("Show private Notes", ""), 1),
+        ):
+            model.reset_mock()
+            model.transcribe.side_effect = [
+                [SimpleNamespace(text=first, probability=0.55)],
+                [SimpleNamespace(text=second, probability=0.93)],
+            ]
+            with (
+                patch("duplex.steer_verify._samples", return_value=[0] * 16000),
+                patch("duplex.steer_verify._confident_words", return_value=True),
+            ):
+                self.assertEqual(verify.verify(b"pcm", ("Notes", "Mail")), result)
+            self.assertEqual(model.transcribe.call_count, count)
+            self.assertEqual(model._params.initial_prompt, "")
 
     def test_silence_steady_tone_noise_and_oversize_reject_before_decode(self):
         try:

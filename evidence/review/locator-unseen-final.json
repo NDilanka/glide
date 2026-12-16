@@ -1,0 +1,28 @@
+{
+  "typed": {
+    "positive": {
+      "trials": 24,
+      "correct": 21,
+      "missed": 3,
+      "wrong": 0
+    },
+    "control": {
+      "trials": 24,
+      "abstained": 24,
+      "activated": 0
+    }
+  },
+  "corroborate": {
+    "positive": {
+      "trials": 24,
+      "correct": 21,
+      "missed": 3,
+      "wrong": 0
+    },
+    "control": {
+      "trials": 24,
+      "abstained": 24,
+      "activated": 0
+    }
+  }
+}

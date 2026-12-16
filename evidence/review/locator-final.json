@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "passed": true,
+  "corroborate": {
+    "positive": {
+      "cases": 24,
+      "passed": 24,
+      "missed": 0,
+      "wrong": 0
+    },
+    "control": {
+      "cases": 24,
+      "passed": 24,
+      "activated": 0
+    }
+  },
+  "typed": {
+    "positive": {
+      "cases": 24,
+      "passed": 24,
+      "missed": 0,
+      "wrong": 0
+    },
+    "control": {
+      "cases": 24,
+      "passed": 24,
+      "activated": 0
+    }
+  }
+}

@@ -25,6 +25,11 @@ from voice.question_verifier import _WHISPER_SHA256, _WHISPER_SMALL_SHA256
 INITIAL_DECODER_SHA256 = (
     "5d37ae1ecde4185a2b60af013a48177258c9f14a1ca283bc041dc7ad4341f348"
 )
+# Both platforms' stored Whisper results used 70ed618, before the draft-only
+# verifier option changed DirectQuestion. Keep those results attributable.
+WHISPER_DECODER_70ED618 = (
+    "1f42fab28298cb0e71039cd3393e99ead697adb01a63fbb4b877ae6cd1488762"
+)
 REPLAY_FIELDS = ("sample_rate", "frame_ms", "preroll_ms", "fixtures_sha256")
 SCORE_FIELDS = {"automatic", "manual_review"}
 
@@ -36,6 +41,24 @@ def current_decoder_hashes():
         hashlib.sha256(contents).hexdigest()
         for contents in (source, source.replace(b"\n", b"\r\n"))
     }
+
+
+def replay_decoder_hashes():
+    return current_decoder_hashes() | {WHISPER_DECODER_70ED618}
+
+
+def decoder_version(data):
+    if not isinstance(data, dict) or "decoder_sha256" not in data:
+        return {}
+    digest = data["decoder_sha256"]
+    version = (
+        "initial"
+        if digest == INITIAL_DECODER_SHA256
+        else "70ed618"
+        if digest == WHISPER_DECODER_70ED618
+        else "checkout"
+    )
+    return {"decoder_source": version, "decoder_sha256": digest}
 
 
 def audit_trial(row, paired):
@@ -142,7 +165,7 @@ def audit_noise(data, platform, *, prior=False):
     hashes = (
         {"dfe24e528c7a1dd276fd2b95976c49bd1f32f59c931474efe8f17ae20aac8363"}
         if prior
-        else current_decoder_hashes()
+        else replay_decoder_hashes()
     )
     rows = data.get("trials") if isinstance(data, dict) else None
     require(
@@ -268,7 +291,7 @@ def audit_extra(root, platform, kind, data):
     require(
         candidate.get("direct_questions") is True
         and not candidate["cross_check"]
-        and candidate["decoder_sha256"] in current_decoder_hashes()
+        and candidate["decoder_sha256"] in replay_decoder_hashes()
         and candidate["verifier_sha256"]
         == (
             _WHISPER_SMALL_SHA256
@@ -305,7 +328,7 @@ def audit_extra(root, platform, kind, data):
 
 def audit(root=ROOT):
     reports, failures = {}, {}
-    decoder_hashes = current_decoder_hashes()
+    decoder_hashes = replay_decoder_hashes()
     for platform in PLATFORMS:
         suffix = platform.lower()
         paired_path = EVIDENCE / f"paired-{suffix}.json"
@@ -324,8 +347,13 @@ def audit(root=ROOT):
             name = path.as_posix()
             try:
                 raw = (root / path).read_bytes()
-                summary = audit_report(parse(raw.decode("utf-8-sig")), paired, hashes)
-                reports[name] = {"sha256": hashlib.sha256(raw).hexdigest(), **summary}
+                data = parse(raw.decode("utf-8-sig"))
+                summary = audit_report(data, paired, hashes)
+                reports[name] = {
+                    "sha256": hashlib.sha256(raw).hexdigest(),
+                    **decoder_version(data),
+                    **summary,
+                }
             except FileNotFoundError:
                 if kind == "direct":
                     failures[name] = "evidence file is missing"
@@ -348,11 +376,11 @@ def audit(root=ROOT):
                 continue
             try:
                 raw = (root / path).read_bytes()
-                summary = audit_extra(
-                    root, platform, kind, parse(raw.decode("utf-8-sig"))
-                )
+                data = parse(raw.decode("utf-8-sig"))
+                summary = audit_extra(root, platform, kind, data)
                 reports[path.as_posix()] = {
                     "sha256": hashlib.sha256(raw).hexdigest(),
+                    **decoder_version(data),
                     **summary,
                 }
             except (OSError, ValueError, KeyError, OverflowError) as error:

@@ -1,6 +1,6 @@
 # Voice steering
 
-Try following a correction while someone is still speaking. The pointer, highlight, circle and note live in Glide’s viewer. The viewer cannot click, type into another app or approve an action. The [seven-panel launcher](../LAUNCHER.md) opens the offline version. The existing [Live conversation](SESSION.md) still handles spoken replies, local Whisper questions and interruption during playback.
+Try following a correction while someone is still speaking. The pointer, highlight, circle and note live in Glide’s viewer. The viewer cannot click, type into another app or approve an action. The [eight-panel launcher](../LAUNCHER.md) opens the offline version. The existing [Live conversation](SESSION.md) still handles spoken replies, local Whisper questions and interruption during playback.
 
 ## Try it offline
 
@@ -16,7 +16,7 @@ python -B -m duplex.steer --model PATH_TO_VOSK_DIRECTORY --tessdata PATH_TO_TESS
 4. In offline mode, choose **Share a window** and select one window or tab with readable English labels. Monitor and audio capture are refused. After a final match, **Follow label** switches off voice and watches for that exact label in fresh frames. A missing or repeated label ends tracking. The same words can describe a different control in a changed app. Check the result visually.
 5. **Stop** or **Escape** ends sharing and microphone input, clears the view and revokes pending output. Closing the window ends the session. The normal microphone session has a five-minute cutoff. The practice check uses shorter trials.
 
-The local speech grammar recognizes limited requests such as “find”, “where is”, “show” and corrections like “actually” or “I mean”. It is tuned for short, visible English text. Speech and typed requests use different parsers. A nearby speaker, an unrecognized word, a pause or poor OCR can change the result. Use the manual Stop control when needed.
+The local speech grammar recognizes limited requests such as “find”, “where is”, “show” and corrections like “actually” or “I mean”. It is tuned for short, visible English text. Typed and spoken requests share location and correction patterns. Speech also checks for agreement between local recognizers. See the [language and speech measurements](../evidence/review/README.md) for the difference between understanding words and recognizing them from sound. A nearby speaker, an unrecognized word, a pause or poor OCR can change the result. Use the manual Stop control when needed.
 
 ## How a correction reaches the screen
 
@@ -34,7 +34,7 @@ For local speech, add `--question-model PATH_TO_WHISPER_BIN` to the steering com
 
 The [agreement check](steer_consensus.py) requires both models to parse a pointing request and agree on a unique visible label. Identical normalized requests can pass directly. A clipped scene reading can be corroborated when both unrestricted readings identify the same request and the verifier accepts that target. The two Vosk readings share an acoustic model. Indirect location questions and spoken corrections are covered in the [replay results](../evidence/voice-action/README.md). Negation, conflicting labels and unsupported actions can veto the result. If the last word matches but the second model cannot establish a pointing request, the viewer may ask the user to confirm by typing. Suggestions do not move the pointer or supply a target for “that”.
 
-When local verification is enabled, early highlights require supporting evidence from the unrestricted Vosk reading. This can suppress both distracting and useful previews. Final verification still runs on requests that had no preview. The [one-shot button review](../native/web_control/README.md#choose-a-button-by-voice) separately waits across hesitations before offering approval. The continuous pointing panel checks for renewed speech and fading syllables before treating a pause as complete. See [transcription and noisy pauses](../evidence/phrases/README.md) and [measured tradeoffs](../evidence/turns/README.md).
+When local verification is enabled, early highlights require supporting evidence from the unrestricted Vosk reading. This can suppress both distracting and useful previews. Final verification still runs on requests that had no preview. The continuous pointing panel checks for renewed speech and fading syllables before treating a pause as complete. The [one-shot button review](../native/web_control/README.md#choose-a-button-by-voice) and [file queue](../sim/downloads/README.md) additionally offer **More time for pauses** and **Wait for Done speaking**. See [transcription and noisy pauses](../evidence/phrases/README.md) and [the single-request timing experiment](../evidence/review/README.md#pausing-within-a-request).
 
 ## Experimental direct audio and image providers
 

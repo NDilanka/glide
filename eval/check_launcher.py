@@ -64,24 +64,46 @@ def main():
     root.withdraw()
     opened = {}
 
-    def open_hidden(settings, readiness, panel):
-        command = launcher.panel_command(settings, readiness, panel)
-        if panel in ("workbench", "web", "conversation", "steering"):
+    def open_hidden(settings, readiness, panel, *, choose_files=False):
+        command = launcher.panel_command(settings, readiness, panel, choose_files=choose_files)
+        if panel in ("workbench", "web", "conversation", "steering", "downloads"):
             module = {
                 "workbench": "native.workbench.workbench",
                 "web": "native.web_control.driver",
                 "conversation": "duplex.room",
                 "steering": "duplex.steer",
+                "downloads": "sim.downloads.driver",
             }[panel]
             assert command[2:4] == ["-m", module]
+            if panel == "downloads":
+                assert "--folder" not in command and "--output-dir" not in command
+                assert ("--choose-files" in command) == choose_files
+                assert "--source-file" not in command
+                if choose_files:
+                    command.remove("--choose-files")
+                voiced = "--speech-model" in command
+                assert voiced == ("--question-model" in command)
+                assert not voiced or settings.voice_web
+                if choose_files:
+                    # Never open a user's picker during unattended verification.
+                    command = [*command[:3], "sim.downloads.check_selected"]
+                    if settings.edge:
+                        command.append("--edge")
+                else:
+                    command[3] = (
+                        "sim.downloads.check_voice" if voiced else "sim.downloads.check"
+                    )
+            else:
+                command.extend(
+                    [
+                        "--verify-voice"
+                        if panel == "web" and settings.voice_web
+                        else "--verify",
+                        "--headless",
+                    ]
+                )
             child = subprocess.Popen(
-                [
-                    *command,
-                    "--verify-voice"
-                    if panel == "web" and settings.voice_web
-                    else "--verify",
-                    "--headless",
-                ],
+                command,
                 cwd=launcher.ROOT,
                 env=launcher.environment(settings),
                 stdout=subprocess.PIPE,
@@ -129,12 +151,19 @@ def main():
                 "Launcher did not finish checking the local installation"
             )
         assert not window.children, "The chooser launched a panel without a user action"
+        root.update_idletasks()
+        assert root.winfo_reqheight() <= root.winfo_screenheight() - 48
+        expected = {
+            panel for panel in launcher.PANELS if window.readiness.available(panel)
+        }
+        if not expected:
+            raise RuntimeError(window.setup.get())
         # Exercise one selection at a time to avoid contention between four
         # independent browser processes on lower-memory desktops.
         results = {}
         with patch.object(launcher, "start_panel", side_effect=open_hidden):
             for panel, button in window.buttons.items():
-                if panel == "steering" and not window.readiness.speech:
+                if panel not in expected:
                     assert button.instate(["disabled"])
                     continue
                 if button.instate(["disabled"]):
@@ -163,13 +192,34 @@ def main():
                     )
                 elif panel == "observer":
                     assert results[panel]["stop_discards_late_reply"]
+                elif panel == "downloads":
+                    report = results[panel]
+                    assert window.choose_files.instate(["disabled"])
+                    if "files_saved" in report:
+                        assert report["files_before_corrected_save"] == 0
+                        assert report["files_saved"] == 1
+                        assert report["manual_veto"] and report["capture_closed"]
+                    else:
+                        assert report["files_published"] == 1
+                        assert report["correct_destination_only"]
+                        assert report["independent_bytes_checked"]
+                    window.poll()
+                    assert not window.choose_files.instate(["disabled"])
+                    window.choose_files.invoke()
+                    assert button.instate(["disabled"])
+                    selected = opened[panel]
+                    stdout, stderr = selected.communicate(timeout=60)
+                    if selected.returncode:
+                        raise RuntimeError(f"File selection failed\n{stderr}")
+                    copy = json.loads(stdout)
+                    assert copy["saved"] == 2 and copy["host_only_content"] and copy["originals_intact"]
+                    assert copy["row_review"] and copy["paused_row_requires_approval"]
+                    report["selected_files_check"] = copy
                 elif panel == "live":
                     assert "Live lab" in results[panel]["title"]
                 else:
                     assert results[panel]["title"] == "Glide"
-        assert set(results) == set(launcher.PANELS) - (
-            set() if window.readiness.speech else {"steering"}
-        ), window.status.get()
+        assert set(results) == expected, window.status.get()
         print(
             json.dumps(
                 {"panels": results, "setup": window.setup.get()}, ensure_ascii=True

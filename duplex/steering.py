@@ -18,6 +18,7 @@ class Steering:
 
     MAX_BLOCKS = 24
     MAX_UPDATES = 64
+    MAX_LABEL_CHARACTERS = 160
 
     def __init__(self, factory: Callable[[], StreamProvider]):
         self._factory = factory
@@ -29,6 +30,7 @@ class Steering:
         self._scene = None
         self._revision = 0
         self._sequence = 0
+        self._input_finished = False
         self._closed = False
         self._ready = False
         self._target = None
@@ -77,7 +79,7 @@ class Steering:
                 or type(scene.ambiguous) is not tuple
                 or len(scene.ambiguous) > 128
                 or any(
-                    type(t) is not str or not t.strip() or len(t) > 160
+                    type(t) is not str or not t.strip() or len(t) > self.MAX_LABEL_CHARACTERS
                     for t in scene.labels + scene.ambiguous
                 )
             ):
@@ -85,12 +87,20 @@ class Steering:
             self._events.clear()
             self._revision = scene.revision
             self._sequence = 0
+            self._input_finished = False
             self._cancelled = threading.Event()
             self._scene = scene
             self._cv.notify_all()
 
     def send(self, revision: int, sequence: int, pcm: bytes) -> bool:
         """Refuse packets after stop. A hole in current audio revokes the turn."""
+        return self._enqueue(revision, sequence, pcm, finish=False)
+
+    def finish_input(self, revision: int, sequence: int) -> bool:
+        """Queue a single local end marker after all captured audio packets."""
+        return self._enqueue(revision, sequence, None, finish=True)
+
+    def _enqueue(self, revision, sequence, pcm, *, finish):
         with self._cv:
             if (
                 not self._ready
@@ -101,12 +111,16 @@ class Steering:
             if (
                 type(sequence) is not int
                 or sequence != self._sequence
-                or type(pcm) is not bytes
-                or len(pcm) != 2400
-                or len(self._blocks) >= self.MAX_BLOCKS
+                or self._input_finished
+                or (finish and not self._sequence)
+                or (not finish and (type(pcm) is not bytes or len(pcm) != 2400))
+                # The one terminal marker carries no audio. It remains
+                # sequence-checked and subject to the same expiry as PCM.
+                or (not finish and len(self._blocks) >= self.MAX_BLOCKS)
             ):
                 self._retire("gap")
                 return False
+            self._input_finished = finish
             self._sequence += 1
             self._blocks.append((monotonic(), pcm))
             self._cv.notify()
@@ -222,7 +236,12 @@ class Steering:
                             self._retire("gap")
                             break
                     if block:
-                        provider.audio(block[1])
+                        if block[1] is None:
+                            # Only explicit-boundary providers implement this
+                            # optional operation. Other providers fail closed.
+                            provider.finish_input()
+                        else:
+                            provider.audio(block[1])
                     for event in provider.poll():
                         with self._cv:
                             if generation != self._generation:

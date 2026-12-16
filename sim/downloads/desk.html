@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glide · Download practice</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:#f4f6f7;color:#152638;--green:#126350;--muted:#526375;--border:#d9e1e4}
+body{margin:0}
+main{position:relative;max-width:1080px;margin:0 auto;padding:18px clamp(16px,3.7vw,48px) 36px}
+header,.bar,.row,.actions,.identity,.source{display:flex;align-items:center;gap:12px}
+header,.bar{justify-content:space-between}
+header{min-height:56px;border-bottom:1px solid var(--border);padding-bottom:16px}
+.identity{font-size:21px;letter-spacing:-.7px;font-weight:740}
+.identity span{font-size:14px;letter-spacing:0;color:var(--muted);font-weight:500;border-left:1px solid #c3cdd3;padding-left:14px;margin-left:2px}
+button,input,select{font:inherit;color:inherit}
+input[type=text],select,button{border:1px solid #bfcbd2;border-radius:9px;padding:10px 14px;background:white}
+button{cursor:pointer;font-weight:600;line-height:1.35}
+button:hover:enabled{background:#eef4f4}
+button:disabled{opacity:.59;cursor:default}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button.primary:hover:enabled{background:#0b5040}
+:focus-visible{outline:3px solid #1769be;outline-offset:3px}
+#stop{position:fixed;z-index:2;right:calc(max(0px,(100vw - 1080px)/2) + clamp(16px,3.7vw,48px));top:18px;color:#a32f2a;border-color:#e6c7c5;padding:8px 14px}
+#stop:hover:enabled{background:#fff2ef}
+kbd{font:12px system-ui;color:var(--muted);margin-left:6px}
+h1{font-size:clamp(26px,3.5vw,34px);letter-spacing:-1.2px;line-height:1.2;margin:27px 0 8px}
+h2{font-size:18px;letter-spacing:-.4px;margin:0}
+p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.1fr);gap:22px;margin-top:23px;align-items:start}
+section{background:white;border:1px solid var(--border);border-radius:16px;padding:24px}
+.bar{margin-bottom:16px}
+.badge{display:inline-flex;align-items:center;gap:7px;background:#eef5f2;color:#1b6856;border-radius:18px;padding:4px 10px;font-size:12px;font-weight:630}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#238266}
+#rows{display:grid;gap:6px}
+.row{padding:10px 12px;border-radius:10px;border:1px solid transparent;background:#f5f7f9;min-height:54px}
+.row .icon{background:#e1ebf4;color:#35567e;display:grid;place-items:center;width:30px;height:34px;border-radius:7px}
+.row b{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.row .icon,.row small{flex-shrink:0}
+.row small{font-size:13px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.row:has(.pick){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.row:has(.pick) .icon{display:none}
+.row:has(.pick) small{grid-column:1;margin:0;overflow-wrap:anywhere}
+.pick{grid-area:1/2/3/3;align-self:center;font-size:14px;color:var(--green);padding:7px 12px}
+.row[data-state=review]{background:#ebf8f2;border:2px solid var(--green);padding:9px 11px}
+.row[data-state=possible]{border:2px dashed #a35e04;background:#fff9ed;padding:9px 11px}
+.row[data-state=guide]{background:#eaf3ff;border:2px solid #2262ad;padding:9px 11px}
+[data-phase=guided] .summary{background:#f1f7ff;border-color:#9fbddf}
+#row-location{color:#224e85;font-weight:650;margin-top:8px}
+.caption,.note{font-size:13px;color:var(--muted);margin-top:14px}
+#request,#folder{width:100%}
+form label{font-weight:600;display:block;margin:14px 0 6px}
+#folder{font-size:14px}
+#prepare{width:100%;margin-top:16px}
+#search-options{margin-top:9px;font-size:13px;color:var(--muted)}
+#describe{font-size:14px;color:#20568f;padding:6px 9px;margin-right:8px}
+#speak,#voice-done{font-size:14px;padding:8px 10px}
+#voice-done{color:white;background:#114c69}
+#voicebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+#voicebox:empty{display:none}
+#manual-option{font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px}
+#takeover-option{display:flex;align-items:baseline;gap:7px;margin-top:16px;font-size:14px}
+#takeover-option input{margin:0;flex:none}
+#takeover,#manual,#extended{width:16px;height:16px;vertical-align:text-bottom;accent-color:var(--green)}
+.summary{border:1px solid var(--border);background:#f8fafb;border-radius:11px;margin-top:16px;padding:15px}
+#filename{font-size:16px;font-weight:650;margin-bottom:4px;overflow-wrap:anywhere}
+#copy-destination{overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px;margin:0 0 8px}
+#review{font-size:14px;overflow-wrap:anywhere}
+[data-phase=review] .summary,[data-phase=complete] .summary{border-color:#abd4c3;background:#eef8f4}
+[data-phase=holding] .summary{border-color:#e7cd96;background:#fffaec}
+#save,#make-document{margin-top:13px;width:100%;overflow-wrap:anywhere}
+#pause,#resume{margin-top:13px;max-width:100%}
+#pause{border-color:#b89758;color:#765112}
+#resume{display:block;width:100%}
+.summary:has(#pause:not([hidden])) #save{width:calc(100% - 166px);margin-right:6px}
+.summary:has(#resume:not([hidden])) #save{display:none}
+#document-details{margin:16px 0 6px;overflow-wrap:anywhere;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px}
+#document-details dt{font-size:13px;color:var(--muted);padding-top:2px}
+#document-details dd{margin:0;white-space:pre-wrap}
+#document-title{font-weight:670;font-size:18px}
+.controls:has(#document-details:not([hidden])) :is(form,#voicebox,#voice-help){display:none}
+.summary:has(#make-document:not([hidden])) #save{display:none}
+#note{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-height:870px),(max-width:900px){
+  h1{font-size:26px;margin:17px 0 6px}
+  section{padding:18px}
+  .grid{margin-top:16px}
+  form label{margin:9px 0 4px}
+  #voicebox,#prepare,#takeover-option,.summary,.caption,.note{margin-top:10px}
+  input[type=text],select,button{padding:8px 12px}
+  .summary{padding:12px}
+}
+@media(max-width:775px){.grid{grid-template-columns:1fr}.controls{grid-row:1}.identity span{display:none}section{padding:18px}.grid{gap:14px}}
+@media(max-width:400px){.summary:has(#pause:not([hidden])) #save{width:auto;font-size:13px;padding-inline:6px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .15s}}
+</style>
+<main>
+  <header>
+    <div class="identity"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect fill="#126350" rx="9" width="32" height="32"/><path d="m6 11 20-4-6 19-4-8-10-7Z" fill="#fcfffb"/><path d="M16 18 26 7l-13 9Z" fill="#87dbbc"/></svg>Glide<span>Offline practice</span></div>
+  </header>
+  <h1 id="heading">Save a file from a moving queue</h1>
+  <p id="description">Rows change places. Try “Where is Calendar?” and then “Save it”. You approve the final save.</p>
+  <div class="grid">
+    <section aria-labelledby="available">
+      <div class="bar"><h2 id="available">Available files</h2><span class="badge" id="motion">Reordering</span></div>
+      <div id="rows" role="list" aria-label="Available reports" aria-live="off"></div>
+      <div id="scope" class="caption">Generated text files only. No connection to your personal downloads.</div>
+    </section>
+    <section class="controls" aria-labelledby="work">
+      <h2 id="work">Your request</h2>
+      <form id="command">
+        <label for="request">File name or instruction</label>
+        <input type="text" maxlength="256" id="request" autocomplete="off" spellcheck="false" placeholder="Type a file name or request">
+        <label for="folder">Destination</label><select id="folder"></select>
+        <button type="submit" id="prepare">Review file</button>
+        <div id="search-options" hidden>
+          <button type="button" id="describe">Find by description</button>
+          Uses only your request and the file names with a local model.
+        </div>
+      </form>
+      <div id="voicebox"><button id="speak" hidden data-idle-label="Choose by voice" data-preparing="Checking available files…" data-prompt="Say “Show” and a file name. You can change your mind while speaking.">Choose by voice</button><button id="voice-done" hidden disabled>Done speaking</button>
+        <span id="manual-option" hidden>
+          <label><input type="checkbox" id="manual"> Wait for Done speaking</label>
+          <label title="Wait up to 0.6 seconds longer in steady room noise. Use for a single request."><input type="checkbox" id="extended"> More time for pauses</label>
+        </span>
+      </div>
+      <p id="voice-help" class="caption" hidden>Try “Show Music, actually Weather.” The microphone stays local.</p>
+      <label id="takeover-option"><input type="checkbox" id="takeover">Cancel a pending save when I move the mouse on this page</label>
+      <div class="summary">
+        <div id="filename" hidden></div>
+        <div id="copy-destination" hidden></div>
+        <div id="row-location" hidden></div>
+        <p id="review" role="status" aria-live="polite">Reviewing never saves a file.</p>
+        <dl id="document-details" hidden>
+          <dt>Source file</dt><dd id="document-source"></dd>
+          <dt>Destination</dt><dd id="document-destination"></dd>
+          <dt id="document-style">Title · Heading 1</dt><dd id="document-title"></dd>
+          <dt>Body</dt><dd id="document-body"></dd>
+        </dl>
+        <button id="save" class="primary" disabled>Save file</button>
+        <button id="make-document" type="button" hidden>Make a document</button>
+        <p id="document-hint" class="caption" hidden>You can also type “Turn it into a document” and choose Review file.</p>
+        <button id="pause" type="button" aria-keyshortcuts="F8" hidden>Pause save <kbd>F8</kbd></button>
+        <button id="resume" type="button" hidden>Review paused file</button>
+        <button id="stop">Stop <kbd>Esc</kbd></button>
+      </div>
+      <p id="note" class="note"></p>
+    </section>
+  </div>
+  <div id="outline" hidden></div>
+</main>
+</html>

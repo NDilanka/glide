@@ -3,19 +3,14 @@
 import re
 import unicodedata
 
+from .steer_consensus import _ARTICLE, _locator, _unsafe, _words
+
 _ABSTAIN = ("abstain", "")
-_POINT = (
-    r"(?:show me where|show me|show|where is|where are|where's|"
-    r"where can i find|find|locate|highlight|point to|point at)"
-)
-_CIRCLE = r"(?:draw a circle around|draw a circle on|circle)"
-_REQUEST = re.compile(rf"(?:(?P<circle>{_CIRCLE})|{_POINT})\s+(?P<target>.+)")
 _NOTE = re.compile(r"(?:add|write) a note (?:that says|saying)\s+(.+)", re.IGNORECASE)
 _POLITE = re.compile(r"^(?:(?:could|would|can) you\s+)?(?:please\s+)?", re.IGNORECASE)
 _CLEAR = re.compile(
     r"(?:clear|(?:clear|erase) (?:the |my )?(?:drawing|annotations|overlay))[.!]?"
 )
-_REPAIR = re.compile(r"\s*[,—–]?\s+\b(?:no[,]? i mean|i mean|actually)\b[, ]*")
 _NEGATION = re.compile(r"\b(?:no|not|never|cannot|without|stop|cancel)\b|n['’]t\b")
 _ACTION = (
     r"(?:click|double[- ]click|right[- ]click|tap|press|open|launch|run|execute|"
@@ -34,22 +29,27 @@ def _key(text):
     )
 
 
-def _resolve(target, labels, last):
-    # Consider punctuation as either part of a literal label or sentence punctuation.
-    readings = {target, target.removesuffix(" please"), target.rstrip(".?!")}
-    readings.update(t.removesuffix(" please").rstrip(".?!") for t in tuple(readings))
-    readings.update(re.sub(r"^(?:the|a|an) ", "", t) for t in tuple(readings))
-    matches = [i for i, label in enumerate(labels) if _key(label) in readings]
-    if readings & _PRONOUNS:
+def _targets(subjects, labels, last, text):
+    forms = {
+        form for subject in subjects for form in (subject, _ARTICLE.sub("", subject))
+    }
+    if any(_NEXT_ACTION.search(subject) for subject in subjects):
+        return []
+    # A typed target must also be present literally. Punctuation or spacing
+    # lost during spoken normalization cannot turn one name into another.
+    indices = {
+        i
+        for i, label in enumerate(labels)
+        if _words(label) in forms and _key(label) in text
+    }
+    if forms & _PRONOUNS:
         if not isinstance(last, str):
-            return None
+            return []
         previous = [i for i, label in enumerate(labels) if _key(label) == _key(last)]
         if len(previous) != 1:
-            return None
-        matches = set(matches).union(previous)
-    if len(matches) == 1:
-        return labels[next(iter(matches))]
-    return None
+            return []
+        indices.update(previous)
+    return [labels[i] for i in indices]
 
 
 def typed(
@@ -88,23 +88,13 @@ def typed(
         return "note", payload
     if _CLEAR.fullmatch(key):
         return "clear", ""
-    segments = _REPAIR.split(key)
-    kind = None
-    selected = None
-    for segment in segments:
-        match = _REQUEST.fullmatch(segment)
-        if match:
-            kind = "circle" if match.group("circle") else "point"
-            target = match.group("target")
-            if segment.startswith("show me where "):
-                target = re.sub(r" (?:is|are)([?.!]?)$", r"\1", target)
-        elif kind and not _NOTE_COMMAND.match(segment):
-            target = segment
-        else:
-            return _ABSTAIN
-        if _NEGATION.search(target) or _NEXT_ACTION.search(target):
-            return _ABSTAIN
-        selected = _resolve(target, labels, last)
-        if selected is None:
-            return _ABSTAIN
-    return (kind, selected) if kind and selected else _ABSTAIN
+    if len(text) > 2048:
+        return _ABSTAIN
+    names = [(_words(label).replace(" ", ""), label) for label in labels]
+    if _unsafe(text, names):
+        return _ABSTAIN
+    label, head = _locator(text, lambda subjects: _targets(subjects, labels, last, key))
+    if not head or not label:
+        return _ABSTAIN
+    kind = "circle" if re.search(r"\b(?:circle|circling)\b", head[0]) else "point"
+    return kind, label

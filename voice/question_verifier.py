@@ -45,6 +45,70 @@ def _whisper_samples(samples, rate):
     ).astype(np.float32)
 
 
+PARAKEET_ID = "parakeet-tdt-0.6b-v2-int8"
+
+
+def is_parakeet_directory(path):
+    """Identify the distinctive layout; Parakeet verifies every asset at load."""
+    if path is None:
+        return False
+    root = Path(path).expanduser()
+    if not root.is_dir() or not any(
+        (root / f"{name}.int8.onnx").is_file()
+        for name in ("encoder", "decoder", "joiner")
+    ):
+        return False
+    if any((root / name).is_file() for name in _FILES if name.endswith(".onnx")):
+        raise ValueError("Choose a directory containing only one question model.")
+    return True
+
+
+class ParakeetDraftVerifier:
+    """A direct-question reader with no automatic approval score or legacy call path."""
+
+    model_id = PARAKEET_ID
+    draft_only = True
+
+    def __init__(self, path):
+        from duplex.parakeet import Parakeet
+
+        self._engine = Parakeet(Path(path).expanduser())
+        self._lock = Lock()
+
+    def transcribe(self, pcm, rate):
+        import numpy as np
+
+        if (
+            type(pcm) is not bytes
+            or type(rate) is not int
+            or not 8000 <= rate <= 192000
+            or len(pcm) % 2
+            or not rate // 2 <= len(pcm) <= 8 * rate
+        ):
+            return "", None
+        if not self._lock.acquire(blocking=False):
+            return "", None
+        try:
+            # Match the frozen rate adapter evaluated at 16 and 44.1 kHz.
+            if rate != 24000:
+                audio = np.frombuffer(pcm, dtype="<i2")
+                times = np.arange(round(len(audio) * 24000 / rate)) * rate / 24000
+                pcm = (
+                    np.rint(np.interp(times, np.arange(len(audio)), audio))
+                    .astype("<i2")
+                    .tobytes()
+                )
+            return _whisper_text(self._engine.transcribe(pcm)), None
+        finally:
+            self._lock.release()
+
+
+def direct_question_verifier(path):
+    if is_parakeet_directory(path):
+        return ParakeetDraftVerifier(path)
+    return QuestionVerifier(path)
+
+
 class QuestionVerifier:
     """Load a local Whisper file or Zipformer directory once for short endpoints."""
 
@@ -87,6 +151,8 @@ class QuestionVerifier:
 
         if not root.is_dir():
             raise FileNotFoundError(f"Question model path does not exist: {root}")
+        if is_parakeet_directory(root):
+            raise ValueError("Parakeet question drafts require --direct-questions.")
         import sherpa_onnx
 
         paths = {}

@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "typed_only": true,
+  "fixture_sha256": "c48f94c53f73d318f86236c59ea7a619e715163c698a6eb1127db4d6979d9f66",
+  "trials": 40,
+  "correct": {
+    "highlight": 12,
+    "review": 8,
+    "none": 20
+  },
+  "errors": []
+}

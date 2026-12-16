@@ -76,7 +76,8 @@ class CheckTests(unittest.TestCase):
     def test_checked_preview_tracks_both_partial_readings(self):
         self.s._names = [("menu", "Menu"), ("toolbar", "Toolbar")]
         self.s._open_reader = Mock()
-        self.s._quiet = 3
+        self.s._quiet = self.s._preview_rest_frames
+        self.s._preview_levels.extend([0] * self.s._quiet)
 
         def update(scene, free, **kwargs):
             self.s._open_reader.PartialResult.return_value = json.dumps(
@@ -128,6 +129,48 @@ class CheckTests(unittest.TestCase):
         self.assertFalse(any(e.kind == "preview" for e in self.s.poll()))
         self.s._show("find menu and")
         self.assertFalse(any(e.kind == "preview" for e in self.s.poll()))
+
+    def test_resumed_voice_does_not_release_a_label_first_heard_in_a_pause(self):
+        self.s._names = [("menu", "Menu")]
+        self.s._open_reader = Mock()
+
+        def frame(rms, scene, free):
+            self.s._open_reader.PartialResult.return_value = json.dumps(
+                {"partial": free}
+            )
+            self.s._frames += 1
+            self.s._show(scene)
+            self.s._update_endpoint(rms, scene, False)
+
+        frame(3000, "find", "find")
+        for _ in range(3):
+            frame(0, "find menu", "find the")
+        frame(0, "find menu", "find menu")
+        # The decoder can repeat its last partial while processing new audio.
+        for _ in range(7):
+            frame(2200, "find menu", "find menu")
+        frame(1800, "find menu or", "find menu or")
+        self.assertFalse(any(e.kind == "preview" for e in self.s.poll()))
+
+    def test_revised_opening_waits_but_a_corroborated_repair_can_redirect(self):
+        self.s._names = [("menu", "Menu"), ("toolbar", "Toolbar")]
+        self.s._open_reader = Mock()
+        self.s._show("finding")
+        self.s._open_reader.PartialResult.return_value = '{"partial":"find menu"}'
+        for frame in range(5):
+            self.s._frames = frame
+            self.s._show("find menu")
+        self.assertFalse(any(e.kind == "preview" for e in self.s.poll()))
+        revised = "find menu actually toolbar"
+        self.s._open_reader.PartialResult.return_value = json.dumps(
+            {"partial": revised}
+        )
+        for frame in (5, 6):
+            self.s._frames = frame
+            self.s._show(revised)
+        self.assertEqual(
+            [e.text for e in self.s.poll() if e.kind == "preview"], ["Toolbar"]
+        )
 
     def test_soft_speech_resuming_at_the_endpoint_restarts_quiet_guard(self):
         # Fade into a steady pause after a loud request. The next word can
@@ -226,6 +269,43 @@ class NoisyAudioTests(unittest.TestCase):
                     [e.text for e in events if e.kind == "preview"],
                     ["Menu", "Toolbar"],
                 )
+
+    def test_reviewed_direct_preview_precedes_clearing_by_visible_packets(self):
+        from vosk import Model, SetLogLevel
+
+        from voice.test_followup import synthesize_question
+
+        from .review_stream import ReviewStream
+        from .stream_types import Scene
+
+        SetLogLevel(-2)
+        model = Model(os.environ["GLIDE_VOSK_MODEL"])
+        clip = synthesize_question(24000, "show the toolbar", "slt")
+        scene = Scene(1, b"", ("Menu", "Toolbar", "Calendar", "Settings"))
+        verifier = Verifier()
+        verifier.go.set()
+        verifier.output = ("Show the toolbar", "Toolbar")
+        for offset_ms in (0, 35):
+            with self.subTest(offset_ms=offset_ms):
+                stream = ReviewStream(model, verifier, consent=True)
+                self.addCleanup(stream.close)
+                stream.scene(scene)
+                pcm = bytes(48 * offset_ms) + clip
+                shown = cleared = None
+                for i in range(0, len(pcm), 2400):
+                    stream.audio(pcm[i : i + 2400].ljust(2400, b"\0"))
+                    for event in stream.poll():
+                        if event.kind == "preview" and event.text == "Toolbar":
+                            shown = i
+                        elif (
+                            event.kind == "clear"
+                            and shown is not None
+                            and cleared is None
+                        ):
+                            cleared = i
+                self.assertIsNotNone(shown)
+                self.assertIsNotNone(cleared)
+                self.assertGreaterEqual(cleared - shown, 2 * 2400)
 
     def test_short_requests_and_controls_over_stationary_background(self):
         import numpy as np

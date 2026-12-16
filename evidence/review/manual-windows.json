@@ -1,0 +1,17 @@
+{
+  "browser_version": "159.0.4402.55",
+  "synthetic": true,
+  "pause_ms": 2500,
+  "mic_off_at_finish": true,
+  "silent_refused": true,
+  "escape_cancelled": true,
+  "late_cancellation": true,
+  "stop_after_finish": true,
+  "keyboard_finish": true,
+  "full_queue_keeps_end_marker": true,
+  "cancelled_finish_gestures_keep_mic_off": true,
+  "corrected_target": true,
+  "finish_to_review_ms": 2294,
+  "clicks_before_approval": 0,
+  "clicks_after_approval": 1
+}

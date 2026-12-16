@@ -28,6 +28,9 @@ class CheckFailure(Exception):
 
 
 async def check(args):
+    from voice.question_verifier import is_parakeet_directory
+
+    review_only = args.direct_questions and is_parakeet_directory(args.question_model)
     if args.question_model:
         # Native bindings must survive the per-trial sys.modules patch.
         import importlib
@@ -131,14 +134,36 @@ async def check(args):
                         await page.click("#ask")
                         assert await asyncio.to_thread(device.rendered.wait, 8)
 
+                        before_spoken = submissions
                         stage = "interrupt playback with spoken question"
                         await asyncio.to_thread(feed, device, "followup-question")
                         assert await asyncio.to_thread(device.interrupted.wait, 2)
 
+                        if review_only:
+                            stage = "review Parakeet wording before any answer"
+                            await wait(
+                                "at('edit').textContent==='Review wording' && !at('edit').hidden"
+                            )
+                            assert (
+                                await page.text_content("#draft")
+                                == "what is on the screen"
+                            )
+                            assert await page.text_content("#reply") == ""
+                            assert submissions == before_spoken
+                            await page.click("#edit")
+                            assert (
+                                await page.input_value("#revision")
+                                == "what is on the screen"
+                            )
+                            assert submissions == before_spoken
+                            await page.click("#retry")
                         stage = "show recognized question and answer"
                         await wait(
                             "at('draft').textContent==='what is on the screen' && at('reply').textContent.includes('Export')"
                         )
+
+                        if review_only:
+                            assert submissions == before_spoken + 1
 
                         stage = "open and discard question correction"
                         await page.click("#edit")
@@ -290,6 +315,7 @@ async def check(args):
         "question_verifier": bool(args.question_model),
         "cross_check": args.cross_check,
         "direct_questions": args.direct_questions,
+        **({"spoken_draft_required_explicit_submit": True} if review_only else {}),
         "revocation_clears_suggestions": True,
         "escape_cleared": True,
         "capture_closed": True,

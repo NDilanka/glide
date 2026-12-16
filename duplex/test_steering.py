@@ -184,3 +184,62 @@ class SteeringTests(TestCase):
         finally:
             stream.close()
             self.assertTrue(stream.wait_closed())
+
+    def test_end_marker_and_sequence_are_ordered(self):
+        p = self.start()
+        calls = []
+        p.audio = lambda pcm: calls.append(pcm)
+        p.finish_input = lambda: calls.append("end")
+        for i in range(3):
+            self.assertTrue(self.s.send(1, i, bytes([i]) * 2400))
+        self.assertTrue(self.s.finish_input(1, 3))
+        wait(lambda: len(calls) == 4)
+        self.assertEqual(calls, [bytes([i]) * 2400 for i in range(3)] + ["end"])
+        self.assertFalse(self.s.send(1, 4, PCM))
+        self.assertEqual(self.s.poll(), [Update("gap", revision=1)])
+
+    def test_finish_does_not_displace_audio_in_a_full_queue(self):
+        p = self.blocked()
+        calls = []
+        p.audio = lambda pcm: calls.append(pcm[0])
+        p.finish_input = lambda: calls.append("end")
+        for i in range(1, Steering.MAX_BLOCKS + 1):
+            self.assertTrue(self.s.send(1, i, bytes([i]) * 2400))
+        self.assertTrue(self.s.finish_input(1, Steering.MAX_BLOCKS + 1))
+        p.release.set()
+        wait(lambda: len(calls) == Steering.MAX_BLOCKS + 1)
+        self.assertEqual(calls, [*range(1, Steering.MAX_BLOCKS + 1), "end"])
+
+    def test_repeated_end_invalidates_queued_finish(self):
+        p = self.blocked()
+        finished = Event()
+        p.finish_input = finished.set
+        self.assertTrue(self.s.finish_input(1, 1))
+        self.assertFalse(self.s.finish_input(1, 2))
+        p.release.set()
+        self.assertTrue(p.closed.wait(1))
+        self.assertFalse(finished.is_set())
+        self.assertEqual(self.s.poll(), [Update("gap", revision=1)])
+
+    def test_stop_discards_queued_finish(self):
+        p = self.blocked()
+        finished = Event()
+        p.finish_input = finished.set
+        self.assertTrue(self.s.finish_input(1, 1))
+        self.s.stop()
+        p.release.set()
+        self.assertTrue(p.closed.wait(1))
+        self.assertFalse(finished.is_set())
+        self.assertEqual(self.s.poll(), [Update("stopped", revision=1)])
+
+    def test_unsupported_provider_and_empty_turn(self):
+        self.start()
+        self.assertFalse(self.s.finish_input(1, 0))
+        self.assertEqual(self.s.poll(), [Update("gap", revision=1)])
+        p = self.start(2)
+        self.assertFalse(self.s.finish_input(1, 0))
+        p.release.set()
+        self.assertTrue(self.s.send(2, 0, PCM))
+        self.assertTrue(self.s.finish_input(2, 1))
+        self.assertTrue(p.closed.wait(1))
+        self.assertEqual(self.s.poll(), [Update("error", revision=2)])

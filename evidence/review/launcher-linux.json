@@ -1,0 +1,139 @@
+{
+  "panels": {
+    "reviewed": {
+      "title": "Glide",
+      "audio_controls": true
+    },
+    "live": {
+      "title": "Glide   /   Live lab",
+      "audio_controls": true
+    },
+    "observer": {
+      "platform": "Linux",
+      "browser": "Chromium",
+      "source": "generated canvas video stream",
+      "unique_match": true,
+      "duplicate_refused": true,
+      "changed_view_discarded": true,
+      "stop_discards_late_reply": true,
+      "whole_display_refused": true,
+      "unchanged_skipped": true,
+      "cropped_pixels_only": true,
+      "outside_region_ignored": true,
+      "preview_coordinates_verified": true,
+      "selection_discards_late_reply": true,
+      "resize_requires_new_scope": true
+    },
+    "workbench": {
+      "verified": true,
+      "pace_edit_invalidated": true,
+      "progress_verified": true,
+      "english_result": {
+        "text": "Agenda",
+        "order": [
+          "Done",
+          "Draft",
+          "Review"
+        ],
+        "scroll": 100
+      },
+      "partial_english_refused": true,
+      "stale_workspace_denied": true,
+      "unexpected_key_cancelled_drag": true,
+      "held_button_released": true,
+      "operations": [
+        "move",
+        "click",
+        "select_all",
+        "type",
+        "select_all",
+        "copy",
+        "click",
+        "type",
+        "paste",
+        "drag",
+        "scroll"
+      ],
+      "result": {
+        "text": "Ready for review. Ready for review.",
+        "order": [
+          "Done",
+          "Draft",
+          "Review"
+        ],
+        "scroll": 118
+      },
+      "edit_invalidated": true,
+      "replay_denied": true,
+      "stopped_mid_type": true,
+      "browser": "Chromium",
+      "headed": false,
+      "browser_version": "160.0.8195.19",
+      "network_attempts": 0
+    },
+    "web": {
+      "synthetic": true,
+      "browser_version": "160.0.8195.19",
+      "app_mic_denied": true,
+      "escape_during_preview": true,
+      "changed_then_restored_blocked": true,
+      "stale_approval_blocked": true,
+      "corrected_preview": true,
+      "outline_aligned": true,
+      "tracks_stopped": true,
+      "keyboard_approval": true,
+      "direct_proposal": true,
+      "paused_correction": true,
+      "paused_veto": true,
+      "permission_denial_blocked": true,
+      "cue_after_audio": true,
+      "permission_focus_return": true,
+      "listening_blur_stopped": true,
+      "track_loss_blocked": true,
+      "clicks_before_approval": 0,
+      "clicks_after_approval": 1,
+      "toolbar_verified": true
+    },
+    "downloads": {
+      "synthetic": true,
+      "manual_veto": true,
+      "automatic_correction": true,
+      "queue_reordered": true,
+      "approved_transfer_superseded": true,
+      "files_before_corrected_save": 0,
+      "files_saved": 1,
+      "saved_bytes_verified": true,
+      "capture_closed": true
+    },
+    "steering": {
+      "follow_moved_label": true,
+      "follow_missing_label_cleared": true,
+      "typed_switch": true,
+      "reference_circle": true,
+      "note_and_clear": true,
+      "unsafe_action_refused": true,
+      "takeover_and_explicit_resume": true,
+      "browser": "160.0.8195.19",
+      "synthetic": true,
+      "initial_mic_off": true,
+      "monitor_refused": true,
+      "repair_on_card": true,
+      "repair_on_window": true,
+      "escape_to_checked_ms": 10.2,
+      "view_change_revoked_and_resumed": true,
+      "share_loss_stopped": true,
+      "stopped_during_preview": true,
+      "tracks_ended": true,
+      "errors": 0
+    },
+    "conversation": {
+      "passed": true,
+      "synthetic_video": true,
+      "monitor_rejected": true,
+      "ocr_review": true,
+      "changed_view_cleared": true,
+      "escape_revoked": true
+    }
+  },
+  "setup": "Local planner model verified.\nVoice controls available. Microphone off."
+}

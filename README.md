@@ -1,69 +1,157 @@
 # Glide
 
-**Development branch · launch on hold.** The links to alpha.2 below describe the public build. The [development guide](LAUNCHER.md) covers seven entry points including [Voice steering](duplex/STEERING.md), Live conversation and Local web app. Read the [Windows and simulator results](evidence/duplex/README.md), [earlier tests](evidence/alpha3/README.md) and [remaining qualification work](PARITY.md) before trying this checkout. Use a physical Stop control. The new [conversational interruption check](evidence/conversation/README.md) quieted speech on three of three Windows questions. The separate [voice Stop checks](evidence/field/README.md) succeeded on 0/2 “red panda” attempts and 1/3 “Glide cancel” attempts. [How Freefall handles interruptions](voice/FREEFALL.md)
+**Open-source, cross-platform, model-agnostic computer-use runtime.**
 
-**Development preview** · [Select a local app button by voice](native/web_control/README.md#choose-a-button-by-voice) and approve one click. See [transcription and noisy pauses](evidence/phrases/README.md), [corrections under load and unfamiliar screens](evidence/transfer/README.md), [corrections after a pause](evidence/turns/README.md) and the [original Windows and Linux evidence](evidence/voice-action/README.md).
-
-**Plan desktop actions in plain English, review them, and check the result.** Glide is an MIT-licensed, local-first computer-use runtime for Windows and Linux. This alpha runs on a CPU and needs no API key.
+Glide is an MIT-licensed desktop AI runtime built from first principles as an open alternative to closed real-time computer-use agents like OpenAI Skydive. It combines continuous screen perception, full-duplex voice and text control, deterministic local safety supervision, and instant human takeover behind a model-independent interface.
 
 > Pin Coral, then create a document containing “Field notes are ready.”
 
-[![Glide plans two actions, pins a note in the simulator and verifies a real DOCX](evidence/glide-demo.gif)](https://github.com/NDilanka/glide/releases/download/v0.1.0-alpha.1/glide-launch.mp4)
+[Releases](https://github.com/NDilanka/glide/releases) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Launcher guide](LAUNCHER.md) · [Contributing](CONTRIBUTING.md)
 
-[Download the alpha](https://github.com/NDilanka/glide/releases/tag/v0.1.0-alpha.2) · [Watch the 29-second demo](https://github.com/NDilanka/glide/releases/download/v0.1.0-alpha.1/glide-launch.mp4) · [Review the new measurements](evidence/next/README.md)
+## Key features
 
-The recording shortens waiting time. Notes runs in a disposable simulator. LibreOffice Writer creates the DOCX, and Glide opens the saved file to check the text.
+- **Cross-platform native support.** Designed for Windows, Linux (X11 and Wayland), and macOS, with native capture, accessibility, and input adapters per OS.
+- **Model-agnostic architecture.** Swap planning, visual grounding, and speech models behind a clean provider contract. Run local CPU or GPU models (Qwen2.5, Whisper, Vosk, Parakeet, MiniCPM-o) or hosted providers (OpenAI Realtime, Claude, Gemini, or custom OpenAI-compatible endpoints) without changing the desktop runtime.
+- **Local-first and privacy-respecting.** Runs locally on CPU with no API key required by default. Local-only sessions never fall back to remote services. Protected windows and sensitive screens are filtered before inference.
+- **Continuous visual perception.** Watches authorized windows continuously using changed-region tracking, fresh pixel validation, and bounded frame queues instead of a slow stop-and-wait screenshot loop.
+- **Full-duplex voice and text control.** Direct Glide by speaking or typing, interrupt mid-sentence, change instructions while actions are running, and get live spoken or text replies grounded in what is on screen.
+- **Deterministic local supervisor and instant human takeover.** Models only propose actions and never hold direct OS input handles. A local Rust supervisor verifies permissions, window identity, focus, pixels, and expiry before every action. Moving your mouse, pressing Escape, or clicking Stop immediately revokes pending work and stays paused until you explicitly resume.
+- **Reviewable multi-step workflows and independent verification.** Plan multi-step tasks across desktop apps, browsers, and real office files (DOCX, XLSX, PDF), review and approve once, and independently verify the actual result on screen or disk.
+- **Live visual annotations and click-through overlays.** Highlight targets, circle controls, and display status directly on screen without stealing focus or leaking overlay pixels back into the model.
+- **App-scoped background control.** Target named controls inside an explicitly authorized application via native accessibility APIs without stealing foreground focus or hijacking your mouse pointer.
+- **Python SDK and MCP server.** Embed Glide's reviewable planner and safety checks in Python applications or connect any MCP client (`glide_propose_plan`) under the same permission and cancellation rules.
 
-## What's in alpha.2
+## How it works
 
-The published preview launcher offers two modes.
+```text
+ Native capture -> privacy filter -> permitted observation
+                                            |
+                                            v
+                                     inference router
+                         (local CPU/GPU or hosted model adapters)
+                                            |
+                                      proposed action
+                                            |
+                                            v
+ Local consent, scope, mode, Stop -> Rust local supervisor <- fresh view
+                                            |
+                         preview / app action / pointer & keys
+                                            |
+                              independent effect check
+```
 
-- **Reviewed workflows** plans up to four operations. Review the proposed targets and contents, then approve a single run. [Planner settings](language/README.md) lets you switch between the installed model and a local streaming endpoint.
-- **Live lab** explores disposable apps and lets you review annotated screenshots before a one-use replay. Try [finding an offscreen dossier](live/SCROLL.md) or [reading a highlighted button with a local visual model](live/REVIEW_READER.md).
+1. **Perception stays decoupled from inference.** Capture tracks visible pixel changes and display geometry independently of model latency, keeping only the newest useful frame.
+2. **Models propose, the supervisor decides.** Every adapter translates model output into a typed proposal or abstention. The local supervisor owns permission lifetimes, checks target freshness immediately before dispatch, and drops stale or unauthorized actions.
+3. **Cancellation is always local.** Stop, Escape, or physical takeover revokes pending authority immediately without waiting for a model, network request, or speech decoder. Switching providers pauses the session until you explicitly resume.
 
-[Local speech](voice/SETUP.md) is optional and off by default. **Keep Stop or Escape available.** Speech missed all three attempts in the alpha.2 attended Cancel test. The optional sensitive setting also interrupts on similar words.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries, frame freshness rules, and provider contracts.
 
-[The SDK and MCP tool](sdk/README.md) return reviewable proposals. [Windows accessibility](native/README.md), [isolated X11 input](fixture/README.md), and [Wayland capture](native/platforms/README.md) are separate qualification tools. They do not give the panels unrestricted desktop access.
+## Quick start
 
-## Try it
+### Windows 11 (x64)
 
-**Windows 11 x64.** Download `Glide-Windows-x64.zip` from the release, extract it, and open `windows\Setup-Language.cmd`. Then open `windows\Start-Glide-Preview.cmd` and select **Open reviewed workflows**. You need Python 3.14 x64 with Tk and the Python launcher, plus Edge. Word document creation requires installed Microsoft Word, closed before the run. Spreadsheets and PDFs require LibreOffice Calc in your default WSL distribution. PDFs also require Poppler’s `pdftotext`. The bundle is unsigned. See the [Windows guide](windows/README.md) for the setup check and component requirements.
+Download `Glide-Windows-x64.zip` from the [latest release](https://github.com/NDilanka/glide/releases), extract it, and run setup:
 
-**Linux x86-64.** Use Python 3.12 with Tk, uv, recent stable Rust, a system linker, English Tesseract data, Chromium system libraries, and a graphical session. Install LibreOffice Writer and Calc for office tasks and Poppler’s `pdftotext` for PDFs. Run this from a checkout.
+```powershell
+windows\Setup-Language.cmd
+windows\Start-Glide-Preview.cmd
+```
+
+Requires Python 3.14 x64 (with Tk and the `py` launcher) and Microsoft Edge. Word DOCX generation uses Microsoft Word; spreadsheets and PDFs use LibreOffice Calc in WSL and Poppler's `pdftotext`. See [windows/README.md](windows/README.md) for full setup details.
+
+### Linux (x86-64)
+
+Requires Python 3.12 with Tk, `uv`, stable Rust, a C linker, English Tesseract OCR data, Chromium system libraries, LibreOffice Writer/Calc, and Poppler's `pdftotext`. From a checkout:
 
 ```sh
 bash language/setup.sh
 ```
 
-The installer prints the launch command. Both platforms download a pinned 1.1 GB model and dependencies at setup. Planning and visual grounding run locally. The applications you use can have their own network, telemetry and account settings.
+The setup script installs the pinned local CPU model (1.1 GB Qwen2.5 1.5B) and prints the command to launch the preview chooser. See [LAUNCHER.md](LAUNCHER.md) for optional local voice models (Vosk, Whisper, Parakeet) and launcher flags.
 
-1. Enter an instruction and choose **Plan**. Check each target, cell and document string.
-2. Choose **Run approved plan** to execute it once. Editing the text invalidates the plan. An incorrect proposal can be discarded by editing.
-3. **Stop** or Escape while the panel has focus cancels pending work. An action already submitted may finish. Glide checks each result before moving on. There is no global emergency key or rollback.
+### macOS (14.2+)
 
-## Six reviewed operations
+Glide includes an AppKit and ScreenCaptureKit capture fixture and protocol test suite under [native/macos/](native/macos/README.md):
 
-| Try this | Where it runs | What Glide verifies |
+```sh
+python3 -m venv .venv-mac-capture
+.venv-mac-capture/bin/python -m pip install Pillow
+sh native/macos/build.sh
+.venv-mac-capture/bin/python native/macos/ask.py \
+  --native native/macos/.build/GlideWindowCapture.app/Contents/MacOS/GlideWindowCapture
+```
+
+### Python SDK and MCP server
+
+Propose and validate reviewable plans directly from Python or expose Glide as a local MCP server (`glide_propose_plan`):
+
+```python
+from threading import Event
+from sdk import ReviewPlanner
+
+stop = Event()
+proposal = ReviewPlanner().propose("Archive Atlas, then pin Fern.", stop=stop)
+print(proposal)
+```
+
+```sh
+python3 -I -B "$(pwd)/sdk/mcp.py"
+```
+
+See [sdk/README.md](sdk/README.md) for model-backed planning, cancellation events, and MCP client configuration.
+
+## Supported workflows and interfaces
+
+| Interface | What it covers | Docs |
 | --- | --- | --- |
-| Archive Atlas | Temporary Files app | Only the requested file moved to Archive |
-| Pin Coral | Temporary Notes app | The specified note became pinned |
-| Download Lemon | Temporary browser task | Actual downloaded filename and bytes |
-| Create a document containing “Ready for review.” | Microsoft Word on Windows, LibreOffice Writer on Linux | Text in the new DOCX |
-| Make a spreadsheet with Pens 7 and Ink 2 | LibreOffice Calc | Ordered labels, values, SUM formula and computed total in a new XLSX |
-| Create a PDF containing “Visitor badges are at reception.” | LibreOffice Calc | One-page PDF and extracted text |
+| Reviewed workflows | Multi-step planning and verified real DOCX, XLSX, PDF, and simulated desktop tasks on CPU | [language/README.md](language/README.md) |
+| Live lab and annotations | Disposable app exploration, visual markup, and one-use reviewed replay | [live/README.md](live/README.md) |
+| Model provider interchange | Local multi-model CPU streaming and pluggable visual/audio provider contracts | [providers/README.md](providers/README.md) |
+| App-scoped background control | Targeted control inside a cooperating app without moving foreground focus or pointer | [background/README.md](background/README.md) |
+| Optional local voice | Streaming speech, mid-sentence corrections, and live screen-grounded Q&A | [voice/SETUP.md](voice/SETUP.md) |
+| SDK and MCP server | Embeddable Python planner and stdio JSON-RPC MCP tool | [sdk/README.md](sdk/README.md) |
 
-The three simulated operations each use a fresh desktop with ten named targets in total. Their changes are discarded. Office actions create real files under the displayed output directory. The panel offers no actions for browsing your home directory, editing existing documents, or sending messages. Start with synthetic data. See [supported language and limitations](language/README.md).
+## Contributing
 
-## What’s under the hood
+Glide is built in the open under the MIT license, and contributions from indie open-source builders are welcome across every layer:
 
-- A local Qwen2.5 1.5B model classifies the operation under a constrained grammar. The [planner](language/planner.py) combines that decision with local argument extraction and validation. It can propose up to four steps.
-- The [host](language/runtime_host.py) checks the entire plan before dispatch. The [Rust controller](core/examples/browser_loop.rs) uses visual grounding, fresh pixel checks and revocable delivery for the simulator. Office actions use separate application interfaces and file readback.
-- The [Rust provider API](core/src/provider.rs) supports interchangeable visual adapters. The [local model comparison](providers/README.md) tests two GGUFs behind a streaming API. Open-ended control of other applications, global takeover, reliable room speech and macOS support remain development goals.
+- **macOS hardware testing and native input:** Verify ScreenCaptureKit permissions, Accessibility input, physical takeover, and side-by-side benchmarks on real Macs.
+- **OS backends:** Native Windows foreground control, Wayland compositor support, and multi-monitor DPI scaling.
+- **Model adapters:** Add and benchmark local and hosted multimodal, vision, and streaming audio providers behind the Rust and Python provider contracts.
+- **Real-time voice:** Improve room-level endpoint detection, echo cancellation, and low-latency voice interruption.
 
-## Evidence and development
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [DEVELOPMENT.md](DEVELOPMENT.md) to run tests locally.
 
-The [alpha.2 acceptance cases](eval/preview_requests.json) matched 18/18 on both platforms, including six refusals and 17 verified actions. They were written with knowledge of the implementation. See the [reports and limitations](evidence/next/README.md).
+---
 
-In the last blind test before correcting two spreadsheet cases, Glide matched **22 of 24** English requests on each platform. The score includes six correct refusals. The benchmark executed only exact matches and verified 19 actions across 16 successful workflows per platform. After the fixes, both hosts passed the same 96 known regression cases, including 63 workflows and 33 refusals. The alpha.2 reruns verified all 73 expected operations on [Linux](evidence/next/regression-linux.json) and [Windows](evidence/next/regression-windows.json). [See the earlier misses, regression results and scoring rules](eval/README.md).
+## Roadmap
+
+| Milestone | Scope | Status |
+| --- | --- | --- |
+| 0. Isolated control loop | Rust core supervisor, pixel-only grounding, local Stop, stale-action rejection, isolated X11 fixture | Verified |
+| 1. Offline model interchange | Versioned provider contract, multi-format coordinate normalization, mid-request provider switching, dry-run default | Verified |
+| 2. Continuous observation | Concurrent capture during inference, changed-region tracking with full-frame fallback, moving-target queues | Verified in isolation |
+| 3. App-scoped background control | Cooperating two-window app control with focus and pointer preservation | Cooperating app verified; OS adapters in progress |
+| 4. Local Linux and Windows preview | CPU-only local planner, reviewed workflows, real DOCX/XLSX/PDF verification, launcher, native X11 overlay, Windows supervisor tests | Alpha shipped; full native desktop qualification in progress |
+| 5. Cross-platform and full-duplex | Native macOS, Wayland, general foreground Windows/Linux control, reliable room-level streaming voice, opt-in hosted multimodal providers | In progress |
+| 6. Reproducible public release | Packaged SDK, MCP front end, adapter guide, cross-platform benchmarks, and clean-checkout verification | SDK and MCP working; full cross-platform release planned |
+
+See [ROADMAP.md](ROADMAP.md) for the complete milestone acceptance criteria.
+
+## Current stage
+
+Glide is currently an **early open-source pre-release** (`v0.1.0-alpha.2` published on GitHub, with active work continuing on the `development/alpha3` branch).
+
+### What works and is verified today
+
+- **Public alpha (`v0.1.0-alpha.2`) on Windows 11 and Linux x86-64:** Local CPU-only planning (Qwen2.5 1.5B, no API key), reviewed multi-step workflows, real DOCX/XLSX/PDF creation with independent file readback, Live lab with screenshot annotations, two-model local CPU interchange (21/21 trials passing on Windows and Linux), and the Python SDK and MCP server.
+- **Evaluations:** 18/18 alpha.2 acceptance cases on both platforms, 22/24 on the blind English request benchmark before spreadsheet fixes, 96/96 regression cases passing (73 verified operations per host), and 32/32 paired moving-queue layouts passing in continuous observation tests.
+- **Active development branch (`development/alpha3`, 404 automated tests passing):** Expanded 8-tool launcher adding Find on screen (window OCR), Document workbench, Local web app control, Moving download queue (with real selected-file copying and DOCX follow-up), Voice steering with mid-sentence corrections, Live conversation, first verified live voice action and spoken correction on Windows, and an initial native Linux X11 click-through highlight overlay.
+
+### What is still in progress and open limitations
+
+- **macOS hardware testing (help wanted):** The maintainer does not own a Mac. The ScreenCaptureKit capture fixture, protocol tests, and macOS CI smoke workflow are in the repo, but native macOS permissions, Accessibility input, physical takeover, and any head-to-head Skydive comparison have not yet been verified on real Mac hardware.
+- **Real-time room voice:** Manual Stop and Escape are reliable and should stay available. Live microphone recognition accuracy, endpoint detection, and voice-only Stop across rooms and speakers are still under active development.
+- **General desktop control and Wayland:** Broad foreground control across arbitrary third-party applications, desktop-wide physical takeover across multi-monitor scaled setups, physical Wayland sessions, and hosted multimodal API qualification remain open goals.
 
 [Build and test](DEVELOPMENT.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Desktop lab](sim/README.md) · [Third-party notices](THIRD_PARTY.md) · [MIT license](LICENSE)

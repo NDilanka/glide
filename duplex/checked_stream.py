@@ -47,6 +47,8 @@ class CheckedStream(LocalStream):
     """Single in-flight verification. Never block incoming speech or control."""
 
     _conversational_grammar = True
+    # A label first agreed during a pause waits for a settled noise floor.
+    _preview_rest_frames = 6
 
     def __init__(self, model, verifier, *, consent):
         self._verifier = verifier
@@ -100,14 +102,20 @@ class CheckedStream(LocalStream):
         self._last_words = ""
         self._agreed_preview = ""
         self._agreed_since = 0
+        self._preview_opening = ""
+        self._wait_for_rest = False
+        self._preview_levels = deque(maxlen=self._preview_rest_frames)
 
     def _preview_label(self, text, *, finished):
         # A new preview in the very same batch as "Checking speech" cannot
         # guide the user. The completed turn gets a separate verified decision.
         if finished:
             return self._preview
+        if not self._preview_opening:
+            self._preview_opening = text.lstrip().partition(" ")[0]
         label, requested = _reading(text, self._names)
         agreed = ""
+        other = ""
         if label and requested and not _unsafe(text, self._names):
             partial = json.loads(self._open_reader.PartialResult()).get("partial", "")
             other = " ".join(
@@ -130,18 +138,42 @@ class CheckedStream(LocalStream):
                         and _reading(parts[-1].strip(), self._names)[0] == label
                     ):
                         agreed = label
+        # A prefix that became intelligible only after speech stopped can be
+        # the first half of a cancellation. Resuming speech must not release
+        # that stale label merely because enough wall time has elapsed.
+        limit = max(120, 1.4 * self._ambient)
+        at_rest = (
+            self._quiet >= 2
+            and len(self._preview_levels) >= 2
+            and max(self._preview_levels[-2], self._preview_levels[-1]) <= limit
+        )
+        precise = bool(
+            agreed and text == other and text.split()[0] == self._preview_opening
+        )
         if agreed != self._agreed_preview:
             self._agreed_preview = agreed
             self._agreed_since = self._frames
-        # Deliver both reads at a short pause. In continuous speech, wait
-        # 200 ms in case the matching prefix grows into a compound request.
-        if (
-            agreed == self._preview
-            or self._quiet >= 3
-            or self._frames - self._agreed_since >= 4
-        ):
+            self._wait_for_rest = at_rest
+        if not agreed or agreed == self._preview:
             return agreed
-        return ""
+        age = self._frames - self._agreed_since
+        if _REPAIR.search(text) and _REPAIR.search(other):
+            return agreed if age >= 1 or self._quiet >= 3 else ""
+        if at_rest and not precise:
+            self._wait_for_rest = True
+        if self._wait_for_rest:
+            if (
+                self._quiet < self._preview_rest_frames
+                or len(self._preview_levels) < self._preview_rest_frames
+            ):
+                return ""
+            levels = sorted(self._preview_levels)
+            # Ignore isolated dips but keep a rising syllable out of the gap.
+            settled = levels[-1] <= min(limit, max(2, 1.75 * levels[len(levels) // 4]))
+            return agreed if settled else ""
+        # Verbatim live agreement gets the fast path when the request opening
+        # has survived revisions. Otherwise wait through another decoder update.
+        return agreed if age >= (4 if precise else 7) else ""
 
     def _end_of_turn(self, rms, text, endpoint):
         ended = self._update_endpoint(rms, text, endpoint)
@@ -170,6 +202,7 @@ class CheckedStream(LocalStream):
         )
 
     def _update_endpoint(self, rms, text, endpoint):
+        self._preview_levels.append(rms)
         # A decoder segment can end while the speaker is still talking.
         # Also accept a sustained fall relative to speech volume in a noisy room.
         self._peak = max(self._peak, rms)
@@ -191,6 +224,9 @@ class CheckedStream(LocalStream):
             or (bool(text) and endpoint and self._quiet >= 8 and self._stable >= 8)
         )
 
+    def _verification_pcm(self):
+        return b"".join(self._speech_frames)
+
     def _complete(self, transcript, other, label):
         # Superseding the decision invalidates its job even if inference is
         # already in native code. Never launch concurrent calls on one model.
@@ -206,7 +242,7 @@ class CheckedStream(LocalStream):
                 args=(
                     self._job,
                     self._verifier,
-                    b"".join(self._speech_frames),
+                    self._verification_pcm(),
                     self._labels,
                 ),
                 daemon=True,

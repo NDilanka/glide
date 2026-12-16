@@ -1,14 +1,34 @@
 <!doctype html><meta charset="utf-8"><title>Glide · Reviewed app control</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#172f35;font:15px/1.45 system-ui}main{padding:14px 20px}h1{font-size:20px;margin:0 0 6px}p{margin:5px 0}button,input{font:inherit;border:1px solid #91a2a4;border-radius:5px;padding:5px 10px}input{width:min(60vw,740px)}button{cursor:pointer}#run{background:#164f4c;color:white}#available{max-height:3em;overflow:auto}iframe{width:100%;height:65vh;border:0;box-shadow:0 -1px #a0b1b0;background:white}#review{white-space:pre-line}
+#manual-option{margin-left:8px;font-size:14px}
+#manual-option input{width:auto;vertical-align:middle;accent-color:#164f4c}
+#voice-done{background:#174f4b;color:white;min-width:188px}
+#voice-done:disabled{background:#e6f3ef;color:#354747}
+button:focus-visible,input:focus-visible{outline:3px solid #1c6bba;outline-offset:2px}
 #outline{position:fixed;pointer-events:none;z-index:5;border-radius:5px;outline-offset:2px}
 #speak{background:#e6f3ef;color:#12453a}#speak:disabled{color:#354747}
+#choices{width:min(26rem,90vw);max-height:70vh;overflow:auto;color:inherit;border:1px solid #91a2a4;border-radius:8px;padding:16px}
+#choices::backdrop{background:#172f354d}#choices h2{font-size:18px;margin:0 0 8px}
+#choice-list{display:grid;gap:6px;margin-top:12px}#choice-list button{text-align:left;overflow-wrap:anywhere}
 #run:disabled{opacity:.45}#stop{background:#852f33;color:white}
 </style><main>
 <h1>Reviewed app control</h1><p id="scope"></p>
 <label for="request">Instruction</label> <input id="request" placeholder='Click "Options" then select "Blue" from "Color"'>
 <button id="prepare">Review</button> <button id="run" disabled>Run this step</button> <button id="stop">Stop</button>
 <button id="speak" hidden title="Turn on local speech for one button request. Confirm the click separately.">Choose button by voice</button>
+<button id="voice-done" hidden disabled title="Turn off the microphone and check your request. No action runs.">Done speaking</button>
+<span id="manual-option" hidden>
+<label><input type="checkbox" id="manual"> Wait for Done speaking</label>
+<label title="Wait up to 0.6 seconds longer in steady room noise. Use for a single request."><input type="checkbox" id="extended"> More time for pauses</label>
+</span>
+<button id="choose" hidden aria-haspopup="dialog" aria-controls="choices">Choose from list</button>
+<dialog id="choices" aria-labelledby="choice-heading" aria-describedby="choice-help">
+<h2 id="choice-heading">Choose a button to review</h2>
+<p id="choice-help">Choose a visible button, then check its outline before pressing Run.</p>
+<button id="choice-stop" autofocus>Cancel</button>
+<div id="choice-list" role="group" aria-label="Available app buttons"></div>
+</dialog>
 <div id="outline" hidden></div>
 <p id="help">Use click “Label”, fill “Label” with “Text”, or select “Option” from “Label”. Type straight quotation marks and join steps with “then”.</p>
 <p id="review" aria-live="polite">Enter an instruction to review.</p><p id="available"></p>
@@ -16,16 +36,66 @@
 <script>
 let task='', generation=0, armed=false, planning=false;
 const by=id=>document.getElementById(id);
-function cancel(reason){window.voice?.clear();generation++;armed=false;planning=false;task='';by('run').disabled=true;by('review').textContent=reason;}
+let choiceIndex=null;
+function closeChoices(){
+  if(by('choices').open)by('choices').close();
+  by('choice-list').replaceChildren();
+  choiceIndex=null;
+}
+function cancel(reason){closeChoices();window.voice?.clear();generation++;armed=false;planning=false;task='';by('run').disabled=true;by('review').textContent=reason;}
 by('prepare').onclick=()=>{cancel('Reading the current controls…');planning=true;task='prepare'};
-by('run').onclick=()=>{if(armed){task='run';by('run').disabled=true}};
+function enableRun(g){
+  const previous=by('run'), button=previous.cloneNode(true);
+  previous.replaceWith(button);
+  button.disabled=false;
+  button.onclick=e=>{
+    if(e.isTrusted && armed && generation===g && button===by('run')){
+      task='run'; button.disabled=true;
+    }
+  };
+}
+by('choose').onclick=e=>{
+  if(!e.isTrusted || by('choose').hidden)return;
+  cancel('Checking available buttons…');planning=true;task='choices';
+};
+function openChoices([g,labels]){
+  if(g!==generation || !planning || by('choose').hidden || !document.hasFocus() || document.hidden)return false;
+  for(const [index,label] of labels.entries()){
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.setAttribute('aria-label','Review '+label);
+    button.onclick=e=>{
+      if(!e.isTrusted || generation!==g || !planning || !by('choices').open)return;
+      closeChoices();choiceIndex=index;task='pick';
+    };
+    by('choice-list').append(button);
+  }
+  by('choices').showModal();
+  by('choice-stop').focus({preventScroll:true});
+  return true;
+}
+by('choice-stop').onclick=()=>cancel('Selection cancelled.');
+by('choices').oncancel=e=>{e.preventDefault();cancel('Selection cancelled.')};
 by('stop').onclick=()=>cancel('Stopped.');
 by('request').oninput=()=>cancel('Instruction changed. Review again.');
 for(const type of ['keydown','pointerdown','wheel','touchstart']){
   addEventListener(type,e=>{
     if(!e.isTrusted)return;
     if(e.key==='Escape')cancel('Stopped by Escape.');
-    else if((armed || planning) && !['run','stop'].includes(e.target.id))cancel('Manual input. Review again.');
+    else if(by('choices').open && by('choices').contains(e.target)){
+      if(e.target===by('choice-stop') && (e.type==='pointerdown'||e.type==='touchstart'||e.key==='Enter'||e.key===' '))
+        cancel('Selection cancelled.');
+      else if(e.type==='pointerdown' && e.target===by('choices')){
+        const r=by('choices').getBoundingClientRect();
+        if(e.clientX<r.left || e.clientX>=r.right || e.clientY<r.top || e.clientY>=r.bottom)
+          cancel('Selection cancelled.');
+      }
+    }
+    else if((armed || planning) && !(armed && e.target.id==='run' && !e.target.disabled &&
+        (e.type==='pointerdown'||e.type==='touchstart'||e.key==='Enter'||e.key===' ')) &&
+        !(e.type==='keydown' && (e.key==='Shift'||e.key==='Tab') && ['run','stop'].includes(e.target.id))){
+      if(!window.voice?.isFinishGesture(e))cancel('Manual input. Review again.');
+    }
   },true);
 }
 addEventListener('blur',()=>{if(armed || (planning && !window.voice?.prompting()))cancel('Focus changed. Review again.')});

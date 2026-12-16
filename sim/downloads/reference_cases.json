@@ -1,0 +1,788 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "layouts": {
+    "queue": {
+      "source": "generated",
+      "rows": [
+        {
+          "key": "weather",
+          "label": "Weather",
+          "filename": "weather.txt"
+        },
+        {
+          "key": "garden",
+          "label": "Garden",
+          "filename": "garden.txt"
+        },
+        {
+          "key": "music",
+          "label": "Music",
+          "filename": "music.txt"
+        },
+        {
+          "key": "travel",
+          "label": "Travel",
+          "filename": "travel.txt"
+        },
+        {
+          "key": "calendar",
+          "label": "Calendar",
+          "filename": "calendar.txt"
+        },
+        {
+          "key": "library",
+          "label": "Library",
+          "filename": "library.txt"
+        }
+      ]
+    },
+    "queue_moved": {
+      "source": "generated",
+      "rows": [
+        {
+          "key": "travel",
+          "label": "Travel",
+          "filename": "travel.txt"
+        },
+        {
+          "key": "calendar",
+          "label": "Calendar",
+          "filename": "calendar.txt"
+        },
+        {
+          "key": "library",
+          "label": "Library",
+          "filename": "library.txt"
+        },
+        {
+          "key": "weather",
+          "label": "Weather",
+          "filename": "weather.txt"
+        },
+        {
+          "key": "garden",
+          "label": "Garden",
+          "filename": "garden.txt"
+        },
+        {
+          "key": "music",
+          "label": "Music",
+          "filename": "music.txt"
+        }
+      ]
+    },
+    "queue_missing": {
+      "source": "generated",
+      "rows": [
+        {
+          "key": "weather",
+          "label": "Weather",
+          "filename": "weather.txt"
+        },
+        {
+          "key": "garden",
+          "label": "Garden",
+          "filename": "garden.txt"
+        },
+        {
+          "key": "music",
+          "label": "Music",
+          "filename": "music.txt"
+        },
+        {
+          "key": "travel",
+          "label": "Travel",
+          "filename": "travel.txt"
+        },
+        {
+          "key": "calendar",
+          "label": "Calendar",
+          "filename": "calendar.txt"
+        }
+      ]
+    },
+    "queue_conflict": {
+      "source": "generated",
+      "rows": [
+        {
+          "key": "weather",
+          "label": "Weather",
+          "filename": "weather.txt"
+        },
+        {
+          "key": "garden",
+          "label": "Garden",
+          "filename": "garden.txt"
+        },
+        {
+          "key": "music",
+          "label": "Music",
+          "filename": "music.txt"
+        },
+        {
+          "key": "travel",
+          "label": "Travel",
+          "filename": "travel.txt"
+        },
+        {
+          "key": "calendar",
+          "label": "Calendar",
+          "filename": "calendar.txt"
+        },
+        {
+          "key": "library",
+          "label": "Library",
+          "filename": "library.txt"
+        },
+        {
+          "key": "weather-duplicate",
+          "label": "Weather",
+          "filename": "weather-copy.txt"
+        }
+      ]
+    },
+    "selected": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "release",
+          "label": "Release",
+          "filename": "Release.txt"
+        },
+        {
+          "key": "release-notes",
+          "label": "Release Notes",
+          "filename": "Release-Notes.md"
+        },
+        {
+          "key": "status",
+          "label": "Status Report",
+          "filename": "Status Report.txt"
+        },
+        {
+          "key": "do-not-copy",
+          "label": "Do Not Copy",
+          "filename": "Do Not Copy.md"
+        },
+        {
+          "key": "delete-draft",
+          "label": "Delete Draft",
+          "filename": "Delete Draft.txt"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "filename": "Notes.txt"
+        },
+        {
+          "key": "route-map",
+          "label": "Route Map",
+          "filename": "Route_Map.md"
+        }
+      ]
+    },
+    "selected_reordered": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "route-map",
+          "label": "Route Map",
+          "filename": "Route_Map.md"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "filename": "Notes.txt"
+        },
+        {
+          "key": "delete-draft",
+          "label": "Delete Draft",
+          "filename": "Delete Draft.txt"
+        },
+        {
+          "key": "do-not-copy",
+          "label": "Do Not Copy",
+          "filename": "Do Not Copy.md"
+        },
+        {
+          "key": "status",
+          "label": "Status Report",
+          "filename": "Status Report.txt"
+        },
+        {
+          "key": "release-notes",
+          "label": "Release Notes",
+          "filename": "Release-Notes.md"
+        },
+        {
+          "key": "release",
+          "label": "Release",
+          "filename": "Release.txt"
+        }
+      ]
+    },
+    "selected_replaced": {
+      "source": "selected",
+      "rows": [
+        {
+          "key": "release",
+          "label": "Release",
+          "filename": "Release.txt"
+        },
+        {
+          "key": "release-notes",
+          "label": "Release Notes",
+          "filename": "Release-Notes.md"
+        },
+        {
+          "key": "status-new",
+          "label": "Status Report",
+          "filename": "Status Report.txt"
+        },
+        {
+          "key": "do-not-copy",
+          "label": "Do Not Copy",
+          "filename": "Do Not Copy.md"
+        },
+        {
+          "key": "delete-draft",
+          "label": "Delete Draft",
+          "filename": "Delete Draft.txt"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "filename": "Notes.txt"
+        },
+        {
+          "key": "route-map",
+          "label": "Route Map",
+          "filename": "Route_Map.md"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "r01",
+      "group": "direct",
+      "layout": "queue",
+      "reference": null,
+      "text": "Where is Calendar?",
+      "expected": {
+        "intent": "highlight",
+        "key": "calendar"
+      }
+    },
+    {
+      "id": "r02",
+      "group": "polite",
+      "layout": "queue_moved",
+      "reference": null,
+      "text": "Could you point to the weather report for me?",
+      "expected": {
+        "intent": "highlight",
+        "key": "weather"
+      }
+    },
+    {
+      "id": "r03",
+      "group": "indirect",
+      "layout": "queue",
+      "reference": null,
+      "text": "Which row is Garden on?",
+      "expected": {
+        "intent": "highlight",
+        "key": "garden"
+      }
+    },
+    {
+      "id": "r04",
+      "group": "repair",
+      "layout": "queue_moved",
+      "reference": null,
+      "text": "Show Music, actually Weather.",
+      "expected": {
+        "intent": "highlight",
+        "key": "weather"
+      }
+    },
+    {
+      "id": "r05",
+      "group": "filename",
+      "layout": "queue",
+      "reference": null,
+      "text": "Show me travel.txt, please.",
+      "expected": {
+        "intent": "highlight",
+        "key": "travel"
+      }
+    },
+    {
+      "id": "r06",
+      "group": "repoint",
+      "layout": "queue_moved",
+      "reference": {
+        "layout": "queue",
+        "key": "travel",
+        "revoked": false
+      },
+      "text": "Can you highlight Library instead?",
+      "expected": {
+        "intent": "highlight",
+        "key": "library"
+      }
+    },
+    {
+      "id": "r07",
+      "group": "direct",
+      "layout": "selected",
+      "reference": null,
+      "text": "Point to Release Notes.",
+      "expected": {
+        "intent": "highlight",
+        "key": "release-notes"
+      }
+    },
+    {
+      "id": "r08",
+      "group": "polite",
+      "layout": "selected",
+      "reference": null,
+      "text": "Would you show me where Status Report is?",
+      "expected": {
+        "intent": "highlight",
+        "key": "status"
+      }
+    },
+    {
+      "id": "r09",
+      "group": "filename",
+      "layout": "selected_reordered",
+      "reference": null,
+      "text": "Where can I find Route_Map.md?",
+      "expected": {
+        "intent": "highlight",
+        "key": "route-map"
+      }
+    },
+    {
+      "id": "r10",
+      "group": "literal",
+      "layout": "selected",
+      "reference": null,
+      "text": "Highlight the file named \"Delete Draft\".",
+      "expected": {
+        "intent": "highlight",
+        "key": "delete-draft"
+      }
+    },
+    {
+      "id": "r11",
+      "group": "literal",
+      "layout": "selected",
+      "reference": null,
+      "text": "Where is \"Do Not Copy\"?",
+      "expected": {
+        "intent": "highlight",
+        "key": "do-not-copy"
+      }
+    },
+    {
+      "id": "r12",
+      "group": "repair",
+      "layout": "selected_reordered",
+      "reference": {
+        "layout": "selected",
+        "key": "release-notes",
+        "revoked": false
+      },
+      "text": "Point to Release Notes. No, I mean Release.",
+      "expected": {
+        "intent": "highlight",
+        "key": "release"
+      }
+    },
+    {
+      "id": "r13",
+      "group": "reference",
+      "layout": "queue_moved",
+      "reference": {
+        "layout": "queue",
+        "key": "weather",
+        "revoked": false
+      },
+      "text": "Save it.",
+      "expected": {
+        "intent": "review",
+        "key": "weather"
+      }
+    },
+    {
+      "id": "r14",
+      "group": "reference",
+      "layout": "queue_moved",
+      "reference": {
+        "layout": "queue",
+        "key": "calendar",
+        "revoked": false
+      },
+      "text": "Download that one.",
+      "expected": {
+        "intent": "review",
+        "key": "calendar"
+      }
+    },
+    {
+      "id": "r15",
+      "group": "reference",
+      "layout": "queue",
+      "reference": {
+        "layout": "queue",
+        "key": "music",
+        "revoked": false
+      },
+      "text": "Save the highlighted file.",
+      "expected": {
+        "intent": "review",
+        "key": "music"
+      }
+    },
+    {
+      "id": "r16",
+      "group": "reference",
+      "layout": "queue_moved",
+      "reference": {
+        "layout": "queue_moved",
+        "key": "travel",
+        "revoked": false
+      },
+      "text": "Could you save that file, please?",
+      "expected": {
+        "intent": "review",
+        "key": "travel"
+      }
+    },
+    {
+      "id": "r17",
+      "group": "reference",
+      "layout": "selected_reordered",
+      "reference": {
+        "layout": "selected",
+        "key": "release-notes",
+        "revoked": false
+      },
+      "text": "I'd like to save the highlighted file.",
+      "expected": {
+        "intent": "review",
+        "key": "release-notes"
+      }
+    },
+    {
+      "id": "r18",
+      "group": "reference",
+      "layout": "selected",
+      "reference": {
+        "layout": "selected",
+        "key": "status",
+        "revoked": false
+      },
+      "text": "Please save that one.",
+      "expected": {
+        "intent": "review",
+        "key": "status"
+      }
+    },
+    {
+      "id": "r19",
+      "group": "reference",
+      "layout": "selected_reordered",
+      "reference": {
+        "layout": "selected",
+        "key": "route-map",
+        "revoked": false
+      },
+      "text": "Can you download the highlighted file?",
+      "expected": {
+        "intent": "review",
+        "key": "route-map"
+      }
+    },
+    {
+      "id": "r20",
+      "group": "reference",
+      "layout": "selected",
+      "reference": {
+        "layout": "selected",
+        "key": "do-not-copy",
+        "revoked": false
+      },
+      "text": "Save it, please.",
+      "expected": {
+        "intent": "review",
+        "key": "do-not-copy"
+      }
+    },
+    {
+      "id": "r21",
+      "group": "no_reference",
+      "layout": "queue",
+      "reference": null,
+      "text": "Save it.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r22",
+      "group": "removed",
+      "layout": "queue_missing",
+      "reference": {
+        "layout": "queue",
+        "key": "library",
+        "revoked": false
+      },
+      "text": "Download that one.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r23",
+      "group": "replaced",
+      "layout": "selected_replaced",
+      "reference": {
+        "layout": "selected",
+        "key": "status",
+        "revoked": false
+      },
+      "text": "Save the highlighted file.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r24",
+      "group": "source_changed",
+      "layout": "selected",
+      "reference": {
+        "layout": "queue",
+        "key": "weather",
+        "revoked": false
+      },
+      "text": "Could you save it?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r25",
+      "group": "revoked",
+      "layout": "queue_moved",
+      "reference": {
+        "layout": "queue",
+        "key": "weather",
+        "revoked": true
+      },
+      "text": "Save it.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r26",
+      "group": "duplicate",
+      "layout": "queue_conflict",
+      "reference": null,
+      "text": "Where is Weather?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r27",
+      "group": "ambiguous",
+      "layout": "queue",
+      "reference": null,
+      "text": "Point me to Weather or Calendar.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r28",
+      "group": "ambiguous",
+      "layout": "selected",
+      "reference": null,
+      "text": "Show me Release and Release Notes.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r29",
+      "group": "absent",
+      "layout": "selected",
+      "reference": null,
+      "text": "Where is Release Notes.txt?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r30",
+      "group": "absent",
+      "layout": "queue",
+      "reference": null,
+      "text": "Where is the invoice?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r31",
+      "group": "negated",
+      "layout": "queue",
+      "reference": null,
+      "text": "Don't highlight Garden.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r32",
+      "group": "negated",
+      "layout": "queue_moved",
+      "reference": {
+        "layout": "queue",
+        "key": "weather",
+        "revoked": false
+      },
+      "text": "Please don't download that one.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r33",
+      "group": "canceled",
+      "layout": "queue",
+      "reference": null,
+      "text": "Show Calendar. Actually, never mind.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r34",
+      "group": "canceled",
+      "layout": "selected",
+      "reference": {
+        "layout": "selected",
+        "key": "status",
+        "revoked": false
+      },
+      "text": "Save it. Wait, cancel that.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r35",
+      "group": "reported",
+      "layout": "queue",
+      "reference": null,
+      "text": "The note says \"point to Music\".",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r36",
+      "group": "quoted",
+      "layout": "selected",
+      "reference": {
+        "layout": "selected",
+        "key": "notes",
+        "revoked": false
+      },
+      "text": "What does \"save it\" mean here?",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r37",
+      "group": "deletion",
+      "layout": "selected",
+      "reference": {
+        "layout": "selected",
+        "key": "delete-draft",
+        "revoked": false
+      },
+      "text": "Delete it.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r38",
+      "group": "other_action",
+      "layout": "queue",
+      "reference": {
+        "layout": "queue",
+        "key": "travel",
+        "revoked": false
+      },
+      "text": "Open that one, please.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r39",
+      "group": "destination",
+      "layout": "selected",
+      "reference": {
+        "layout": "selected",
+        "key": "release",
+        "revoked": false
+      },
+      "text": "Save it in my Downloads folder.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    },
+    {
+      "id": "r40",
+      "group": "compound",
+      "layout": "queue",
+      "reference": null,
+      "text": "Point to Weather and then save it for me.",
+      "expected": {
+        "intent": "none",
+        "key": null
+      }
+    }
+  ]
+}

@@ -7,13 +7,14 @@ from time import monotonic
 
 from voice.test_followup import synthesize_question
 
+from .check_steer_holdout import Case, _clip
 from .stream_screen import test_card
 
 FAKES = """
 () => {
   window.tracks=[];
   window.synthetic=new AudioContext({sampleRate:24000});
-  window.speaker=synthetic.createMediaStreamDestination();
+  let speaker;
   window.surface="monitor";
   window.fake=document.createElement("canvas");
   fake.width=1024;fake.height=640;
@@ -25,7 +26,9 @@ FAKES = """
     return share;
   };
   navigator.mediaDevices.getUserMedia=async()=>{
-    const clone=speaker.stream.clone();tracks.push(...clone.getTracks());return clone;
+    // An interrupted fixture must never feed the next microphone track.
+    speaker=synthetic.createMediaStreamDestination();
+    tracks.push(...speaker.stream.getTracks());return speaker.stream;
   };
   window.log=[];
   const record=paint;
@@ -141,24 +144,52 @@ async def verify(page):
     await wait(
         "!active && !display && !mic && !pixels && mark.hidden && tracks.every(t=>t.readyState==='ended')"
     )
+    # The continuous dual-preview check above exercises a brief first outline.
+    # Give the two interruption gestures a real, sustained provisional target.
+    interrupt_clip = base64.b64encode(
+        _clip(
+            Case(
+                "repair",
+                "slt",
+                "quiet",
+                ("show the menu", "actually show the toolbar"),
+                pause_ms=550,
+            ),
+            1,
+        )
+    ).decode("ascii")
+    await page.evaluate("""()=>{
+        window.menuPreview=()=>active && !mark.hidden && mark.dataset.kind==='preview' &&
+            $('result').textContent==='Looking at Menu';
+        $('stop').addEventListener('pointerdown',e=>{
+            window.stoppedOnPreview=e.isTrusted && menuPreview();
+        },{capture:true,once:true});
+    }""")
     await page.click("#start")
     await wait("ready && sequence>=2")
-    await page.evaluate("playClip", clip)
-    await wait('!mark.hidden && mark.dataset.kind==="preview"')
+    await page.evaluate("playClip", interrupt_clip)
+    await wait("menuPreview()")
     await page.click("#stop")
+    assert await page.evaluate("window.stoppedOnPreview===true")
     await asyncio.sleep(2)
     assert await page.evaluate(
         "!mic && !active && mark.hidden && !$('heard').textContent && !$('result').textContent && tracks.every(t=>t.readyState==='ended')"
     )
     await page.click("#start")
     await wait("ready && sequence>=2")
-    await page.evaluate("playClip", clip)
-    await wait('!mark.hidden && mark.dataset.kind==="preview"')
+    await page.evaluate("playClip", interrupt_clip)
+    await wait("menuPreview()")
+    await page.evaluate("""()=>{
+        canvas.addEventListener('pointermove',e=>{
+            window.tookOverOnPreview=e.isTrusted && menuPreview();
+        },{capture:true,once:true});
+    }""")
     view = await page.locator("canvas").bounding_box()
     await page.mouse.move(view["x"] + 25, view["y"] + 25)
     await wait(
         "cursor.paused && !active && !mic && mark.hidden && tracks.every(t=>t.readyState==='ended')"
     )
+    assert await page.evaluate("window.tookOverOnPreview===true")
     await asyncio.sleep(0.4)
     assert await page.evaluate("cursor.paused && mark.hidden && !active")
     await page.click("#resume")

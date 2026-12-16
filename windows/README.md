@@ -18,6 +18,18 @@ Download [Glide-Windows-x64.zip](https://github.com/NDilanka/glide/releases/down
 
 The simulation uses its own offline Edge context. Nothing is typed into your regular browser or desktop. Word runs through a hidden COM instance, and Calc converts a generated local sheet in an isolated WSL profile. Network and metadata settings for those applications are independent. The model can misunderstand the request. Always review the exact parameters.
 
+## Download practice
+
+Open [Start-Download-Practice.cmd](Start-Download-Practice.cmd) in the extracted **Glide → windows** folder to try the typed moving download queue. This practice uses Microsoft Edge and an existing Python 3.10 or newer with Playwright. It can use your activated Python environment, an existing Glide runtime, or an installed Python found on your machine.
+
+Type **Save the weather report**, review the filename and temporary destination, then choose **Save file**. Closing the practice window removes its saved samples.
+
+To verify the file workflows, open [Check-Local-Files.cmd](Check-Local-Files.cmd) in the same folder. It uses the same Python, Playwright and Edge prerequisites. The six offline checks use generated files in temporary folders and cover saving, pointer cancellation, DOCX export, pause and resume, following a moving highlight, and reviewed copying of selected samples. The window shows the result and waits for a key before closing.
+
+To copy files you select, open [Choose-Local-Files.cmd](Choose-Local-Files.cmd). It uses Microsoft Edge and an existing Python 3.10 or newer with both Tk and Playwright. Choose the individual originals in the Windows file picker, then choose an existing local destination folder. In Edge, review and approve each copy you want to save.
+
+Choose 1 to 12 distinct local UTF-8 `.txt` or `.md` files, each 1 byte to 256 KiB. Use unique names with letters, numbers, spaces, hyphens or underscores before the extension. Glide refuses network paths, linked files or folders, duplicate selections, and files with unsupported names, extensions, encodings or sizes.
+
 ## Optional features
 
 Use **Open live lab** in the [launcher](../LAUNCHER.md) for preview and replay. Follow [voice setup](../voice/SETUP.md) for the optional microphone. The [visual model](../live/REVIEW_READER.md) requires its own interpreter and model directory. The [Rust-supervised Windows test](../native/WINDOWS_SUPERVISOR.md) uses disposable WPF windows.

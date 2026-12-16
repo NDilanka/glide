@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "browser_version": "160.0.8195.19",
+  "microphone_off_on_edit": true,
+  "late_result_discarded": true,
+  "miss_recovered": true,
+  "no_transcript_transfer": true,
+  "aligned_outline": true,
+  "stale_review_blocked": true,
+  "refusals": 9,
+  "keyboard_approval": true,
+  "quoted_command_preserved": true,
+  "planner_calls_for_locators": 0,
+  "clicks_before_approval": 0,
+  "approved_clicks": 2
+}

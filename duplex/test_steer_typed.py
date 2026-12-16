@@ -34,6 +34,75 @@ class TypedTests(unittest.TestCase):
             self.assertEqual(typed(phrase, labels)[1], label)
         self.assertEqual(typed("show 設", labels), ("abstain", ""))
 
+    def test_natural_requests_keep_drawing_verb_after_correction(self):
+        for phrase, kind in (
+            ("Would you mind circling the Calendar for me?", "circle"),
+            ("Can I ask you to circle Menu? Sorry, Calendar.", "circle"),
+            ("Circle Menu. On second thought, point at Calendar.", "point"),
+            ("In this window, can you show the tab called Calendar?", "point"),
+            ("I am trying to find Calendar. Please show it to me.", "point"),
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(typed(phrase, self.labels), (kind, "Calendar"))
+
+    def test_directed_questions_repairs_and_requested_shape(self):
+        for words, expected in (
+            (
+                "Would you mind drawing a circle on the Menu tile when you can?",
+                ("circle", "Menu"),
+            ),
+            (
+                "I would like to know where the Calendar is in this window",
+                ("point", "Calendar"),
+            ),
+            ("Show me which one reads Toolbar", ("point", "Toolbar")),
+            (
+                "Circle Menu. Scratch that, could you point me toward Toolbar instead?",
+                ("point", "Toolbar"),
+            ),
+            ("Circle Calendar, oops I meant Menu.", ("circle", "Menu")),
+            ("I want to know where Calendar", ("abstain", "")),
+            ("Find Menu, scratch that, Toolbar", ("abstain", "")),
+            ("Find Menu, I was looking for Calendar.", ("abstain", "")),
+            ("Show Menu. Make it Calendar.", ("abstain", "")),
+            ("Could you do me a favor and click Menu?", ("abstain", "")),
+            ("I'd appreciate it if you could circle Menu or Calendar", ("abstain", "")),
+            ("Could you find Menu? I meant to ask for open Toolbar.", ("abstain", "")),
+        ):
+            with self.subTest(words=words):
+                self.assertEqual(typed(words, self.labels), expected)
+
+    def test_literal_names_compete_with_every_optional_noun_modifier(self):
+        for words, literal in (
+            ("Show whatever is marked Menu", "Whatever Is Marked Menu"),
+            ("Locate the Menu card when you can", "Menu Card When You Can"),
+            ("Locate the Menu card when you can", "Menu Card"),
+            ("Show Menu. Oops I meant Calendar instead.", "Calendar Instead"),
+            ("Find Menu oops I meant Toolbar", "Menu Oops I Meant Toolbar"),
+        ):
+            with self.subTest(words=words, literal=literal):
+                self.assertEqual(typed(words, (*self.labels, literal)), ("abstain", ""))
+
+    def test_flexible_grammar_cannot_guess_a_spelling_or_hide_a_collision(self):
+        for request, labels in (
+            ("Do you know where Tool Bar is?", ("Toolbar",)),
+            ("Where can I see A-B?", ("A B",)),
+            ("Find the menu button", ("Menu", "Menu Button")),
+            ("Locate the link called Menu", ("Link called Menu", "Menu")),
+            ("I am looking for the menu", ("Menu",)),
+            ("Do you see where the menu is?", ("Menu Is", "Menu")),
+            ("Guide me to the menu for me", ("Menu For Me", "Menu")),
+            ("Locate the button", ("The",)),
+            ("I was asked to show Menu. Where is it?", ("Menu",)),
+            ("May I ask you to show it?", ("It",)),
+            (
+                "Locate Menu actually Toolbar",
+                ("Menu", "Toolbar", "Menu Actually Toolbar"),
+            ),
+        ):
+            with self.subTest(request=request):
+                self.assertEqual(typed(request, labels), ("abstain", ""))
+
     def test_pronouns_require_current_unique_reference(self):
         self.assertEqual(
             typed("circle that", self.labels, last="Menu"), ("circle", "Menu")
