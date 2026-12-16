@@ -17,6 +17,10 @@ An Edge permission prompt can take focus. A simulated blur during the prompt rep
 
 The [third check](attended-third-windows.json) reached the listening state. The user reported speaking the correction once and seeing no confirmed button. There was no review, approval or click. The outcome counts as a missed request. The available flags cannot identify which decoder or agreement rule rejected it.
 
+The [direct Windows check](attended-direct-windows.json) prompted “Show the toolbar”. Glide detected speech, displayed a provisional target, proposed the correct button and waited for user approval. The journal opened Toolbar and revealed its Bold control. The report recorded no gap or stream error. Listening to review took 5,815 ms including user response and speech time. These flags measure target selection and application effects. They cannot establish word-for-word accuracy.
+
+Of the two checks that reached listening, the direct request succeeded and the correction missed. Two additional setup checks ended before listening. This small sample does not establish general reliability. No microphone data or recognized words were retained.
+
 ## Speech replay
 
 Each host ran 88 generated clips with the English Vosk small model and base.en Q5_1 Whisper. These score identification of a visible target after one complete turn. The separate browser exercises above check actual effects. The original baseline is `f104d1b`.

@@ -137,6 +137,21 @@ class VoiceActionEvidenceTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.attended({**flags, **item}, 1)
 
+    def test_live_success_requires_an_uninterrupted_completed_turn(self):
+        row = audit.read_json(
+            (audit.EVIDENCE / "attended-direct-windows.json").read_text()
+        )
+        self.assertTrue(audit.attended(row, 4)["verified"])
+        for changes in (
+            {"end": False},
+            {"gap": True},
+            {"final": False},
+            {"approved": False},
+            {"listen_to_review_ms": -1},
+        ):
+            with self.assertRaises(ValueError):
+                audit.attended({**row, **changes}, 4)
+
     def test_reports_missing_receipts(self):
         with tempfile.TemporaryDirectory() as temporary:
             result = audit.audit(Path(temporary))

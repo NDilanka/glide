@@ -290,6 +290,17 @@ def attended(data, attempt):
     )
     reasons = ("focus_changed", "capture_failed", "request_expired")
     flags = common + (setup if attempt >= 2 else ()) + (reasons if attempt >= 3 else ())
+    if attempt == 4:
+        flags += (
+            "direct_cue",
+            "speech",
+            "preview",
+            "suggest",
+            "final",
+            "end",
+            "error",
+            "gap",
+        )
     timed = "listen_to_review_ms" in data
     fields(data, flags + (("listen_to_review_ms",) if timed else ()), "attended")
     require(
@@ -298,6 +309,19 @@ def attended(data, attempt):
     )
     for later, earlier in zip(common[2:], common[1:-1], strict=True):
         require(not data[later] or data[earlier], "impossible approval sequence")
+    if attempt == 4:
+        require(data["direct_cue"], "expected direct request")
+        require(
+            not data["reviewed"]
+            or (
+                data["speech"]
+                and data["final"]
+                and data["end"]
+                and not data["error"]
+                and not data["gap"]
+            ),
+            "unconfirmed review",
+        )
     if attempt >= 2:
         require(not data["listening"] or data["audio_opened"], "missing device")
     require(
@@ -311,7 +335,7 @@ def all_results(directory):
     result = {suite: audit(directory, suite) for suite in ("holdout", "unseen")}
     result["ok"] = all(section["ok"] for section in result.values())
     result["errors"] = {}
-    for attempt, name in enumerate(("first", "second", "third"), 1):
+    for attempt, name in enumerate(("first", "second", "third", "direct"), 1):
         filename = f"attended-{name}-windows.json"
         try:
             result[filename] = attended(
