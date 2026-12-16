@@ -58,6 +58,18 @@ class VerifyIntentTests(unittest.TestCase):
         ):
             self.assertEqual(_target(words, labels, _context(labels)), target)
 
+    def test_ocr_symbols_and_polite_endings_keep_their_literal_meaning(self):
+        labels = ("C++", "Inbox", "Inbox Please")
+        for words, target in (
+            ("Would you mind highlighting C++?", "C++"),
+            ("Would you mind highlighting C?", ""),
+            ("Point to the inbox please", ""),
+            ("Would you mind highlighting Inbox for me?", "Inbox"),
+            ("Please point at the private inbox for me", ""),
+        ):
+            with self.subTest(words=words):
+                self.assertEqual(_target(words, labels, _context(labels)), target)
+
     def test_one_decode_confidence_prompt_scope_and_no_prior_turn(self):
         verify = Verifier.__new__(Verifier)
         verify._lock = Lock()

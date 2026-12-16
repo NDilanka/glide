@@ -4,7 +4,6 @@ import math
 import os
 import re
 import unicodedata
-from collections import defaultdict
 from contextlib import ExitStack
 from pathlib import Path
 from threading import Lock
@@ -14,7 +13,6 @@ from voice.question_verifier import QuestionVerifier, _whisper_samples, _whisper
 
 from .steer_consensus import _reading, _unsafe
 from .steer_consensus import _words as grounded_words
-from .steer_typed import typed
 
 _RATE = 24000
 _TOKEN = re.compile(r"[^\W_]+(?:'[^\W_]+)*")
@@ -45,25 +43,6 @@ def _target(transcript, labels, prompt):
     words = heard.split()
     if set(words).issubset({w.casefold() for w in _words(prompt)}) or len(words) > 80:
         return ""
-    # Compare literal spellings, allowing a word boundary such as "tool bar".
-    # Keep every colliding OCR location so the typed resolver rejects ties.
-    spellings = defaultdict(list)
-    for label in labels:
-        spelling = "".join(_words(label)).casefold()
-        if spelling:
-            spellings[spelling].append(label)
-    aliases = {}
-    for i in range(len(words)):
-        for n in range(1, min(8, len(words) - i) + 1):
-            phrase = words[i : i + n]
-            matches = spellings.get("".join(phrase))
-            if matches:
-                aliases[" ".join(phrase)] = matches
-    candidates = tuple(alias for alias, locations in aliases.items() for _ in locations)
-    query = heard.removeprefix("hey glide ").removeprefix("glide ")
-    kind, name = typed(query, candidates)
-    if kind in ("point", "circle") and len(aliases[name]) == 1:
-        return aliases[name][0]
     # Spoken locators include indirect questions and conversational repairs.
     # Resolve them against every original OCR label to preserve collisions.
     names = [(grounded_words(label).replace(" ", ""), label) for label in labels]

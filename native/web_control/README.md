@@ -79,4 +79,20 @@ Replace `--voice-demo` with `--file PATH` for another trusted standalone HTML pa
 
 The parent streams 50 ms blocks of mono 24 kHz audio to local Vosk and Whisper. Voice capture expires after 30 seconds including setup. The app frame has no microphone access. The recognizer receives button names from the rendered page. The controller rechecks visibility, geometry, identity and page revision before approval. Voice supports ordinary English button names, up to 48 distinct names per view. Links, forms that submit, duplicate names and recognized sensitive actions are excluded. No voice result fills a field or automatically dispatches an action. This is a local HTML adapter. It cannot control a signed-in browser profile.
 
+The one-shot reviewer keeps listening during a short pause. You can correct the target or cancel before the green outline appears. A long pause may end the turn, so always check the proposed label. If a correction comes too late, use **Stop** or Escape and start again. Speech cannot cancel a click after approval. See the [timing measurements and limitations](../../evidence/turns/README.md).
+
 See the [replays and limitations](../../evidence/voice-action/README.md) for the offline journal and Vale simulator checks.
+
+## Compare local decoders
+
+For an optional one-utterance diagnostic run the following. Add `--edge` on Windows and `--synthetic` to run a generated input check without a live microphone.
+
+```sh
+python -m native.web_control.compare_voice --speech-model "$VOSK" --question-model "$WHISPER_BASE" --second-model "$WHISPER_SMALL"
+```
+
+Click **Enable microphone** to capture one 6.5-second practice sentence in memory. The local table shows endpoint and full-clip readings from two Vosk configurations and full-clip readings from two local Whisper models. No app action runs. Choose **Discard** to close without sending any words to the caller. **Share these test words** prints the six displayed readings, match flags and endpoint timing to the calling process. A terminal or remote session may retain this output. Only share if the readings contain just the scripted test. The diagnostic does not save or return audio.
+
+Add `--private` to omit the sharing button entirely. The calling process gets no words, match flags or endpoint timing in this mode. The microphone must be enabled within three minutes. Once the table appears you have a fresh three minutes to review it. Discard, Escape and expiry all withhold the readings. A caller that sets a shorter process timeout can interrupt this flow.
+
+Run the diagnostic with `--synthetic --private` to check Escape and the absence of a sharing button, `--synthetic --verify-discard` to check Discard, or `--synthetic` alone to check sharing with generated input. The test verifies that all six rows are present and that programmatic page clicks cannot select Share. Browser automation acting as a user can select Share. Use private mode if the caller should never receive words.

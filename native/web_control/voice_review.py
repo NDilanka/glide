@@ -3,7 +3,7 @@
 import base64
 from pathlib import Path
 
-from duplex.checked_stream import CheckedStream
+from duplex.review_stream import ReviewStream
 from duplex.steer_verify import Verifier
 from duplex.steering import Steering
 from duplex.stream_types import Scene
@@ -21,7 +21,7 @@ def load_models(model, weights):
 class SpokenReview:
     def __init__(self, session, models):
         self.session = session
-        self.stream = Steering(lambda: CheckedStream(*models, consent=True))
+        self.stream = Steering(lambda: ReviewStream(*models, consent=True))
         self.generation = None
         self.targets = None
         self.listening = False

@@ -1,11 +1,21 @@
 """Keep pointing speculative while an independent decoder checks each request."""
 
+import json
 from collections import deque
 from concurrent.futures import Future
 from threading import Thread
 
 from .local_stream import LocalStream, _subject
-from .steer_consensus import corroborate
+from .steer_consensus import (
+    _COMPOUND,
+    _REPAIR,
+    _REQUEST,
+    _mentions,
+    _reading,
+    _unsafe,
+    _words,
+    corroborate,
+)
 from .stream_types import Update
 
 
@@ -47,8 +57,13 @@ class CheckedStream(LocalStream):
         super().__init__(model, consent=consent)
 
     def scene(self, scene):
+        if self._closed or self._revision == scene.revision:
+            return
         super().scene(scene)
         self._labels = scene.labels + scene.ambiguous * 2
+        self._names = [
+            (_words(label).replace(" ", ""), label) for label in self._labels
+        ]
 
     def interrupt(self):
         self._ring.clear()
@@ -81,6 +96,50 @@ class CheckedStream(LocalStream):
         self._ambient = 0.0
         self._stable = 0
         self._last_words = ""
+        self._agreed_preview = ""
+        self._agreed_since = 0
+
+    def _preview_label(self, text, *, finished):
+        # A new preview in the very same batch as "Checking speech" cannot
+        # guide the user. The completed turn gets a separate verified decision.
+        if finished:
+            return self._preview
+        label, requested = _reading(text, self._names)
+        agreed = ""
+        if label and requested and not _unsafe(text, self._names):
+            partial = json.loads(self._open_reader.PartialResult()).get("partial", "")
+            other = " ".join(
+                filter(None, [*(w["word"] for w in self._open_words), partial])
+            )
+            if not _unsafe(other, self._names):
+                free, explicit = _reading(other, self._names)
+                if free == label and explicit:
+                    agreed = label
+                elif _REPAIR.search(text) and _REQUEST.match(other):
+                    # The unrestricted decoder can miss the original noun yet
+                    # hear the request, the repair cue and its new noun exactly.
+                    parts = _REPAIR.split(other)
+                    if (
+                        len(parts) == 2
+                        and not (
+                            _COMPOUND.search(parts[0])
+                            and _mentions(parts[0], self._names)[0]
+                        )
+                        and _reading(parts[-1].strip(), self._names)[0] == label
+                    ):
+                        agreed = label
+        if agreed != self._agreed_preview:
+            self._agreed_preview = agreed
+            self._agreed_since = self._frames
+        # Deliver both reads at a short pause. In continuous speech, wait
+        # 200 ms in case the matching prefix grows into a compound request.
+        if (
+            agreed == self._preview
+            or self._quiet >= 3
+            or self._frames - self._agreed_since >= 4
+        ):
+            return agreed
+        return ""
 
     def _end_of_turn(self, rms, text, endpoint):
         # A decoder segment can end while the speaker is still talking.

@@ -1,10 +1,12 @@
 """A pending verification cannot override the next request or an interruption."""
 
+import json
 import os
 import shutil
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 from .checked_stream import CheckedStream
 
@@ -71,6 +73,62 @@ class CheckTests(unittest.TestCase):
         self.assertIs(self.s._job, first)
         self.assertEqual(self.finish(), [])
 
+    def test_checked_preview_tracks_both_partial_readings(self):
+        self.s._names = [("menu", "Menu"), ("toolbar", "Toolbar")]
+        self.s._open_reader = Mock()
+        self.s._quiet = 3
+
+        def update(scene, free, **kwargs):
+            self.s._open_reader.PartialResult.return_value = json.dumps(
+                {"partial": free}
+            )
+            self.s._show(scene, **kwargs)
+            return [(e.kind, e.text) for e in self.s.poll() if e.kind != "partial"]
+
+        for free in (
+            "",
+            "menu",
+            "she said show menu",
+            "show toolbar",
+            "do not show menu",
+        ):
+            self.assertEqual(update("show menu", free), [])
+        self.assertEqual(update("show menu", "show menu"), [("preview", "Menu")])
+        self.assertEqual(update("show menu", "show menu or"), [("clear", "")])
+        self.assertEqual(update("show menu actually", "show menu"), [])
+        self.assertEqual(
+            update("show menu actually toolbar", "show menu actually toolbar"),
+            [("preview", "Toolbar")],
+        )
+        self.assertEqual(
+            update("show menu actually toolbar", "show menu actually open toolbar"),
+            [("clear", "")],
+        )
+        # A changing first interpretation can still have an unambiguous repair.
+        self.assertEqual(
+            update("show menu actually toolbar", "show the meal actually toolbar"),
+            [("preview", "Toolbar")],
+        )
+        self.assertEqual(
+            update(
+                "show menu actually toolbar", "show menu and toolbar actually toolbar"
+            ),
+            [("clear", "")],
+        )
+        self.assertEqual(update("show toolbar", "show toolbar", finished=True), [])
+
+    def test_fleeting_agreement_in_running_speech_waits(self):
+        self.s._names = [("menu", "Menu")]
+        self.s._open_reader = Mock()
+        self.s._open_reader.PartialResult.return_value = '{"partial": "find menu"}'
+        for frame in range(4):
+            self.s._frames = frame
+            self.s._show("find menu")
+            self.s._end_of_turn(2000, "find menu", False)
+        self.assertFalse(any(e.kind == "preview" for e in self.s.poll()))
+        self.s._show("find menu and")
+        self.assertFalse(any(e.kind == "preview" for e in self.s.poll()))
+
     def test_sustained_noise_floor_after_loud_speech(self):
         self.assertFalse(self.s._end_of_turn(4000, "show menu", True))
         for _ in range(15):
@@ -114,6 +172,33 @@ class CheckTests(unittest.TestCase):
     "requires local Vosk, Whisper and FFmpeg with Flite",
 )
 class NoisyAudioTests(unittest.TestCase):
+    def test_live_repair_previews_with_shifted_audio_packets(self):
+        from vosk import Model, SetLogLevel
+
+        from voice.test_followup import synthesize_question
+
+        from .check_confirmed_steering import replay
+        from .stream_types import Scene
+
+        SetLogLevel(-2)
+        model = Model(os.environ["GLIDE_VOSK_MODEL"])
+        scene = Scene(
+            1, b"", ("Menu", "Toolbar", "Calendar", "Settings", "Downloads", "Messages")
+        )
+        clip = synthesize_question(24000, "show the menu actually the toolbar", "slt")
+        verifier = Verifier()
+        verifier.go.set()
+        verifier.output = ("Show the menu actually the toolbar", "Toolbar")
+        for offset_ms in (0, 35):
+            with self.subTest(offset_ms=offset_ms):
+                pcm = bytes(48 * offset_ms) + clip
+                pcm += bytes(-len(pcm) % 2400)
+                events = replay(model, verifier, scene, pcm)
+                self.assertEqual(
+                    [e.text for e in events if e.kind == "preview"],
+                    ["Menu", "Toolbar"],
+                )
+
     def test_short_requests_and_controls_over_stationary_background(self):
         import numpy as np
         from vosk import Model, SetLogLevel

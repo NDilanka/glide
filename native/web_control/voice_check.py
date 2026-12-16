@@ -168,6 +168,7 @@ def check(session, *, attended, direct=False):
         return _attended(session, direct)
     if not __debug__:
         raise ValueError("Verification requires assertions enabled.")
+    from duplex.check_steer_holdout import Case, _clip
     from voice.test_followup import synthesize_question
 
     page = session.page
@@ -251,6 +252,27 @@ def check(session, *, attended, direct=False):
     )
     session.tick()
     assert page.evaluate(stopped)
+
+    def paused(continuation):
+        case = Case(
+            "repair", "slt", "quiet", ("show the menu", continuation), pause_ms=950
+        )
+        return base64.b64encode(_clip(case, 1)).decode("ascii")
+
+    # An initial, complete request is followed by a pause, then a veto.
+    # No approval may be offered even briefly before the veto arrives.
+    listen(paused("actually never mind"))
+    wait("!planning || armed")
+    assert page.evaluate(stopped)
+    assert "end" in session.voice.observed and "final" not in session.voice.observed
+    assert not session.eval_app("clicks")
+    listen(paused("actually the toolbar"))
+    wait("armed")
+    assert session.voice.name == "Toolbar" and page.evaluate(closed)
+    assert not session.eval_app("clicks")
+    page.click("#stop")
+    session.tick()
+    assert page.evaluate(stopped)
     direct_clip = base64.b64encode(
         synthesize_question(24000, "show the toolbar", "slt")
     ).decode("ascii")
@@ -297,6 +319,8 @@ def check(session, *, attended, direct=False):
         "tracks_stopped": True,
         "keyboard_approval": True,
         "direct_proposal": True,
+        "paused_correction": True,
+        "paused_veto": True,
         "permission_denial_blocked": True,
         "cue_after_audio": True,
         "permission_focus_return": True,

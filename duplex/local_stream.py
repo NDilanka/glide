@@ -145,6 +145,21 @@ def _grammar(targets, *, conversational=False):
             (
                 "tell me where the",
                 "show me where the",
+                "would you mind",
+                "do you mind",
+                "showing me",
+                "telling me where",
+                "finding",
+                "locating",
+                "highlighting",
+                "pointing to",
+                "pointing at",
+                "pointing out",
+                "for me",
+                "no wait",
+                "i meant",
+                "oh sorry",
+                "make that",
                 "find me a",
                 "find me an",
                 "find an",
@@ -212,19 +227,22 @@ class LocalStream:
     def _emit(self, kind, text=""):
         self._updates.append(Update(kind, text, self._revision))
 
-    def _show(self, text):
+    def _preview_label(self, text, *, finished):
+        return _resolve(text, self._targets) or ""
+
+    def _show(self, text, *, finished=False):
         if text != self._partial:
             self._partial = text
             self._emit("partial", text)
-            label = _resolve(text, self._targets) or ""
-            if label != self._preview:
-                self._preview = label
-                self._emit("preview" if label else "clear", label)
+        label = self._preview_label(text, finished=finished)
+        if label != self._preview:
+            self._preview = label
+            self._emit("preview" if label else "clear", label)
 
     def _finish(self):
         scene_tail = json.loads(self._scene_reader.FinalResult()).get("text", "")
         transcript = " ".join(filter(None, [*self._segments, scene_tail]))
-        self._show(transcript)
+        self._show(transcript, finished=True)
         label = _resolve(transcript, self._targets)
         self._open_words.extend(
             json.loads(self._open_reader.FinalResult()).get("result", [])

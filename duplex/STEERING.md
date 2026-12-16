@@ -34,6 +34,8 @@ For local speech, add `--question-model PATH_TO_WHISPER_BIN` to the steering com
 
 The [agreement check](steer_consensus.py) requires both models to parse a pointing request and agree on a unique visible label. Identical normalized requests can pass directly. A clipped scene reading can be corroborated when both unrestricted readings identify the same request and the verifier accepts that target. The two Vosk readings share an acoustic model. Indirect location questions and spoken corrections are covered in the [replay results](../evidence/voice-action/README.md). Negation, conflicting labels and unsupported actions can veto the result. If the last word matches but the second model cannot establish a pointing request, the viewer may ask the user to confirm by typing. Suggestions do not move the pointer or supply a target for “that”.
 
+When local verification is enabled, early highlights require supporting evidence from the unrestricted Vosk reading. This can suppress both distracting and useful previews. Final verification still runs on requests that had no preview. The [one-shot button review](../native/web_control/README.md#choose-a-button-by-voice) separately waits across hesitations before offering approval. The continuous pointing panel retains its earlier endpoint timing. See [measured tradeoffs](../evidence/turns/README.md).
+
 ## Experimental direct audio and image providers
 
 Select the provider when launching the panel. Both options require a separate checkbox before enabling the microphone and accept only the generated practice screen. Stop cannot recall media already transmitted. A failed provider cannot silently switch to another one.

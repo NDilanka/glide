@@ -3,11 +3,29 @@
 import re
 import unicodedata
 
-from .local_stream import _REQUEST
+# Anchor requests at the start. In particular a gerund only establishes intent
+# after a directed question ("would you mind showing ...").
+_DIRECT = (
+    r"(?:(?:show|tell|remind) me where|show(?: me)?|find(?: me)?|locate|"
+    r"highlight|point (?:me to|to|at|out)|circle|draw a circle (?:around|on))"
+)
+_GERUND = (
+    r"(?:(?:showing|telling|reminding) me where|showing(?: me)?|finding(?: me)?|"
+    r"locating|highlighting|pointing (?:me to|to|at|out)|circling)"
+)
+_REQUEST = re.compile(
+    r"^(?:hey glide |glide )?(?:please )?(?:"
+    r"(?:(?:would|do) you mind )"
+    + _GERUND
+    + r"|(?:(?:could|can|would|will) you )?(?:please )?(?:"
+    + _DIRECT
+    + r"|help me (?:find|locate)|where (?:is|are)|where's|where (?:can|do) i find))(?= |$) *"
+)
 
 # A standalone "no" may negate the request. Require an explicit repair marker.
 _REPAIR = re.compile(
-    r"\b(?:no i mean|no actually|sorry i mean|i mean|actually|sorry)\b"
+    r"\b(?:oh )?(?:(?:no )?(?:actually|sorry)(?: i meant?)?|no wait(?: i meant?)?|"
+    r"wait i meant?|(?:no )?i meant?|make that)\b"
 )
 _VETO = re.compile(
     r"\b(?:not|no|never|without|cannot|cancel|stop|maybe|either|or|instead of|and then)\b|n't\b"
@@ -24,15 +42,35 @@ def _words(text):
     return " ".join(re.sub(r"[-‐‑–—.,!?;:]+", " ", text).split())
 
 
-def _name(subject, names):
-    forms = {subject.replace(" ", ""), _ARTICLE.sub("", subject).replace(" ", "")}
-    matches = [label for key, label in names if key in forms]
+def _matches(subjects, names):
+    keys = {
+        form.replace(" ", "")
+        for subject in subjects
+        for form in (subject, _ARTICLE.sub("", subject))
+    }
+    return [label for key, label in names if key in keys]
+
+
+def _name(subjects, names):
+    matches = _matches(subjects, names)
     return matches[0] if len(matches) == 1 else ""
+
+
+def _subjects(subject, request):
+    # Preserve the literal label as a candidate, including any ambiguity with
+    # a label ending in a polite adjunct or the copula of an embedded question.
+    subjects = {
+        subject.removesuffix(ending)
+        for ending in ("", " please", " for me", " for me please", " please for me")
+    }
+    if request[0].strip().endswith("me where"):
+        subjects.update(re.sub(r" (?:is|are)$", "", text) for text in tuple(subjects))
+    return subjects
 
 
 def _reading(raw, names):
     """Return the unique grounded label and whether the transcript requested it."""
-    if len(raw) > 2048 or "[" in raw or "]" in raw:
+    if len(raw) > 2048 or any(mark in raw for mark in "[](){}<>♪♫"):
         return "", False
     text = _words(raw)
     segments = _REPAIR.split(text)
@@ -41,11 +79,16 @@ def _reading(raw, names):
     request = _REQUEST.match(segments[0])
     if request is None:
         # A clipped noun phrase can corroborate a label but cannot establish intent.
-        return (_name(text, names) if len(segments) == 1 else ""), False
+        return (_name((text,), names) if len(segments) == 1 else ""), False
+    if len(segments) > 1 and _matches(_subjects(text[request.end() :], request), names):
+        # A literal control name contains the apparent repair. Either reading
+        # could be intended, so neither location is safe to select.
+        return "", False
     subject = segments[0][request.end() :].strip()
     for correction in segments[1:]:
-        # An unrelated or uncertain clause before a repair invalidates the turn.
-        if subject and subject not in ("the", "a", "an") and not _name(subject, names):
+        if subject not in ("", "the", "a", "an") and not _name(
+            _subjects(subject, request), names
+        ):
             return "", False
         correction = correction.strip()
         updated = _REQUEST.match(correction)
@@ -54,10 +97,7 @@ def _reading(raw, names):
             subject = correction[updated.end() :].strip()
         else:
             subject = correction
-    subject = subject.removesuffix(" please").strip()
-    if request.group("where"):
-        subject = subject.removesuffix(" is").removesuffix(" are")
-    return _name(subject, names), True
+    return _name(_subjects(subject, request), names), True
 
 
 def decide(
@@ -86,6 +126,8 @@ def decide(
             return ""
         if not text.strip():
             continue
+        if _unsafe(text, names):
+            return ""
         label, requested = _reading(text, names)
         if not label or (agreed and agreed != label):
             return ""

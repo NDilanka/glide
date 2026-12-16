@@ -271,7 +271,7 @@ def vale(data):
     return data
 
 
-def attended(data, attempt):
+def attended(data, attempt, *, direct=True):
     common = (
         "synthetic",
         "started",
@@ -310,7 +310,7 @@ def attended(data, attempt):
     for later, earlier in zip(common[2:], common[1:-1], strict=True):
         require(not data[later] or data[earlier], "impossible approval sequence")
     if attempt == 4:
-        require(data["direct_cue"], "expected direct request")
+        require(data["direct_cue"] is direct, "incorrect practice cue")
         require(
             not data["reviewed"]
             or (

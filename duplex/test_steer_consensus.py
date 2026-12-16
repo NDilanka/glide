@@ -66,6 +66,59 @@ class ConsensusTests(unittest.TestCase):
             decide("show Queue actually Atlas", "find Queue", "", self.labels), ""
         )
 
+    def test_polite_directed_requests_and_repairs(self):
+        for phrase in (
+            "Would you mind pointing out the Atlas for me?",
+            "Do you mind showing me where the Atlas is?",
+            "Could you point me to Atlas please?",
+            "Where do I find the Queue? Oh sorry, I meant Atlas.",
+            "Find Queue for me, no wait, point at the Atlas please.",
+            "Tell me where Queue is. Actually, I meant Atlas.",
+            "Please help me locate the Queue. Make that Atlas.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(
+                    corroborate(phrase, phrase, phrase, "", self.labels),
+                    ("final", "Atlas"),
+                )
+
+    def test_polite_wrappers_preserve_ambiguity_negation_and_whole_subjects(self):
+        labels = ("Inbox", "Inbox For Me", "List", "Inbox Actually List")
+        for phrase in (
+            "Locate the Inbox for me",
+            "Would you mind opening Inbox?",
+            "Would you mind locating the private inbox?",
+            "She wouldn't mind locating Inbox",
+            "Emma asked would you mind locating Inbox",
+            "Where do I find my Inbox?",
+            "Find the Wait List",
+            "Locate Inbox actually List",
+            "Find an absent place. No wait, List.",
+            "Locate the List, no way Inbox",
+            "Find List for me. Oh sorry, don't show Inbox.",
+            "Find List for me. Oh sorry, highlight either Inbox or List.",
+            "Show List. Actually I meant open Inbox.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(
+                    corroborate(phrase, phrase, phrase, "", labels), ("clear", "")
+                )
+
+    def test_correction_cannot_hide_a_competing_veto(self):
+        phrase = "Could you locate profiles? No wait, inbox."
+        for competing in (
+            "could you locate profiles no way inbox",
+            "could you locate profiles no wait delete inbox",
+            "could you locate profiles no wait profiles or inbox",
+        ):
+            with self.subTest(competing=competing):
+                self.assertEqual(
+                    corroborate(
+                        phrase, competing, phrase, "Inbox", ("Profiles", "Inbox")
+                    ),
+                    ("clear", ""),
+                )
+
     def test_exact_segmentation_initialisms_and_spoken_spelling(self):
         for label, scene, free in (
             ("Print Queue", "find print queue", "Where is printqueue?"),
